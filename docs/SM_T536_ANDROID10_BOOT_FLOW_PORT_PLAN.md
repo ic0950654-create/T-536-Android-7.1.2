@@ -148,3 +148,23 @@ be conflated.
 
 This is a field map, not a generated boot image. No boot/recovery image was
 built and no device operation was performed.
+
+
+## DTBH generation lead and packaging boundary — 2026-12-22
+
+The Android 10 boot-flow investigation found an exact T536-family DTB
+generation script. It selects the four Korean `matisse10wifi` rev00–03
+DTBs and uses platform/subtype identifiers matching the stock AVG5 DTBH
+records, with 2048-byte alignment. It calls the kernel DTC and
+`scripts/dtbTool/dtbTool`.
+
+This provides a plausible exact-device DTBH generator path, but does not
+prove the script's parent kernel revision matches the project's pinned
+kernel or that the generated Android 10 boot image will satisfy S-BOOT.
+The script is reference-only and was not executed. The T580's boot-image
+and partition settings remain excluded.
+
+Remaining packaging checks include tool provenance/version pinning,
+byte-for-byte DTBH record comparison against stock, kernel/ramdisk padding,
+boot header image-ID/checksum, SEANDROIDENFORCE trailer handling, and
+actual boot partition capacity from a verified PIT. No boot image exists.
