@@ -697,3 +697,6 @@ The earlier readiness note saying the focused AVG5 system audit had no Keymaster
 - The exact AVG5 preserved boot ramdisk actively defines MobiCore and Gatekeeper services. Its Samsung init fragment conditionally starts `secure_storage_daemon` when `ro.securestorage.knox=true` or `ro.securestorage.support=true`.
 - Exact hashes and init details are recorded in `SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md`. This confirms the legacy Android 6.0.1 security stack is present; it does not prove Android 10 Keymaster 3.0, Gatekeeper HIDL, TEE driver ABI, or FDE/FBE compatibility.
 - Do not copy per-device `ss_id` metadata, certificates, or TEE payloads into the Android 10 target. Preserve them only as evidence; compatibility/provenance review is required before any payload selection.
+### Run 7 generated kernel config: Trustonic TEE options preserved — 2026-12-21
+
+Downloaded and inspected run-7 artifact ID `17444893501`. Its generated `kernel-config.txt` confirms `CONFIG_TRUSTONIC_TEE=y`, `CONFIG_TRUSTONIC_TEE_LPAE=y`, `CONFIG_TZ_ICCC=y`, and `CONFIG_SECURE_OS_CONTROL=y`; `CONFIG_TRUSTONIC_TRUSTED_UI` remains disabled. Thus the successful kernel compile probe retains the Trustonic TEE/ICCC support required by the AVG5 architecture at config level. Runtime secure-world and Android 10 HAL/encryption compatibility remain untested.
