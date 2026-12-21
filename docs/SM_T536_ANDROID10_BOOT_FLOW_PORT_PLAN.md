@@ -309,3 +309,36 @@ DTBs to a separately reviewed DTBH generator. Do not use the public
 reference script unchanged because it assumes a foreign fixed toolchain
 path and deletes files in its output directory. No DTS was compiled and no
 DTB/DTBH/boot image was generated in this step.
+
+
+## Pinned kernel DTB build-pipeline audit — 2026-12-22
+
+Inspected the pinned kernel's `arch/arm64/Makefile`,
+`arch/arm64/boot/Makefile`, `arch/arm64/boot/dts/Makefile`,
+`scripts/dtc/Makefile`, and `matisse10wifi_00_defconfig`.
+
+Findings:
+- Kernel Kbuild builds host `scripts/dtc/dtc` as part of `scripts`.
+- The architecture boot Makefile supports `Image.gz-dtb` by concatenating
+  `Image.gz` and the DTB object list; it also supports a configurable
+  `CONFIG_BUILD_ARM64_APPENDED_DTB_IMAGE_NAMES` override.
+- The active T536 defconfig explicitly disables
+  `CONFIG_BUILD_ARM64_APPENDED_DTB_IMAGE`.
+- The DTS Makefile's normal Exynos7870 list contains generic SMDK/Universal
+  boards, not the four Korean-open T536 variants. Thus ordinary `make dtbs`
+  from this defconfig does not, by itself, select the four T536 DTBs.
+- The kernel Kbuild has a standard separate `O=` output-directory mode,
+  which is the appropriate way to keep generated host tools and DTBs out
+  of the source tree during a future isolated host-only test.
+- Kernel config enables SELinux and does not disable it; the legacy
+  `androidboot.selinux=disabled` bootarg seen in the DTSI is a separate
+  command-line issue and must be removed/replaced in the Android 10 port.
+
+Conclusion: use the pinned kernel's own Kbuild/DTC in a disposable
+out-of-tree output directory to compile the four exact T536 DTS inputs.
+Do not rely on the default `make dtbs` target or appended-DTB mode. Compile
+the named DTS targets explicitly, inspect the resulting DTB root metadata,
+then pass only verified DTBs to a separately audited Samsung DTBH builder.
+The stock boot image's Samsung DTBH packaging is distinct from Linux's
+generic `Image.gz-dtb` concatenation feature. No kernel/DTS build was run
+and no output image was generated in this audit.
