@@ -841,3 +841,20 @@ References:
 - https://samfrew.com/download/Galaxy__Tab__4__Advanced__/42qs/KOO/T536KXU1AVG5/T536KOO1AVG5
 - https://sfirmware.com/samsung-sm-t536/
 - https://update.kies.samsung.com/SmartSwitchPC_recovery_guide/firmware/emergencyrecovery/
+
+
+## Android 15 exact-device reference tree audit — 2026-12-22
+
+Read-only review of the newer exact-device tree confirms useful identity and
+dependency leads (SM-T536 / matisse10wifikx / Exynos7870, mixed 64/32-bit
+userspace, newer HIDL and secure-world dependency manifests). It is not an
+Android 10-ready configuration. Its concrete partition-size constants are
+quarantined because AVG5 PIT geometry remains unverified; its Android15
+BoardConfig, product defaults, fstab, init, SELinux, vendor files and
+proprietary manifest are not to be copied wholesale into this target.
+
+No active Android10 device files were created and no foreign binaries were
+copied. This is a static source audit only. Stage 2 remains incomplete;
+Stage 4 remains blocked before full build; Stage 5 remains not started.
+
+Detailed record: `docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md`.
