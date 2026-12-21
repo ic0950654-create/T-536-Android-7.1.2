@@ -22,14 +22,14 @@ EXPECTED = {
 
 
 def property_string(dts: str, key: str) -> str | None:
-    match = re.search(r"^\\s*" + re.escape(key) +
-                      r'\\s*=\\s*"([^"]*)"\\s*;', dts, re.M)
+    match = re.search(r"^\s*" + re.escape(key) +
+                      r'\s*=\s*"([^"]*)"\s*;', dts, re.M)
     return match.group(1) if match else None
 
 
 def property_cell(dts: str, key: str) -> int | None:
-    match = re.search(r"^\\s*" + re.escape(key) +
-                      r"\\s*=\\s*<\\s*(0x[0-9a-fA-F]+|[0-9]+)\\s*>\\s*;",
+    match = re.search(r"^\s*" + re.escape(key) +
+                      r"\s*=\s*<\s*(0x[0-9a-fA-F]+|[0-9]+)\s*>\s*;",
                       dts, re.M)
     return int(match.group(1), 0) if match else None
 
