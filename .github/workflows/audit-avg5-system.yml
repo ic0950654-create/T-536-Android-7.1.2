@@ -140,8 +140,15 @@ jobs:
                 echo "===== hwcomposer.exynos5.so exported symbols ====="
                 readelf --syms --wide "$HWC" 2>/dev/null || true
                 echo
-                echo "===== hwcomposer.exynos5.so disassembly ====="
-                objdump -drC "$HWC" 2>/dev/null || true
+                echo "===== ELF header and sections ====="
+                readelf -h "$HWC" 2>&1 || true
+                readelf -S "$HWC" 2>&1 || true
+                echo
+                echo "===== ARM disassembly ====="
+                arm-linux-gnueabi-objdump -D -drC "$HWC" 2>&1 || true
+                echo
+                echo "===== generic disassembly fallback ====="
+                objdump -D -drC "$HWC" 2>&1 || true
               } > work/report/hwc-static-analysis.txt
             fi
             sudo umount work/mnt
