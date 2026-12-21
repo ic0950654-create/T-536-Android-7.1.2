@@ -650,3 +650,9 @@ Detailed gate report: `docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md` (comm
 - No APF4 binaries were imported, no device operations were performed, and no flashing occurred.
 
 - Follow-up inspection of APF4 `qcom_cfg.ini` found static example MAC-address defaults for multiple WLAN interfaces and SoftAP. These are not per-device identity and must not be reused; APF4 WLAN tuning values and `WCNSS_cfg.dat` remain unvalidated.
+
+### Exact-model PIT search update (2026-12-21)
+
+- Searched public GitHub code for `matisse10wifikx.pit`, `T536KXU1AVG5`, `SM-T536 PIT`, and `matisse10wifikx boot.img recovery.img`; no matching PIT file or exact AVG5 firmware package was returned.
+- This is a limited GitHub search, not proof that no PIT exists elsewhere. No PIT from another model and no inferred partition sizes were used.
+- Exact SM-T536 PIT acquisition and offline parsing remain open blockers for Stage 1/4.
