@@ -101,6 +101,37 @@ jobs:
                   ;;
               esac
             done < work/report/candidate-dependencies-paths.txt
+
+            # Exported/undefined dynamic symbols for the graphics stack only.
+            # This is static inspection; proprietary binaries are never uploaded.
+            : > work/report/graphics-symbols.txt
+            for rel in \
+              lib/hw/gralloc.exynos5.so \
+              lib/hw/hwcomposer.exynos5.so \
+              vendor/lib/egl/libGLES_mali.so \
+              lib/libEGL.so \
+              lib/libGLESv2.so \
+              lib/libion.so \
+              lib/libexynosv4l2.so \
+              lib/libexynosutils.so \
+              lib/libhwcutils.so \
+              lib/libdisplay.so \
+              lib/libmpp.so \
+              lib/libexynosgscaler.so; do
+              f="work/mnt/$rel"
+              [ -f "$f" ] || continue
+              {
+                echo "===== $rel ====="
+                file "$f"
+                if readelf -h "$f" >/dev/null 2>&1; then
+                  echo "-- undefined dynamic symbols --"
+                  readelf --dyn-syms --wide "$f" | awk '$7 == "UND" {print $8}' | sort -u
+                  echo "-- defined dynamic symbols --"
+                  readelf --dyn-syms --wide "$f" | awk '$7 != "UND" && NR > 3 {print $8}' | sort -u
+                fi
+                echo
+              } >> work/report/graphics-symbols.txt
+            done
             sudo umount work/mnt
           else
             echo "mount_failed; image retained for manual read-only analysis" > work/report/mount-status.txt
