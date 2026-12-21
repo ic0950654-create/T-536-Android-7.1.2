@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - ".github/workflows/audit-avg5-system.yml"
-      - "docs/ANDROID_10_DIRECT_PORT_PLAN.md"
   workflow_dispatch:
 
 permissions:
