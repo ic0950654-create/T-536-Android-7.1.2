@@ -42,6 +42,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [HAL/vendor dependency map](docs/SM_T536_ANDROID10_HAL_VENDOR_DEPENDENCY_MAP.md)
 - [Kernel audit](docs/KERNEL_AUDIT.md)
 - [AVG5 boot and DTB analysis](docs/AVG5_BOOT_ANALYSIS.md)
+- [APF4 exact-device stock dump cross-check](docs/SM_T536_ANDROID10_APF4_STOCK_DUMP_CROSSCHECK.md)
 
 ## Important safety notice
 - SM-T530, SM-T531, SM-T535, and other Galaxy Tab 4 builds are **not interchangeable** with SM-T536.
