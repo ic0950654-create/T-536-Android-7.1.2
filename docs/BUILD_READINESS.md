@@ -124,3 +124,17 @@ Updated evidence status:
 | Header / offsets / page size / DTB layout | Not yet inspected |
 | Kernel and ramdisk contents | Not yet inspected in this repo |
 | Permanent copy in this repo | Not present |
+
+### Retrieved execution-log details
+- Extracted AVG5 `boot.img` size: **17,348,896 bytes**.
+- Extracted `boot.img` SHA-256: `d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762`.
+- The execution log shows the exact firmware version string `T536KXU1AVG5/T536KOO1AVG5/T536KXU1AVG5/T536KXU1AVG5`, archive member list (`boot.img`, `recovery.img`, `system.img`, `modem.bin`), and successful completion of the boot-magic check.
+- The historical run used a **basic magic-only check**; it did not run the newer header/DTB parsing code now visible in the workflow file. Do not attribute those newer checks to the old run.
+- The connector's artifact-download action was retried but returned an internal `UNKNOWN: Action failed` error. The artifact's existence and expiry were confirmed earlier, but its bytes have still not been retrieved into this repository.
+
+| Extracted image | Size | SHA-256 |
+| --- | ---: | --- |
+| AVG5 `boot.img` | 17,348,896 bytes | `d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762` |
+
+This checksum is a useful identity record, not a substitute for the image itself. No flashable image has been produced.
+
