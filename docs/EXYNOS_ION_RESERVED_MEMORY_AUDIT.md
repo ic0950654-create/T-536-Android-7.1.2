@@ -47,11 +47,11 @@ Therefore the precise finding is limited: the six Exynos8890-compatible carveout
 
 ## Implications and next checks
 
-1. Compare the exact extracted AVG5 rev03 FDT, not only the source DTS, to confirm the active reserved-memory nodes and compatible strings.
+1. The exact AVG5 rev03 FDT comparison is already complete (offset, size, SHA-256 and all eight reserved-memory nodes are recorded above); do not repeat the extraction.
 2. Inspect any downstream patches or generated build configuration that might alter the selected ION source or reserved-memory handlers.
-3. Trace the stock libion/gralloc/Mali/HWC heap masks and allocation flags to determine whether the display stack requests only the system heap or requires a contiguous/carveout heap.
+3. Trace the stock libion/gralloc/Mali/HWC allocation call graph, heap masks and allocation flags to determine whether the display stack requests only the system heap or requires a contiguous/carveout heap. Existing stripped-binary disassembly exposes only limited ioctl call sites and does not yet resolve these arguments.
 4. Do not simply change DTS compatible strings or switch to exynos_ion_v2.c: the reserved-memory layout, heap IDs, secure semantics, and other Exynos7870 users must be validated first.
-5. Keep this as an Android 10 kernel/device-tree blocker until the exact heap mapping is reconciled.
+5. Keep the two unmatched MFC nodes as a scoped source-level issue; do not treat them as a proven display blocker until userspace heap requests and runtime dependencies are known.
 
 ## Safety and limits
 
