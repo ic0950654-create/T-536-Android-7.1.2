@@ -160,3 +160,23 @@ Read-only review of the LineageOS 17.1 `android_hardware_interfaces` branch:
 - Required next checks: exact stock `gralloc.exynos5.so` HAL module version and function table; native_handle layout/private metadata; buffer format/usage/stride alignment; ION allocation/import/sync semantics; HWC validate/present and fence behavior; composer service registration; then SurfaceFlinger smoke tests. None of these runtime checks has yet been performed.
 
 No source code, kernel configuration, proprietary binaries, or tablet contents were changed by this audit.
+
+
+## Android 10 LineageOS 17.1 graphics HIDL bridge review — 2026-12-21
+
+Reference source: `LineageOS/android_hardware_interfaces`, branch `lineage-17.1`.
+
+Confirmed from the Android 10-era HIDL source:
+- `IAllocator@2.0` allocates buffers from a mapper-created descriptor and returns raw buffer handles.
+- `IMapper@2.0` owns descriptor creation, raw-handle import/free, and CPU lock/unlock operations. `IMapper@2.1` extends 2.0 and adds 1.1 pixel-format/usage descriptor support plus validation/transport-size methods.
+- The stock HIDL allocator and mapper `passthrough.cpp` entry points call `GrallocLoader::load()`; they are loader bridges, not a device-specific implementation by themselves.
+- LineageOS 17.1 includes a `Gralloc1On0Adapter` implementation in the allocator utility tree. This is evidence that the Android 10 framework can adapt a legacy gralloc0 module to the gralloc1 interface used by the HIDL allocator loader, where the module/API prerequisites are met.
+- The SM-T536 AVG5 audit identifies a legacy Exynos gralloc module and HWC1.5 implementation. This makes an adapter-based integration route worth testing rather than assuming a new allocator implementation must be written from scratch.
+
+Limits / blockers:
+- The current audit has not yet established the exact gralloc module API version reported by the AVG5 binary at runtime, nor whether its required function set satisfies the LineageOS 17.1 loader/adapter.
+- The mapper path is separate from allocator adaptation. HIDL mapper import/free/lock/validate operations still require compatible mapper implementation behavior and correct native-handle/private-handle layout; a matching service declaration is not proof.
+- Existing Exynos private buffer metadata, stride/alignment, ION allocation flags/heaps, sync-fence handling, and 32-bit userspace ABI remain unverified.
+- HWC1.5 plus the HWC2-on-HWC1 adapter remains only a plausible composition path; no Android 10 runtime test has been run.
+
+Updated assessment: Android 10 provides compatibility bridge components that may reduce the amount of new HAL code needed, but they do not make the AVG5 graphics stack automatically compatible. Next exact checks are the stock gralloc module's reported API version and function pointers, the HIDL mapper passthrough loader's accepted module/mapper interface, and private-handle/ION semantics. No kernel, ROM, or tablet changes were made.
