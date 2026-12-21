@@ -1,0 +1,46 @@
+# SM-T536 Android 10 Graphics Stack Compatibility Audit
+
+Date: 2026-12-21
+
+## Scope
+Read-only source comparison for SM-T536 (matisse10wifikx) Android 10 bring-up. No tablet operations, flashing, or runtime claims.
+
+## Verified exact-device references
+Source: `ancalina/android_device_samsung_matisse10wifikx`, branch `main`.
+
+- BoardConfig declares 64-bit ARM userspace with 32-bit ARM secondary ABI (Cortex-A53).
+- Graphics flags include `BOARD_USES_EXYNOS5_COMMON_GRALLOC := true`, `BOARD_USES_DECON_64BIT_ADDRESS := true`, and `BOARD_USES_EXYNOS_GRALLOC_VERSION := 1`.
+- Device manifest advertises HIDL Graphics Allocator 2.0, Composer 2.1, and Mapper 2.1. Mapper is declared passthrough for 32+64 bit.
+- Device product configuration packages allocator 2.0 implementation/service, Composer 2.1 service, Mapper 2.0 implementation-2.1, `libhwc2on1adapter`, and device-named `t536_gralloc_exynos5` and `t536_libGLES_mali`.
+- It sets `ro.hardware.egl=mali` and `debug.hwc.force_gpu=1`.
+- The exact-device proprietary manifest lists 32-bit `lib/hw/gralloc.exynos5.so` and `vendor/lib/egl/libGLES_mali.so`; the prior AVG5 system audit independently identified stock `hwcomposer.exynos5.so` as 32-bit ARM. The newer proprietary manifest does not list that HWC binary, so its provenance/replacement path must be reconciled rather than assumed.
+
+## Android 10-era related reference
+Source: `Valera1978/android_device_samsung_gtaxlwifi`, branch `lineage-17.1` (SM-T580, not T536).
+
+- Uses Exynos5 common gralloc and DECON 64-bit-address flags.
+- Product package set includes allocator 2.0 impl/service, Composer 2.1 impl, Mapper 2.0 impl-2.1, and `libhwc2on1adapter`.
+- This is useful evidence that the Exynos7870 family used a HWC2-on-legacy-HWC adaptation path in an Android 10 ROM. It is not proof that T580 binaries or panel-specific settings can be used on T536.
+
+## Stock AVG5 facts carried forward
+- Stock Android userspace HALs audited so far are 32-bit ARM.
+- Stock graphics files include `gralloc.exynos5.so` and `hwcomposer.exynos5.so`; Mali EGL/GLES binary is present.
+- Kernel uses legacy Samsung DECON/framebuffer path; DRM is disabled in the pinned T536 kernel defconfig. ION and Exynos IOMMU are enabled.
+- These facts are compatible with investigating a legacy Exynos gralloc/HWC adaptation, but do not establish that the stock binaries implement Android 10 HIDL interfaces.
+
+## Integration decision
+1. Keep a 64-bit Android 10 system with 32-bit compatibility for the existing Samsung blobs as the current working hypothesis; confirm every HAL executable and dependency before locking the ABI plan.
+2. Treat the HWC2 adapter and legacy Exynos gralloc path as the leading integration route to test. Do not assume stock `hwcomposer.exynos5.so` is directly a Composer 2.1 service.
+3. Keep the Composer 2.1 / Allocator 2.0 / Mapper 2.0-2.1 package combination as a source-backed candidate, not a proven final manifest. Reconcile the device manifest, service binaries, mapper transport, and build packages as one set.
+4. Verify buffer handle layout, pixel formats, stride/alignment, ION heap names, DECON plane capabilities, sync fences, and 64-bit DECON address handling against the exact T536 kernel and vendor sources.
+5. Do not copy T580 display/panel configuration or newer Android 15 partition/boot settings into the Android 10 target.
+
+## Remaining blockers
+- No Android 10 boot/runtime test of SurfaceFlinger, HWC, gralloc, EGL/GLES, or hardware overlays.
+- No verified source-level mapping from stock HWC binary to the Composer 2.1 service/adapter.
+- No full dependency/ELF symbol compatibility check for all graphics blobs against Android 10 bionic and HIDL.
+- No confirmation that the T536 custom gralloc and Mali packages are built from compatible source revisions.
+- No confirmation of actual DECON buffer allocation/import/fence operation.
+
+## Status
+Graphics integration is now narrowed to a plausible architecture, but remains unvalidated. This audit does not mark graphics complete and does not imply an Android 10 ROM has been built.
