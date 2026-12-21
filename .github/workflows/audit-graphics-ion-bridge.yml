@@ -1,0 +1,114 @@
+name: Audit SM-T536 Android 10 graphics ION bridge
+
+on:
+  push:
+    paths:
+      - ".github/workflows/audit-graphics-ion-bridge.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-graphics-ion:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Install audit tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cargo python3 e2fsprogs android-sdk-libsparse-utils file binutils binutils-arm-linux-gnueabi git
+          cargo install --git https://github.com/topjohnwu/samloader-rs samloader
+
+      - name: Download and verify exact KOO AVG5 system image
+        run: |
+          set -euo pipefail
+          mkdir -p work/mnt work/report
+          samloader check-update --model SM-T536 --region KOO --all | tee work/firmware-history.txt
+          VERSION="$(grep -E '^T536KXU1AVG5/' work/firmware-history.txt | head -n 1 || true)"
+          test -n "$VERSION"
+          samloader download --model SM-T536 --region KOO --version "$VERSION" --select ap --out-dir work --force
+          AP_FILE="$(find work -maxdepth 1 -type f -iname 'AP_*.tar.md5' -print -quit)"
+          test -n "$AP_FILE"
+          case "$AP_FILE" in *T536KXU1AVG5*) ;; *) echo "Wrong firmware; refusing substitution"; exit 1 ;; esac
+          samloader verify-md5 "$AP_FILE"
+          tar -tf "$AP_FILE" > work/ap-contents.txt
+          SYSTEM_ENTRY="$(grep -E '(^|/)system.img$' work/ap-contents.txt | head -n 1)"
+          test -n "$SYSTEM_ENTRY"
+          tar -xOf "$AP_FILE" "$SYSTEM_ENTRY" > work/system.img
+          if [ "$(od -An -tx4 -N4 work/system.img | tr -d ' ')" = "ed26ff3a" ]; then
+            simg2img work/system.img work/system.raw.img
+            IMAGE=work/system.raw.img
+          else
+            IMAGE=work/system.img
+          fi
+          sha256sum work/system.img > work/report/system-image.sha256
+          sudo mount -o loop,ro,noload "$IMAGE" work/mnt
+          echo "mounted_read_only" > work/report/mount-status.txt
+
+      - name: Inspect userspace ION ABI and exact kernel ioctl implementation
+        run: |
+          set -euo pipefail
+          HWC=work/mnt/lib/hw/hwcomposer.exynos5.so
+          GRALLOC=work/mnt/lib/hw/gralloc.exynos5.so
+          ION=work/mnt/lib/libion.so
+          MALI=work/mnt/vendor/lib/egl/libGLES_mali.so
+          for f in "$HWC" "$GRALLOC" "$ION" "$MALI"; do test -s "$f"; done
+
+          {
+            echo "# AVG5 graphics / ION bridge audit"
+            echo
+            echo "Firmware: T536KXU1AVG5 / KOO"
+            cat work/report/system-image.sha256
+            echo
+            for f in "$GRALLOC" "$ION" "$MALI" "$HWC"; do
+              rel="${f#work/mnt/}"
+              echo "## $rel"
+              file "$f"
+              readelf -h "$f" | grep -E 'Class:|Data:|Machine:|Type:'
+              echo "### NEEDED"
+              readelf -d "$f" | grep NEEDED || true
+              echo "### Undefined symbols"
+              readelf --dyn-syms --wide "$f" | awk '$7 == "UND" {print $8}' | sort -u
+              echo
+            done
+          } > work/report/graphics-userspace-abi.md
+
+          git clone --filter=blob:none --no-checkout https://github.com/moooonje/matisse10wifikx_kernel.git work/kernel
+          git -C work/kernel fetch --depth 1 origin 0b788fd1dbe22efd0e6b72cceae503dae53cc92b
+          git -C work/kernel checkout --detach 0b788fd1dbe22efd0e6b72cceae503dae53cc92b
+          {
+            echo "# Exact kernel ION implementation"
+            echo
+            echo "Kernel commit: 0b788fd1dbe22efd0e6b72cceae503dae53cc92b"
+            echo
+            echo "## ION ioctl definitions and dispatch"
+            grep -R -n -E 'ION_IOC_ALLOC|ION_IOC_FREE|ION_IOC_MAP|ION_IOC_SHARE|ION_IOC_IMPORT|ION_IOC_SYNC|ION_IOC_CUSTOM|ion_ioctl' work/kernel/drivers/staging/android/ion work/kernel/include/uapi/linux/ion.h 2>/dev/null || true
+            echo
+            echo "## ION driver configuration"
+            grep -E 'CONFIG_ION=|CONFIG_ION_EXYNOS=|CONFIG_ION_EXYNOS_OF=' work/kernel/arch/arm64/configs/matisse10wifi_00_defconfig
+            echo
+            echo "## Exynos ION device-tree binding"
+            grep -R -n -E 'samsung,exynos5430-ion|ion@' work/kernel/arch/arm64/boot/dts/exynos 2>/dev/null | head -n 100 || true
+          } > work/report/kernel-ion-abi.md
+
+          {
+            echo "# Interpretation and limits"
+            echo
+            echo "- This is static source/binary inspection only."
+            echo "- Imported userspace ION function names and kernel ioctl definitions are recorded for manual ABI mapping."
+            echo "- Do not infer that all ION operations are compatible solely because names match."
+            echo "- The HWC 1.5 version finding is documented separately; this report does not test the HWC2 adapter."
+            echo "- No proprietary binaries are uploaded; only text reports and hashes are retained."
+            echo "- No Android 10 ROM, boot image or recovery is built by this audit."
+            echo "- No tablet-side command, partition write or flash is performed."
+          } > work/report/limits.txt
+
+      - name: Upload text-only audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-t536-graphics-ion-bridge-audit
+          path: work/report/
+          if-no-files-found: error
+          retention-days: 14
