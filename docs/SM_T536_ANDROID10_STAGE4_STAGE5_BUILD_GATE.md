@@ -107,3 +107,10 @@ Device-side checks must remain deferred until stock restore is verified and an e
 | 5. ROM verification | 🔴 NOT STARTED | No ROM artifacts exist to validate |
 
 **Do not label the project buildable or flashable until the Stage 4 entry criteria are satisfied.**
+
+
+## APF4 exact-device reference update — 2026-12-21
+
+A public APF4 dump for exact model/codename was inspected. It provides boot/recovery image inventory, four Korean MATISSE10 WIFI DTBs, a legacy Wi-Fi init script, fstab, QCA CLD module and QCA firmware/config file names. The init script loads `cnss_sdio.ko`, sets `wlan0`, provisions `/efs/wifi/.mac.info` through `macloader`, and starts legacy supplicant services.
+
+This is APF4, not AVG5. Inventory file names/sizes are not binary payload verification. No APF4 firmware, module, init or fstab was copied into the Android 10 target. The APF4 dump contains no verified PIT geometry. The Stage 4 build gate remains blocked and Stage 5 remains not started for the reasons above. See `docs/SM_T536_ANDROID10_APF4_STOCK_DUMP_CROSSCHECK.md`.
