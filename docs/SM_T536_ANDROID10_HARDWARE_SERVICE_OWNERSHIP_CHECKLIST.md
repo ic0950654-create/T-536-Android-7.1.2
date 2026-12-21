@@ -24,10 +24,10 @@ the same device node or socket.
 | Graphics allocator | graphics allocator / mapper HIDL or compatible legacy gralloc loading path | Stock ELF32 gralloc and ION dependencies known; Android 10 runtime not tested | Select one allocator path; validate private handles and ION before enabling |
 | Composer/display | composer HIDL or HWC1 compatibility path | Stock HWC1.5 identified; runtime not tested | Do not start a second composer implementation; test SurfaceFlinger first |
 | EGL/GLES | vendor EGL/GLES libraries loaded by graphics stack | Exact full dependency closure not yet inventoried | Preserve matching library family; do not mix unrelated Mali blobs |
-| Audio | audio HIDL service or legacy audio HAL module plus audio policy | Exact target module, XML policy and mixer paths not established | Keep audio disabled/unmodified in draft until inventory and routing audit |
-| Sensors | sensors HIDL service or legacy sensors HAL | Exact module and sensor list not established | Map each sensor to kernel node, input/IIO path and SELinux label |
+| Audio | audio HIDL service or legacy audio HAL module plus audio policy | Stock ELF32 universal7870 HAL found; kernel DTS selects RT5659 machine card; policy/mixer contents still unavailable | Keep audio disabled/unmodified until Android 10 HAL interface and exact mixer routes are audited |
+| Sensors | sensors HIDL service or legacy sensors HAL | Stock sensors.universal7870.so and accelerometer feature found; K2HH is only enabled device-specific sensor driver in target defconfig; input name accelerometer_sensor | Map legacy HAL to Android 10 interface, verify runtime event node/permissions and EFS calibration access |
 | Wi-Fi | Android Wi-Fi HAL/interface plus supplicant/hostapd framework services | CNSS/CLD candidate only; conflicting ar6k observation remains | Resolve chipset/module/firmware first; do not duplicate supplicant ownership |
-| Bluetooth | Bluetooth HIDL/vendor interface and controller transport | Qualcomm-related config clues; exact controller/HAL pairing unverified | Confirm UART/rfkill/firmware before choosing vendor service |
+| Bluetooth | Bluetooth HIDL/vendor interface and controller transport | DTS qca,qca6174 is accepted by the QCA RFKILL power driver; HCI transport and firmware request mapping remain unresolved | Trace transport and firmware before choosing vendor service |
 | USB | Android USB HAL/configfs and framework USB service | Stock Samsung USB rc is imported; detailed port not finalized | Reconcile configfs gadget setup with Android 10 USB service; no blind stock rc copy |
 | Power/thermal | power and thermal HAL/service interfaces | Stock sysfs permissions known only at broad level | Map nodes and supported hints/thermal zones before service selection |
 | Media codecs | codec2/OMX vendor components and media service integration | MFC/ION risk identified; full component inventory absent | Preserve codec files; verify service registration and allocator dependencies |
@@ -63,14 +63,26 @@ Need the complete EGL/GLES/gralloc/HWC dependency closure and runtime tests.
 
 ### Wi-Fi and Bluetooth
 CNSS/CLD is the leading source-backed WLAN candidate, but the earlier
-ar6k_wlan / 0271:0701 observation is not reconciled. Bluetooth has QCA9377
-configuration clues but not a verified physical controller/HAL pairing.
-No connectivity service should be enabled until this identity gap is closed.
+ar6k_wlan / 0271:0701 observation is not reconciled. For Bluetooth, the
+`CONFIG_BT_QCA9377` option builds a legacy RFKILL/power-control driver whose
+OF match table accepts `qca,qca6174`; the option name is not proof of the
+radio model. The generic HCI UART driver is disabled in the target defconfig,
+so the actual HCI transport and firmware mapping remain unresolved. No
+connectivity service should be enabled until these gaps are closed.
 
 ### Audio and sensors
-The preserved evidence summaries do not provide a complete ELF inventory,
-HAL version, audio policy, mixer paths, sensor list or service registration.
-These are explicit unknowns, not evidence that the hardware is unsupported.
+The AVG5 inventory confirms an ELF32 `audio.primary.universal7870.so`,
+`sensors.universal7870.so` and the accelerometer feature declaration.
+Kernel source confirms the Universal7870 RT5659 sound-card path and K2HH
+accelerometer driver. The sound-card codec phandles point to RT5659; the
+COD3026X node is not referenced by that card's codec array. The target
+defconfig enables K2HH and disables the other optical/proximity/grip/
+magnetic/heart-rate sensor options in the same driver family.
+
+The actual stock audio policy/mixer file contents are not in the retained
+path/hash/ELF audit artifact, and runtime sensor event-node permissions
+remain untested. These are explicit unknowns, not evidence that the hardware
+is unsupported.
 
 ### USB, power and media
 The stock init imports a Samsung USB fragment and grants Exynos sysfs
