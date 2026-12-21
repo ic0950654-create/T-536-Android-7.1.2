@@ -156,20 +156,27 @@ cross-check. This is static init/SELinux evidence, not a live device trace.
   chowns `/efs/calibration_data`. This is a different path from the K2HH
   driver's `/efs/FactoryApp/accel_calibration_data`; do not assume they are
   interchangeable without tracing the HAL and both calibration consumers.
-- Stock `file_contexts` labels `/dev/accelerometer_sensor` as
-  `sensor_device`; the K2HH driver creates a sensor symlink using the
-  input device name `accelerometer_sensor`.
+- The K2HH driver registers a sensors-class device named
+  `/sys/class/sensors/accelerometer_sensor` and creates a sysfs link under
+  the `sensor_event` class using the input-device name. The input subsystem
+  also creates an event node, but its runtime `/dev/input/eventN` number
+  has not been established.
+- Stock `file_contexts` contains a label for `/dev/accelerometer_sensor`
+  (`sensor_device`), but the inspected K2HH source does not prove that this
+  exact /dev path is created. Treat it as a legacy label until runtime
+  evidence confirms it.
 - The init file also grants permissions to `/dev/iio:device0..2` and many
   `iio:device1` attributes, including accel and angular-velocity names.
   These generic IIO permission entries do not prove a gyroscope is populated
   or that the K2HH input driver uses IIO. The stock system feature XML still
   specifically confirms the accelerometer feature.
 
-This gives a concrete legacy path to investigate for the sensors HAL:
-`/dev/accelerometer_sensor` plus
-`/sys/class/sensors/accelerometer_sensor/*`. The Android 10 port must
-translate this into the selected sensors HAL/service and SELinux policy;
-do not copy the Android 6 ownership rules unchanged.
+This gives a concrete legacy sysfs path for the sensors HAL:
+`/sys/class/sensors/accelerometer_sensor/*`, plus an input-event path whose
+runtime event number must be discovered. The separate `/dev/accelerometer_sensor`
+SELinux label is not proof of a real device node. The Android 10 port must
+map the actual input/sysfs interface and SELinux policy; do not copy the
+Android 6 ownership rules unchanged.
 
 ### Bluetooth
 - Stock init sets `ro.bt.bdaddr_path=/efs/bluetooth/bt_addr` and grants
