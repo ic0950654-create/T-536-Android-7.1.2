@@ -224,3 +224,26 @@ References:
 - Samsung CSC PIT extraction method: https://www.droidviews.com/extract-samsung-pit-file-from-firmware/
 - Independent CSC/PIT extraction explanation: https://droidwin.com/extract-pit-file-from-samsung-firmware-unbrick-guide/
 - Samsung Members discussion of CSC PIT presence and inspection: https://stg-r1.community.samsung.com/t5/%EA%B8%B0%ED%83%80/%EC%98%A4%EB%94%98/m-p/39773973
+
+
+## Exact AVG5 public child-list recheck — 2026-12-22
+
+The current SamFW exact-model page again lists three child downloads for
+T536KXU1AVG5: AP (1.31 GB), BL (1.13 MB), and ordinary KOO CSC (29.36 MB).
+No separate PIT child download is shown in that table. This is only the
+public child-download inventory; it does not show the internal members of
+the CSC TAR and therefore cannot confirm either presence or absence of an
+embedded PIT.
+
+The page's download instructions concern flashing and are not part of this
+project's workflow. Do not follow them. The only accepted next step remains
+offline acquisition and read-only inspection of the exact CSC archive by an
+experienced adult, after preserving and verifying the archive. Until then:
+no PIT hash, no partition table, no capacities, no APD1/AVG5 equivalence,
+and no BoardConfig partition limits are approved.
+
+Reference: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
+(inspected 2026-12-22).
+
+No archive download, extraction, device connection, ADB, Odin or write
+operation was performed.
