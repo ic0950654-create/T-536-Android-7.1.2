@@ -326,3 +326,13 @@ This is a source-defconfig audit, not a complete proof of the compiled kernel co
 A follow-up check found a root-level `.config` file in the pinned kernel repository. Its Git blob SHA is exactly the same as the device defconfig file's Git blob SHA: `072ddda4289b0c700a6be78a3bbf2e20d9a5af31`. The contents and size also match. Therefore this tracked `.config` is a copy of the source defconfig, not independent evidence of the post-`make defconfig` generated build configuration.
 
 This does not change the feature matrix above. The real build output's `out/.config` remains unverified because it was not included in the previous Actions artifact. To close this evidence gap, a future kernel CI run must explicitly copy the generated file to a non-hidden artifact path (for example `kernel-config.txt`) before artifact upload, and then compare it against the source defconfig. No kernel setting has been changed in this follow-up.
+
+
+## CI artifact correction committed (2026-12-21)
+
+Updated `.github/workflows/kernel-build-probe.yml` so the kernel build job copies the generated `out/.config` to the visible filename `kernel-config.txt`, records its SHA-256 in the build summary, and includes it in the uploaded artifact. The workflow does not change the kernel configuration; it only preserves the generated configuration as an artifact.
+
+- Workflow change commit: `d774b3ef0dd5e95bc904dda7efdfcafc77ad00a0`.
+- GitHub Actions run: `50817864078`.
+- At the time of this report update, the run had started and was still in progress; no success/failure or artifact result is claimed yet.
+- The previous generated-config evidence gap remains open until this run completes and the artifact is inspected.
