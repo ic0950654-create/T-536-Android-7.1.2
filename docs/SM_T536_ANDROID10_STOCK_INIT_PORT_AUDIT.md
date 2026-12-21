@@ -135,3 +135,88 @@ The preserved AVG5 ramdisk was re-extracted read-only for a focused check:
 This corrects any reading of `CONFIG_BT_HCIUART=n` as proof that the stock
 Bluetooth path cannot use UART: the stock helper/vendor stack may perform
 transport setup in userspace. The exact implementation remains unverified.
+
+
+## Android 10 init/fstab reference comparison — 2026-12-21
+
+Compared the exact-device public LineageOS 22.1 tree
+(`ancalina/android_device_samsung_matisse10wifikx`) with the
+Exynos7870 SM-T580 LineageOS 17.1 tree
+(`Valera1978/android_device_samsung_gtaxlwifi`). These are reference
+implementations only; neither is an Android 10 SM-T536 port.
+
+### Exact-device SM-T536 newer-tree observations
+
+The newer exact-codename tree's `ramdisk/init.samsungexynos7870.rc`:
+- imports vendor USB, RIL-common, Wi-Fi and Samsung init fragments;
+- retains a large set of Samsung sysfs ownership/permission actions;
+- calls `mount_all /vendor/etc/fstab.samsungexynos7870` on `on fs`;
+- adds an explicit early Bluetooth HIDL start to avoid a startup timeout;
+- uses a zram setup path that differs from the older stock sswap assumptions.
+
+Its `ramdisk/init.wifi.rc`:
+- creates both legacy `/data/misc/wifi` and newer `/data/vendor/wifi`
+  directories;
+- copies the vendor supplicant config into the vendor data path;
+- sets `wifi.interface wlan0`;
+- leaves direct QCA CLD module insertion commented out;
+- sets permissions on `/sys/module/wlan/parameters/fwpath`;
+- runs a vendor `macloader` service.
+
+This is useful evidence that the old stock `insmod /lib/modules/cnss_sdio.ko`
+and legacy supplicant service declarations should not be copied blindly.
+However, the newer tree's driver arrangement and vendor blobs are not
+proven compatible with the Android 10 target kernel.
+
+Its newer fstab marks SYSTEM with `first_stage_mount`, has ext4/f2fs
+alternatives for CACHE and USERDATA, removes the stock `encryptable=footer`
+flag, and adds a zram entry. This demonstrates a later Android generation's
+first-stage/fstab design, not an approved Android 10 configuration for
+AVG5. In particular, its filesystem alternatives and encryption choices
+must not be transplanted without validating the target partition, kernel,
+recovery and Android 10 fs_mgr behavior.
+
+### Android 10 Exynos7870 SM-T580 reference observations
+
+The LineageOS 17.1 SM-T580 init fragment imports:
+- `init.samsungexynos7870.usb.rc`
+- `init.rilcommon.rc`
+- `init.wifi.rc`
+- `init.samsung.rc`
+
+It mounts `/vendor/etc/fstab.samsungexynos7870` using a legacy
+`on fs / mount_all` action. Its fstab contains separate ext4/f2fs
+alternatives for CACHE and USERDATA and uses `encryptable=footer` with
+a negative footer length for USERDATA. Those flags and partition names
+are T580-specific reference data; do not copy them to T536.
+
+The T580 init also contains many device-specific sysfs paths, including
+GPS, audio I2C, Mali, devfreq, CPU governor, Bluetooth UART/rfkill,
+Samsung USB gadget and panel controls. This confirms that a same-SoC
+init fragment can still contain board-specific nodes and actions. It is
+not safe to copy wholesale to the T536.
+
+### Current SM-T536 Android 10 port decisions
+
+| Area | Evidence-based decision | State |
+|---|---|---|
+| Main init imports | Keep Android 10 import set minimal; import only fragments actually built and required | Draft |
+| USB | Replace legacy `android_usb` actions with the Android 10 USB/configfs path only after confirming kernel configfs/function support and framework ownership | Blocked |
+| Wi-Fi | Do not use stock direct module insertion or legacy supplicant services; reconcile CNSS SDIO, QCA CLD module, firmware and Android 10 Wi-Fi HAL first | Blocked |
+| Bluetooth | Preserve UART/rfkill investigation; determine correct service/HIDL ownership and startup ordering from exact vendor stack | Blocked |
+| Mounting | Do not select first-stage or second-stage mount mode until boot header, ramdisk, system layout and AVB strategy are decided | Blocked |
+| zram/swap | Run7 config enables required cgroup controllers, but zram device, compression algorithm and memory sizing still need exact kernel/runtime validation | Draft |
+| sysfs permissions | Port only nodes found in pinned T536 kernel source/DTS and required by a verified HAL; write matching SELinux labels | Blocked |
+| factory/baseband/recovery | Keep excluded from normal boot until their exact hardware/partition dependencies are proven | Hold |
+
+### Android 10 device-tree scaffold impact
+
+No active init fragment or fstab was created. The existing
+`init.matisse10wifikx.rc.template` remains a research-only placeholder.
+The exact-device newer tree is now a useful source for identifying which
+Samsung actions survived in later development, while the T580 LOS17.1 tree
+is used only to understand Android 10-era init/fstab conventions.
+
+No partition sizes, offsets, filesystem choices, encryption flags, service
+ownership, USB gadget mode or Wi-Fi module path were promoted to verified
+SM-T536 Android 10 settings. No device-side operation was performed.
