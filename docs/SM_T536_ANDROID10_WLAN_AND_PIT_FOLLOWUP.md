@@ -93,3 +93,31 @@ The candidate `wlan_hdd_main.c` also references `cnss_diag_activate_service()`, 
 The candidate repository's own `cnss_sdio.c` is not identical to the T536 one: regulator names/voltages, GPIO/pinctrl assumptions, boarddata handling and power sequencing are board-specific. Never transplant its CNSS platform driver into T536 without exact schematic/DT/regulator evidence.
 
 Updated conclusion: the source is a plausible code reference, but API and board integration work is definitely required. A qcacld compile probe should not begin until every candidate CNSS symbol is classified as (a) provided by T536, (b) unused under selected SDIO build flags, or (c) requiring a reviewed adaptation.
+
+
+## 8. Reclassification of CNSS symbol differences after call-site/config tracing
+
+The earlier section 7 correctly identified header differences, but the mere absence of a declaration in T536 does not mean each symbol blocks an SDIO build. Follow-up search of the complete candidate source tree and its Kbuild paths refines the assessment:
+
+### Not currently shown as qcacld SDIO call-site dependencies
+- `cnss_wlan_force_ldo_reset()`: found in the candidate CNSS header and candidate's own `cnss_sdio.c` implementation. A full candidate qcacld source search found no call site. It is a board power-control hook in the candidate platform driver, not yet a proven requirement of the qcacld module itself.
+- `cnss_wlan_irq_poll()`: found only as a declaration in the candidate CNSS header in the inspected source search; no implementation or qcacld call site was found. Treat as unused/unresolved rather than a confirmed T536 blocker.
+- `cnss_diag_activate_service()`: declared and implemented inside qcacld's own `CORE/UTILS/FWLOG/dbglog_host.c`; it is not a missing T536 CNSS platform export.
+- `cnss_bus_width_type`: this enum is declared in qcacld's VOSS compatibility header in the `WLAN_OPEN_SOURCE && !CONFIG_CNSS` branch; it is not itself an external CNSS kernel symbol.
+
+### Open-source SDIO build-path behavior
+- Candidate qcacld Kbuild sets `WLAN_OPEN_SOURCE := 1` for an in-kernel build. Its Kbuild selects the SDIO HIF path (`CONFIG_CLD_HL_SDIO_CORE=y`, `CONFIG_QCA_WIFI_SDIO=1`, `CONFIG_ROME_IF=sdio`).
+- In the `WLAN_OPEN_SOURCE && !CONFIG_CNSS` branch, `vos_get_cnss_wlan_mac_buff()` is an inline stub that returns NULL and sets the number of platform MAC addresses to zero. Candidate HDD code explicitly handles this and falls back to `wlan_mac.bin` or the hardware-reported MAC address. This means the T536 platform does not need to export the candidate's newer `cnss_common_get_wlan_mac_address()` API for this build path, but the correct T536 MAC configuration/file and fallback behavior still need validation.
+- In that same open-source/non-CONFIG_CNSS branch, `vos_request_bus_bandwidth()` is a no-op stub returning success. The alternate CNSS common bus-bandwidth API is compiled only under `FEATURE_BUS_BANDWIDTH` in the other branch. Do not count the bus-bandwidth enum/helper as a required T536 kernel export for the proposed open-source SDIO path.
+- Candidate qcacld Makefile passes `CONFIG_CNSS_SDIO=y` and the wireless Makefile builds `cnss/cnss_sdio.o` under that symbol. This is distinct from the separate `CONFIG_CNSS` macro tested by VOSS compatibility code. The T536 defconfig has `CONFIG_CNSS_SDIO=m` and no evidence so far of `CONFIG_CNSS` being enabled. The actual generated module compile must confirm preprocessor definitions; do not infer them from Kconfig names alone.
+
+### Important remaining platform boundary
+The candidate's `cnss_sdio.c` contains board-specific regulator/GPIO/pinctrl/power sequencing and boarddata behavior. Even if qcacld's open-source SDIO path avoids some newer CNSS helper APIs, the candidate CNSS platform driver must not be copied to T536. The existing T536 CNSS SDIO implementation and device-tree wiring should remain the platform layer unless a symbol-level and hardware-level review proves a specific change is required.
+
+### Revised classification
+- Confirmed missing symbols that are proven to be called by the selected qcacld SDIO path: **none established yet**.
+- Candidate header-only / not found in qcacld call sites: `cnss_wlan_irq_poll`.
+- Candidate platform-driver-only power hook, no qcacld call site found: `cnss_wlan_force_ldo_reset`.
+- Internal qcacld implementation: `cnss_diag_activate_service`.
+- Open-source compatibility stubs/fallbacks: platform MAC buffer and bus-bandwidth helper.
+- Still required before any module compile: inspect all `#ifdef CONFIG_CNSS` and `HIF_SDIO` branches with the exact T536-generated config, reconcile native SDIO host APIs and device IDs, confirm WLAN firmware/MAC/NVRAM files, then run a controlled CI compile-only experiment. No module was built in this audit.
