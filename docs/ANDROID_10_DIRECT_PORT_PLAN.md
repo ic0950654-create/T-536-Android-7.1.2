@@ -291,3 +291,15 @@ This is above HWC 1.1, so it clears the **version-number gate** used by LineageO
 It does **not** prove that the adapter will run successfully on this tablet. The remaining graphics gates are still gralloc/mapper allocation and buffer-handle compatibility, legacy ION ioctl behavior, Exynos private display dependencies, Mali EGL/GLES compatibility, and runtime stability. Confirm the version interpretation against the matching Android hardware headers during device-tree integration.
 
 This is static analysis of the exact AVG5 binary, not a runtime test. No ROM was built or flashed; no tablet partitions, bootloader, recovery or firmware were modified.
+
+
+## Graphics ION ABI follow-up queued — 2026-12-21
+
+Added a focused read-only audit workflow:
+- Workflow: `.github/workflows/audit-graphics-ion-bridge.yml`
+- Run: `50799942128` (queued at the time of this note)
+- Commit: `b4017800e3f7db0df7c110ceb7e2c6567932a8f6`
+
+The workflow re-downloads and verifies the exact KOO AVG5 AP archive, extracts and mounts the system image read-only, records ELF class/architecture/NEEDED/undefined-symbol data for the exact gralloc, libion, Mali and HWC binaries, and inspects ION ioctl definitions/dispatch and device-tree binding in the pinned exact-device kernel source commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`. Only text reports and hashes are uploaded; proprietary binaries are not redistributed.
+
+This is a static compatibility investigation, not a runtime test or ROM build. The result must be checked before drawing conclusions. No tablet-side operation or flashing is part of this workflow.
