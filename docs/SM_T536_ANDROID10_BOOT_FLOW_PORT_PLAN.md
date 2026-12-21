@@ -716,3 +716,16 @@ Current conclusion: the exact AVG5 BL archive is identified at catalogue
 level, but S-BOOT version and boot-header/DTBH support remain unverified.
 No binary was obtained or analyzed, no boot image was generated, and no
 device was changed.
+
+
+## AVG5 BL archive public-index recheck — 2026-12-22
+
+A fresh public catalogue recheck reconfirmed the exact BL child archive listing:
+`BL_T536KXU1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip`
+with catalogue size 1.13 MB. SamFW lists AP (1.31 GB), BL (1.13 MB), and CSC (29.36 MB) as separate child archives for the KOO AVG5 release. The full package metadata gives MD5 `002ed3d2cb766483ba0105ae48ab2717`; this checksum is for the full firmware package, not a verified checksum for the individual BL child archive.
+
+An independent firmware index confirms the T536KXU1AVG5 build, Android 6.0.1, KOO region and binary revision 1, but exposes no BL member manifest. Another archive catalogue reports the complete package filename `KOO-T536KXU1AVG5-20220718090639.zip` and total size 1,467,881,235 bytes, but likewise does not publish the BL TAR member list.
+
+Searches for the exact BL filename and T536 AVG5 S-BOOT member names did not return a verifiable extracted file manifest or an S-BOOT version string. Thus the archive is discoverable as a catalogue entry, but the actual BL archive contents remain unavailable from the public page data inspected here. Do not infer that it contains a particular filename or assign an S-BOOT version from the firmware build string.
+
+Next safe step remains obtaining the exact BL child archive itself, checking its own checksum from a trustworthy source, and listing TAR members offline before identifying any bootloader payload. The full-package MD5 must not be applied to the BL child archive. No archive was downloaded, no binary was extracted or analyzed, no image was generated, and no device was changed.
