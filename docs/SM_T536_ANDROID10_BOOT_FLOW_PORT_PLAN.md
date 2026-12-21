@@ -757,3 +757,13 @@ Validation status: source and synthetic tests committed; GitHub Actions result
 must be checked separately. No real AVG5 image was passed through this new
 tool in this change because the stock boot image is not present in the active
 runtime. No ROM boot image was generated and no device was changed.
+
+
+### Arithmetic cross-check against recorded AVG5 component sizes
+
+Using the previously recorded stock AVG5 values and 2,048-byte page alignment:
+- kernel starts at 2,048; `align(14,176,944, 2,048) = 14,178,304`; therefore ramdisk starts at 14,180,352.
+- ramdisk size is 2,706,141; `align(2,706,141, 2,048) = 2,707,456`; therefore the end of the ramdisk page range is 16,887,808.
+- This calculated component end exactly matches the previously recorded AVG5 DTBH offset, 16,887,808.
+
+This is a consistency check using the recorded header component sizes, not a fresh parse of the original boot.img. It supports the layout calculation implemented in the inspector but does not prove the bootloader's DTBH search/validation behavior.
