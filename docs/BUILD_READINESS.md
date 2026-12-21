@@ -356,3 +356,12 @@ Updated gates:
 - Exact-device pinned kernel source contains `drivers/net/wireless/cnss/cnss_sdio.c`; candidate defconfig selects `CONFIG_CNSS_SDIO=m`. This is source-level alignment, not binary compatibility proof.
 - Limitation: preserved artifact is a boot/ramdisk artifact, not the complete AP package or `system.img`. QCA6174 CLD driver, firmware/NVRAM, Wi-Fi HAL and other system-side assets remain uninspected.
 - No build, boot test or flash performed; tablet unchanged.
+
+
+## Additional exact-driver source audit — 2026-12-21
+
+- Added `docs/ADDITIONAL_DRIVER_SOURCE_AUDIT.md` against pinned exact-device kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+- Confirmed source bindings for STM FTS (`stm,fts_touch`, firmware filename property `stm,firmware_name`), K2HH (`k2hh-i2c`, GPIO property `k2hh,irq_gpio`), and SM5703 MFD (`siliconmitus,sm5703mfd`).
+- Confirmed CNSS SDIO source and Makefile integration; defconfig builds it as a module (`CONFIG_CNSS_SDIO=m`). Stock ramdisk also contains and loads `cnss_sdio.ko`.
+- These findings improve source-level confidence but do not prove a working Android port. Exact rev03 DTS property/value comparison, full system/vendor/firmware inventory, PIT/partition map, kernel build, and device tests remain blockers.
+- No ROM/recovery/boot image has been built and the tablet remains unchanged.
