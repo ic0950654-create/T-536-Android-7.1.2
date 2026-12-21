@@ -162,3 +162,33 @@ Interpretation: the stock display stack is a legacy HWC1 + ION implementation. A
 The kernel baseline probe did complete successfully (run `50786826572`): this proves the pinned stock-era kernel source and defconfig can compile with the selected toolchain, not that an Android 10-adapted kernel is ready.
 
 No Android 10 ROM or kernel was built in this graphics audit. No tablet partitions or firmware were modified. The project remains **not flashable**.
+
+
+## Stock kernel graphics / ION source inspection — 2026-12-21
+
+Inspected the pinned exact-device kernel repository `moooonje/matisse10wifikx_kernel`, branch `primary`, using `arch/arm64/configs/matisse10wifi_00_defconfig` and the Exynos7870 device-tree/source files.
+
+### Confirmed in the device defconfig
+- `CONFIG_ION=y`
+- `CONFIG_ION_EXYNOS=y`
+- `CONFIG_ION_EXYNOS_OF=y`
+- `CONFIG_VIDEOBUF2_ION=y`
+- `CONFIG_MALI_T83X=y` and `CONFIG_MALI_R7P0_T83X=y`
+- `CONFIG_EXYNOS_MIPI_DSI=y`
+- `CONFIG_EXYNOS_DECON_FB=y`
+- `CONFIG_EXYNOS_DECON_LCD=y`
+- `CONFIG_EXYNOS_DECON_7870=y`
+- Device defconfig selects video mode: `CONFIG_EXYNOS7870_DISPLAY_VIDEO_MODE=y`.
+
+### Source-level confirmation
+- The kernel tree includes the legacy Android ION core and Exynos ION implementation: `drivers/staging/android/ion/ion.c`, `drivers/staging/android/ion/exynos/exynos_ion.c`, and `exynos_ion_v2.c`.
+- The Exynos ION driver registers a platform driver and matches the DT compatible `samsung,exynos5430-ion`; the exact device common DTSI contains an `ion` node with this compatible.
+- Exynos display source includes FIMD and MIPI-DSI DRM driver files; the selected defconfig additionally enables the Exynos7870 DECON framebuffer/display options.
+- The source tree contains Mali T83x support, consistent with the stock Mali-T830 GPU family.
+
+### Interpretation / remaining checks
+This is encouraging: the exact-device kernel source and defconfig include the legacy ION + Exynos ION stack that the stock Android 6 graphics blobs expect, and include Exynos7870 display/DSI support. It is still only source/config evidence. The kernel baseline build success does not prove that the Android 10 userspace can use these interfaces, that the correct device-tree nodes probe successfully at runtime, or that the legacy proprietary gralloc/HWC/Mali binaries are compatible with Android 10. Keep the stock ION path for investigation; do not replace it with DMA-BUF heaps or remove it without a tested migration plan.
+
+Next gate: inspect the exact Android 10 framework/vendor graphics interface and the kernel's exported ION ioctl/API expectations, then map those against the stock blob imports and Android 10 service configuration. No tablet-side commands are needed for this source inspection.
+
+No ROM was built or flashed. No tablet partitions or firmware were modified.
