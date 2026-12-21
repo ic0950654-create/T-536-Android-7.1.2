@@ -1,0 +1,104 @@
+# SM-T536 Android 10 hardware service ownership and HAL gap checklist
+
+Date: 2026-12-21
+Target: SM-T536 / matisse10wifikx / Exynos7870
+Candidate platform: LineageOS 17.1 / Android 10
+Status: planning checklist; no target HAL has been approved or activated.
+
+## 1. Why service ownership matters
+
+Android 10 separates framework-facing hardware interfaces from many
+device-specific implementations. A stock Android 6.0.1 init service or
+legacy HAL library cannot be copied blindly: the Android 10 framework may
+expect a HIDL service, a legacy passthrough module, a framework-owned service,
+or a different init/SELinux arrangement.
+
+For each hardware family, the port must identify exactly one intended owner
+and interface. Avoid starting duplicate stock and Android 10 services for
+the same device node or socket.
+
+## 2. Target service map (expected interface families, not confirmed device facts)
+
+| Hardware family | Android 10 interface family to evaluate | Target evidence status | Port rule |
+|---|---|---|---|
+| Graphics allocator | graphics allocator / mapper HIDL or compatible legacy gralloc loading path | Stock ELF32 gralloc and ION dependencies known; Android 10 runtime not tested | Select one allocator path; validate private handles and ION before enabling |
+| Composer/display | composer HIDL or HWC1 compatibility path | Stock HWC1.5 identified; runtime not tested | Do not start a second composer implementation; test SurfaceFlinger first |
+| EGL/GLES | vendor EGL/GLES libraries loaded by graphics stack | Exact full dependency closure not yet inventoried | Preserve matching library family; do not mix unrelated Mali blobs |
+| Audio | audio HIDL service or legacy audio HAL module plus audio policy | Exact target module, XML policy and mixer paths not established | Keep audio disabled/unmodified in draft until inventory and routing audit |
+| Sensors | sensors HIDL service or legacy sensors HAL | Exact module and sensor list not established | Map each sensor to kernel node, input/IIO path and SELinux label |
+| Wi-Fi | Android Wi-Fi HAL/interface plus supplicant/hostapd framework services | CNSS/CLD candidate only; conflicting ar6k observation remains | Resolve chipset/module/firmware first; do not duplicate supplicant ownership |
+| Bluetooth | Bluetooth HIDL/vendor interface and controller transport | Qualcomm-related config clues; exact controller/HAL pairing unverified | Confirm UART/rfkill/firmware before choosing vendor service |
+| USB | Android USB HAL/configfs and framework USB service | Stock Samsung USB rc is imported; detailed port not finalized | Reconcile configfs gadget setup with Android 10 USB service; no blind stock rc copy |
+| Power/thermal | power and thermal HAL/service interfaces | Stock sysfs permissions known only at broad level | Map nodes and supported hints/thermal zones before service selection |
+| Media codecs | codec2/OMX vendor components and media service integration | MFC/ION risk identified; full component inventory absent | Preserve codec files; verify service registration and allocator dependencies |
+| Camera | camera provider HAL and camera framework | Not a priority feature, but dependency inventory incomplete | Do not remove camera libraries/drivers in initial port |
+| Radio/baseband | radio interface/HAL only if this SKU actually has supported cellular hardware | Stock baseband init import exists; SKU capability unresolved | Do not register radio services based on filenames alone |
+| Health/other sensors | health HAL or legacy battery-health path; device-specific services | Not inventoried | Keep default framework path unless device-specific evidence requires a vendor service |
+
+## 3. Per-service evidence required
+
+For every service ultimately enabled, record:
+
+- Exact executable or shared-library path and SHA256.
+- ELF class, machine, SONAME, NEEDED libraries and unresolved symbols.
+- Android interface version and whether it is HIDL, AIDL, legacy passthrough
+  or a framework-native service.
+- VINTF manifest declaration, compatibility matrix entry and service name,
+  where applicable.
+- Init service stanza, class, user/group, capabilities, sockets and triggers.
+- SELinux executable type, service_contexts entry, file_contexts labels and
+  allowed device-node/sysfs access.
+- Kernel driver, device node, sysfs path, firmware and module ABI dependencies.
+- Whether the same hardware is already owned by another framework or vendor
+  service; prevent duplicate service registration and competing access.
+- A test proving service registration, device open, basic operation and
+  clean shutdown/restart.
+
+## 4. Device-specific decisions that remain open
+
+### Graphics
+The stock gralloc is ELF32 and uses ION APIs; HWC is 1.5. Framework-side
+adapter support is promising but does not prove vendor runtime compatibility.
+Need the complete EGL/GLES/gralloc/HWC dependency closure and runtime tests.
+
+### Wi-Fi and Bluetooth
+CNSS/CLD is the leading source-backed WLAN candidate, but the earlier
+ar6k_wlan / 0271:0701 observation is not reconciled. Bluetooth has QCA9377
+configuration clues but not a verified physical controller/HAL pairing.
+No connectivity service should be enabled until this identity gap is closed.
+
+### Audio and sensors
+The preserved evidence summaries do not provide a complete ELF inventory,
+HAL version, audio policy, mixer paths, sensor list or service registration.
+These are explicit unknowns, not evidence that the hardware is unsupported.
+
+### USB, power and media
+The stock init imports a Samsung USB fragment and grants Exynos sysfs
+permissions. Each action must be mapped to Android 10's service ownership
+and the actual kernel nodes. MFC/ION findings indicate a media risk, but do
+not establish a general boot blocker.
+
+### Radio
+The presence of a baseband init import and RADIO references does not prove
+that this exact Wi-Fi model has cellular hardware. Hold modem services and
+partition assumptions until matching model/firmware evidence is available.
+
+## 5. Build sequencing implications
+
+1. Finish the proprietary ELF and dependency inventory from preserved AVG5
+   system contents; path/hash-only inventory is not enough for ABI approval.
+2. Establish partition/vendor strategy and whether a vendor partition exists.
+3. Create the product VINTF manifest only from verified service choices.
+4. Port only required init services and their SELinux policy.
+5. Resolve graphics and connectivity compatibility before declaring the
+   device tree boot-ready.
+6. Build and test incrementally; keep optional hardware families isolated
+   so a missing nonessential HAL does not get mistaken for a kernel failure.
+
+## 6. Current project state
+
+- This is a service-ownership and evidence-gap checklist, not a VINTF
+  manifest, init configuration, proprietary-files list or buildable device tree.
+- No HAL service has been enabled by this document.
+- No Android 10 build has been started and no flashable image exists.
+- No tablet partition, bootloader, recovery, firmware or user data was changed.
