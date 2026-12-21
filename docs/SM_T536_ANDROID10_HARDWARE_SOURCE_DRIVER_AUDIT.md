@@ -20,7 +20,12 @@ an I2C device at address `0x1D`, compatible `k2hh-i2c`, on controller
 X/Y/Z are mapped 0/1/2 and all three axes are negated. The driver identifies
 itself as vendor STM, model K2HH, and uses the legacy calibration file
 `/efs/FactoryApp/accel_calibration_data` (20 samples for calibration).
-The driver identifies its model as K2HH and exposes an input device.
+The driver identifies itself as vendor STM / model K2HH. Its input-device
+name is `accelerometer_sensor`, with `EV_REL` axes `REL_X`, `REL_Y`
+and `REL_Z`; it also creates a factory/sysfs interface. This is a concrete
+candidate node name for mapping the legacy Android sensors HAL, but the
+actual runtime `/dev/input/eventN` number and permissions still require
+runtime confirmation.
 
 This is strong source evidence for an accelerometer path. The stock system
 image separately contains `sensors.universal7870.so` and the stock feature
@@ -33,7 +38,9 @@ feature declaration.
 ## 2. Audio: RT5659 machine driver and codec evidence
 
 The common Exynos7870 DTS defines the sound card compatible
-`samsung,universal7870-rt5659`. The rev03 DTS declares:
+`samsung,universal7870-rt5659`. Its `samsung,audio-codec` phandle array
+points to `&audio_codec` (the RT5659 node) and dummy codec entries; it does
+not reference `&audio_codec_cod3026x`. The rev03 DTS declares:
 - Realtek `rt5659@1b`, compatible `realtek,rt5659`, I2C address 0x1b.
 - Samsung `cod3026x@04`, compatible `codec,cod3026x`, I2C address 0x04.
 - Audio routing entries for headphone, receiver, speaker, headset mic and
@@ -64,8 +71,8 @@ The rev03 DTS declares:
 - BT_EN, BT_WAKE and BT_HOST_WAKE GPIOs
 - Bluetooth power-control GPIOs and pinctrl state.
 
-The earlier apparent QCA6174/QCA9377 mismatch is **not sufficient evidence
-of two different controller identities**. The defconfig symbol
+The earlier apparent QCA6174/QCA9377 mismatch is **not evidence of two
+different controller identities**. The defconfig symbol
 `CONFIG_BT_QCA9377=y` builds `drivers/bluetooth/bluetooth-power.c`;
 its Kconfig help describes this as a QCA9377 RFKILL/power driver, while
 the driver's OF match table explicitly accepts both `qca,ar3002` and
@@ -109,7 +116,20 @@ is known.
 - No proprietary binaries were copied. No Android 10 build was started.
 - No tablet partition, bootloader, recovery, firmware or user data was changed.
 
-## 6. Next evidence needed
+## 6. Kernel-only build probe
+
+A separate preserved CI artifact `sm-t536-kernel-build-probe`
+(artifact ID `17430943867`) successfully compiled the pinned kernel source
+commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` with
+`matisse10wifi_00_defconfig` to `Image.gz`. Recorded output SHA-256:
+`9b1b8b755ae0a8afdb43ad95aa43cc25a08b06ade47176f00ca3d72b205f9737`.
+The captured log ended normally after the Image and gzip steps, with no
+warning/error/fatal/undefined-reference matches. The artifact contains the
+log and summary, not the kernel binary itself. This is proof of a successful
+kernel-only baseline build, not an Android 10 ROM build or a boot test.
+See `docs/SM_T536_ANDROID10_KERNEL_BUILD_BASELINE_STATUS.md`.
+
+## 7. Next evidence needed
 
 1. Inspect stock init and property files for selection of
    `mixer_paths.xml` versus `mixer_paths_rev03.xml`; current AVG5 artifact
