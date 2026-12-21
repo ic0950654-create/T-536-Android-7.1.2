@@ -364,3 +364,19 @@ The current repository templates were re-read directly:
 The templates contain a useful inventory of evidence and unknowns, but are correctly still templates. Promoting them to active build files now would require guesses in architecture, boot packaging, partition geometry, mount/encryption, service ownership and vendor dependencies. Stage 2 therefore remains a research/template stage, not an active device configuration. Stage 4 remains blocked before full ROM build; Stage 5 remains not started.
 
 No active product files were created, no vendor blobs copied, and no device-side operation performed.
+
+
+## Android 10 reference BoardConfig follow-up — 2026-12-22
+
+The SM-T580 LineageOS 17.1 Exynos7870 reference was inspected at source level.
+It confirms a concrete Android 10-era mixed-ABI pattern (ARM64 + ARM32,
+Cortex-A53) and explicitly enables 64-bit Binder. It also separates
+`TARGET_BOARD_PLATFORM=exynos5` from `TARGET_SOC=exynos7870`, and uses
+legacy `system/vendor` layout and custom separated-DTB boot packaging.
+
+These are now recorded as T536 investigation candidates only. The T580
+partition sizes, boot offsets, fstab, Wi-Fi module settings and board-specific
+recovery/display values are expressly excluded from reuse. T536's exact
+AVG5 PIT and boot packaging still govern those decisions.
+
+The BoardConfig template remains inactive; Stage 2 is not complete.
