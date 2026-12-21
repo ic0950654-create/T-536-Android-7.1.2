@@ -180,3 +180,29 @@ Limits / blockers:
 - HWC1.5 plus the HWC2-on-HWC1 adapter remains only a plausible composition path; no Android 10 runtime test has been run.
 
 Updated assessment: Android 10 provides compatibility bridge components that may reduce the amount of new HAL code needed, but they do not make the AVG5 graphics stack automatically compatible. Next exact checks are the stock gralloc module's reported API version and function pointers, the HIDL mapper passthrough loader's accepted module/mapper interface, and private-handle/ION semantics. No kernel, ROM, or tablet changes were made.
+
+
+## Exact LineageOS 17.1 gralloc loader compatibility review — 2026-12-21
+
+Reviewed source files in `LineageOS/android_hardware_interfaces`, branch `lineage-17.1`:
+- `graphics/allocator/2.0/utils/passthrough/.../GrallocLoader.h`
+- `graphics/mapper/2.0/utils/passthrough/.../GrallocLoader.h`
+- `graphics/mapper/2.1/utils/passthrough/.../GrallocLoader.h`
+- `graphics/allocator/2.0/utils/gralloc1-adapter/Gralloc1On0Adapter.cpp`
+
+Verified behavior:
+- Allocator 2.0 and Mapper 2.0 passthrough loaders call `hw_get_module(GRALLOC_HARDWARE_MODULE_ID)`, then inspect `module_api_version` major version.
+- Both loaders explicitly support major version 1 through `Gralloc1Hal` and major version 0 through `Gralloc0Hal`; other major versions are rejected.
+- Mapper 2.1 repeats the same major-version selection and has its own Gralloc0Hal/Gralloc1Hal wrappers.
+- Therefore the Android 10 HIDL passthrough loader itself does not require a gralloc1-only module. A gralloc0 module can be wrapped by its Gralloc0Hal path.
+- The separate `Gralloc1On0Adapter` is a different compatibility component. It opens a gralloc0 module/device and exposes gralloc1 function descriptors, but several gralloc1 functions are explicitly unsupported by this adapter (including validate-buffer-size, transport-size and import-buffer). Its presence alone does not prove that every mapper 2.1 expectation is satisfied.
+- The mapper passthrough loader also maintains imported native-handle tracking; handle import/free and process-local handle lifetime remain critical.
+
+SM-T536 implications:
+- Existing AVG5 `gralloc.exynos5.so` may be usable through the gralloc0 HIDL wrapper if its module API major version is 0 and its gralloc0 callbacks behave as expected.
+- This is a stronger, source-backed integration candidate than the earlier generic statement that a Gralloc1 adapter might bridge it.
+- However, the actual AVG5 module_api_version value, required gralloc0 callbacks, mapper handle semantics, Exynos private metadata, buffer stride/alignment, ION allocation and fence behavior have not yet been confirmed against Android 10 requirements.
+- Do not assume the standalone Gralloc1On0Adapter is the selected route; the direct HIDL Gralloc0Hal route may be the simpler candidate if the binary reports major version 0.
+- No Android 10 build or device runtime test was performed. No kernel, ROM, or tablet changes were made.
+
+Next gate: extract/verify the exact module_api_version and callback table from the preserved AVG5 gralloc binary (using the existing system audit artifact; do not re-extract system.img), then compare Gralloc0Hal's required callbacks and native-handle assumptions. Continue to keep ION/private-buffer and HWC checks separate.
