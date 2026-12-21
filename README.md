@@ -1,61 +1,46 @@
 # Samsung Galaxy Tab 4 Advanced (SM-T536) — Android 7.1.2 Port
 
-> **Status: research and preparation only. No installable ROM is available yet.**
+> **Status: non-flashable preparation scaffold. No installable ROM, recovery, or boot image exists.**
 
-This repository is separate from the LCH OS project. Its goal is to investigate a device-specific Android 7.1.2 Nougat port for the Samsung Galaxy Tab 4 Advanced **SM-T536**.
+This repository investigates a device-specific Android 7.1.2 Nougat port for the Samsung Galaxy Tab 4 Advanced **SM-T536**. It is separate from the LCH OS project.
 
 ## Target device
-
 - Model: Samsung Galaxy Tab 4 Advanced (SM-T536)
 - Device codename: `matisse10wifikx`
-- Known stock firmware: `T536KXU1AVG5`
+- Known stock firmware previously recorded: `T536KXU1AVG5` (reconfirmation required)
 - Stock Android version: Android 6.0.1
 - Target Android version: Android 7.1.2 Nougat
-- Candidate base: LineageOS 14.1 (must be verified for this exact device)
+- Candidate base: LineageOS 14.1 (not yet validated for this exact device)
+
+## Current work
+- [x] Separate Android-upgrade repository
+- [x] Source audit and kernel candidate review
+- [x] Non-flashable device-tree scaffolding
+- [x] Exact-device baseline checklist
+- [ ] Verify stock boot image, partition layout, architecture, and hardware revision
+- [ ] Validate kernel source and Android 7.1.2 toolchain compatibility
+- [ ] Identify compatible vendor components and licensing
+- [ ] Convert templates into a complete device tree
+- [ ] Build and test on a development computer
+- [ ] Validate stock restore path before controlled device testing
+
+## Important documents
+- [Source audit](docs/SOURCE_AUDIT.md)
+- [Kernel audit](docs/KERNEL_AUDIT.md)
+- [Android 7 port plan](docs/ANDROID_7_PORT_PLAN.md)
+- [Required stock-device baseline](docs/DEVICE_BASELINE_REQUIRED.md)
+- [Device-tree scaffold notes](device/samsung/matisse10wifikx/README.md)
 
 ## Important safety notice
-
-- Builds for SM-T530, SM-T531, SM-T535, or other Galaxy Tab 4 variants are **not interchangeable** with SM-T536.
-- Do not flash images, recoveries, kernels, or ROM ZIPs unless they are verified for the exact SM-T536 hardware and boot chain.
+- SM-T530, SM-T531, SM-T535, and other Galaxy Tab 4 builds are **not interchangeable** with SM-T536.
+- Files ending in `.template` are intentionally incomplete. Do not rename them into active build files.
+- Do not flash unverified images, recoveries, kernels, or ROM ZIPs.
 - Preserve a complete, verified stock-firmware recovery path before any device testing.
-- Never attempt to bypass FRP, secure download protections, or account locks.
-- Initial work in this repository is documentation and source validation; it does not authorize flashing.
+- Never bypass FRP, secure download protections, or account locks.
+- Device flashing must be supervised by an experienced adult.
 
-## Project status
-
-- [x] Create a separate repository for the Android upgrade project
-- [ ] Verify exact-device source trees and their history
-- [ ] Identify and validate required stock vendor blobs
-- [ ] Prepare an Android 7.1.2-compatible device configuration
-- [ ] Audit kernel compatibility and required device drivers
-- [ ] Build and run static checks on a development computer
-- [ ] Review recovery and rollback procedures with an experienced adult
-- [ ] Only then consider controlled device testing
-
-## Planned repository layout
-
-```
-.
-├── README.md
-├── docs/
-│   ├── DEVICE_INFO.md
-│   ├── COMPATIBILITY.md
-│   ├── BUILD_PLAN.md
-│   └── TEST_PLAN.md
-├── device/
-│   └── samsung/
-│       └── matisse10wifikx/
-├── kernel/
-│   └── samsung/
-│       └── exynos7870/
-├── vendor/
-│   └── samsung/
-│       └── matisse10wifikx/
-└── patches/
-```
-
-Directories for device, kernel, and vendor sources will be populated only after their compatibility and licensing are checked.
+## Device-tree scaffold
+The directory `device/samsung/matisse10wifikx/` contains template files only. Unknown boot-image values, partition sizes, filesystem types, and userspace architecture are deliberately not guessed. No proprietary binaries are included.
 
 ## Contribution rule
-
-Every source, patch, and binary must record its origin, exact device compatibility, license, and verification status. Unverified files must be clearly marked and must not be presented as flashable.
+Every source, patch, and binary must record its origin, exact device compatibility, license, and verification status. Unverified files must never be presented as flashable.
