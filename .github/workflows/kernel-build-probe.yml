@@ -13,7 +13,7 @@ jobs:
   kernel-build:
     runs-on: ubuntu-22.04
     container:
-      image: ubuntu:18.04
+      image: ubuntu:20.04
     timeout-minutes: 90
     steps:
       - name: Install build dependencies
@@ -29,6 +29,7 @@ jobs:
           cd kernel
           git checkout 0b788fd1dbe22efd0e6b72cceae503dae53cc92b
           test "$(git rev-parse HEAD)" = "0b788fd1dbe22efd0e6b72cceae503dae53cc92b"
+          make mrproper
 
       - name: Fetch pinned-family Android AArch64 GCC 4.9 toolchain
         run: |
