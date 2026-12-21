@@ -222,3 +222,31 @@ The audit confirms paths and ELF metadata, not file contents for the
 configuration files listed above. No audio routes were copied, no sensor
 features were added, no Bluetooth firmware variant was selected, and no
 Android 10 service/manifest/init entry was activated.
+
+
+## Kernel-source correlation: K2HH / RT5659 / Bluetooth model conflict
+
+A read-only audit of the exact kernel repository and rev03 device-tree
+source has now added stronger evidence; see
+`docs/SM_T536_ANDROID10_HARDWARE_SOURCE_DRIVER_AUDIT.md`.
+
+- Sensor: `CONFIG_SENSORS_K2HH=y`; driver
+  `drivers/sensors/k2hh.c`; rev03 DTS declares `k2hh-i2c@1D` on
+  `i2c@138D0000`. This supports a K2HH accelerometer path, not an
+  assumption that gyro/proximity/light sensors are present.
+- Audio: common DTS sound card is `samsung,universal7870-rt5659`;
+  rev03 declares RT5659 at I2C 0x1b and a COD3026X node at 0x04.
+  Defconfig enables the Universal7870 RT5659 machine driver and RT5659
+  codec; COD3026X machine-card options are disabled. RT5659 is therefore
+  the best-supported machine-driver candidate in this kernel config.
+- Bluetooth: rev03 DTS says `qca,qca6174`, while defconfig enables
+  `CONFIG_BT_QCA9377=y`. This is an unresolved identity/config mismatch.
+  No final controller model or firmware variant is selected.
+- Revision: stock boot DTBH rev03 reports hw revision 3, and the kernel tree
+  contains a corresponding `kor_open_03.dts`. This pairing is suggestive,
+  not proof of the physical PCB revision or bootloader DT selection.
+
+These findings are source-level evidence only. They do not establish that
+the Android 10 HALs run, that mixer file selection is correct, or that
+Bluetooth works. Keep all service and manifest entries disabled pending
+the remaining evidence and runtime tests.
