@@ -482,3 +482,11 @@ The selector-metadata parser CI run `50923083010` completed successfully. Synthe
 ## Additional DTBH guardrails — 2026-12-22
 
 The four exact AVG5 entries all use `space=0x20` and non-reversed hardware-revision ranges. The host inspector now rejects entries with an unexpected `space` value or reversed revision range and requires the FDT_END token to occur after all nodes are closed. Synthetic tests cover both DTBH guardrails. Latest CI run `50923449796` passed. This does not change the build gate: Stage 4 remains blocked before full Android 10 ROM build and Stage 5 remains not started.
+
+## S-Boot DTBH selection evidence boundary — 2026-12-22
+
+A further public cross-device comparison found a documented and source-implemented DTBH selection policy in the Starbite project for Samsung Exynos9810 (commit 75176551f3234c4e662d04da6e81f5918dbff621; `shim/starlte/dtmerge.c`, `dtbh_pick` and `fdt_board_id`). That implementation first looks for a DTBH entry whose chip matches and whose inclusive hardware-revision range contains the selected revision; its revision source is S-Boot's `/chosen/revision` when present, otherwise the base FDT root `model_info-hw_rev`. It then has a same-chip fallback pass. The project's documentation describes observed S-Boot FDT state on its own Exynos9810 device.
+
+This is useful as a testable Samsung-family hypothesis, not as proof of SM-T536 / Exynos7870 S-BOOT behavior. The Starbite implementation is a host-side selector/merge implementation for a different SoC and board; it is not Samsung's T536 bootloader source. The exact AVG5 image establishes that the T536 DTBH entries carry four revision ranges, but no T536 S-Boot FDT capture, UART boot log, or source code currently establishes the runtime revision source, fallback policy, or selected entry. Do not choose a T536 DTB based on the Starbite policy alone.
+
+A same-SoC Exynos7870 J7xelte public bring-up report also shows a S-Boot boot path and a revision-specific DTBH metadata build, but it does not establish the T536 selection algorithm. No change to the target boot packaging or selector policy is authorized by these cross-device references.
