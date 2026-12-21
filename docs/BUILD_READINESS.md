@@ -63,3 +63,14 @@ Important limitation:
 - Do not treat the package listing as proof that a PIT is embedded in a particular archive or that boot/recovery partition sizes are known.
 - No download, extraction, PIT parsing, or flashing was performed as part of this research.
 - Next offline analysis (with adult supervision): obtain the exact KOO package from a trusted Samsung firmware source, verify the full archive hash against an independently trusted value, list archive members, identify the AP/BL/CSC contents, and inspect any PIT read-only. Keep Odin Re-Partition disabled; do not flash a PIT.
+
+
+## Firmware archive member inventory (listing metadata only) — 2026-12-21
+
+The SamFw package listing exposes these child archive names and approximate sizes:
+- AP: `AP_T536KXU1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip` — approximately 1.31 GB.
+- BL: `BL_T536KXU1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip` — approximately 1.13 MB.
+- CSC: `CSC_KOO_T536KOO1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip` — approximately 29.36 MB.
+- The listing does not show a separate CP child archive for this Wi-Fi tablet package.
+
+This is web listing metadata only. The archives have not been downloaded, their contents have not been listed locally, and no boot/recovery image or PIT has been extracted. Do not infer exact image names, sizes, or partition capacities from these archive sizes. Next inspection requires the actual verified archive files and read-only extraction.
