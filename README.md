@@ -18,6 +18,7 @@ This repository investigates a device-specific Android 10 port for the Samsung G
 - [x] Exact-device kernel source candidate pinned and reviewed
 - [x] Initial touchscreen, sensor, SM5703 power and CNSS source checks
 - [x] Direct Android 10 port plan recorded
+- [x] A7 Lite 8.7-inch display integration research started; direct compatibility not established
 - [ ] Complete exact AVG5 system/vendor/firmware inventory
 - [ ] Reconcile older ADB hardware observations with AVG5 DTB and kernel
 - [ ] Resolve rev03 touchscreen regulator binding mismatch
@@ -28,6 +29,7 @@ This repository investigates a device-specific Android 10 port for the Samsung G
 
 ## Important documents
 - [Direct Android 10 port plan](docs/ANDROID_10_DIRECT_PORT_PLAN.md)
+- [A7 Lite 8.7-inch display integration audit](docs/A7_LITE_87_DISPLAY_INTEGRATION_AUDIT.md)
 - [Build readiness tracker](docs/BUILD_READINESS.md)
 - [Source audit](docs/SOURCE_AUDIT.md)
 - [Kernel audit](docs/KERNEL_AUDIT.md)
