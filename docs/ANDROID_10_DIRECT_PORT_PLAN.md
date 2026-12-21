@@ -385,3 +385,13 @@ This suggests the two MFC reserved-memory nodes may not be registered as Exynos 
 Next safe checks: verify the exact preprocessed build selection and object list for the pinned defconfig; inspect the extracted AVG5 rev03 FDT's reserved-memory nodes and IDs; map stock libion/gralloc/Mali heap masks/flags; and determine whether MFC firmware heaps are needed for the Android 10 display path. Do not change the Makefile or reserved-memory compatibles based only on this discrepancy.
 
 This is source/config evidence only. No kernel source was changed, no Android 10 build was attempted, and no tablet partition or firmware was modified.
+
+
+### Exact AVG5 rev03 FDT ION heap refinement
+
+The preserved boot artifact was parsed directly, including its fourth embedded FDT (rev03; 113,418 bytes; SHA-256 `ef9002289f84f88653be7ba25ecf2828013d97b9ceec18347bdf38832e836c50`). This refines the source/DTS issue above:
+- Six reserved-memory nodes in rev03 use Exynos8890-compatible strings that match handlers in the selected `exynos_ion.c`: crypto, vfw, vnfw, vstream, vframe and vscaler.
+- Two further nodes, `exynos5433-ion,mfc_fw` and `exynos5433-ion,mfc_nfw`, do not have matching handlers in the selected source file.
+- Thus the mismatch is limited to those MFC heaps; it is not correct to say all Exynos reserved heaps are unmatched. Actual heap registration and whether stock graphics requests the MFC heaps remain unproven.
+
+The detailed report `docs/EXYNOS_ION_RESERVED_MEMORY_AUDIT.md` was corrected to include this exact FDT evidence. No DTB, kernel, or device setting was changed.
