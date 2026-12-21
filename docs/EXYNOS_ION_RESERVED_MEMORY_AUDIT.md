@@ -56,3 +56,22 @@ Therefore the precise finding is limited: the six Exynos8890-compatible carveout
 ## Safety and limits
 
 This is a source-level comparison. No device was booted, no reserved-memory addresses were changed, no kernel was rebuilt with modifications, and no tablet partition or firmware was touched. It does not establish a runtime failure; it identifies an unresolved source/DTS binding inconsistency.
+
+
+## Generic reserved-memory core and Exynos ION probe behavior — source verified
+
+The pinned kernel's `drivers/of/of_reserved_mem.c` performs two separate operations:
+- It saves and reserves the memory ranges described by the reserved-memory nodes from the FDT.
+- It then scans the `RESERVEDMEM_OF_DECLARE` table and invokes a region-specific setup callback only when a node's `compatible` matches a registered entry.
+
+For a node with no matching callback, the generic FDT reserved-memory processing does not create an Exynos ION heap. The reserved range can still be reserved by the generic core; the missing callback means the Exynos-specific heap metadata/ION registration step is skipped. The unmatched MFC ranges therefore should not be described as ordinary unreserved RAM, nor as registered ION heaps.
+
+The selected `exynos_ion.c` initializes `nr_heaps = 1`, with index 0 reserved for the non-contiguous system heap. Each matching Exynos reserved-memory callback validates the node's `id`, fills the carveout/CMA heap metadata, and increments `nr_heaps`. During platform probe, `exynos_ion_probe()` creates the ION device and `exynos_ion_populate_heaps()` creates/adds each heap from index 0 through `nr_heaps - 1`.
+
+Consequently, at source level the expected configured set is the system heap plus the six matching reserved heaps (IDs 1, 2, 7, 3, 5 and 6); the two unmatched MFC nodes (IDs 8 and 12) do not get added by these callbacks. This describes the source's registration path, not proof that the platform probe succeeds at runtime or that every heap is usable.
+
+The generic ION device is still created with `ion_device_create(NULL)`; there is no device-specific custom ioctl callback in this path. This is consistent with the earlier custom-ioctl concern.
+
+## Updated conclusion
+
+The MFC mismatch is now better scoped: generic reserved-memory reservation and Exynos ION heap registration are distinct. The MFC ranges are present in the rev03 FDT and handled by the generic reserved-memory framework, but the selected Exynos ION source has no matching MFC registration callback. The system heap and six other Exynos carveout heaps have matching source declarations. Whether any Android 10-critical userspace component needs MFC heap IDs 8 or 12 remains unknown.
