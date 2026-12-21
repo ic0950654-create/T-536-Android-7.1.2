@@ -63,3 +63,35 @@ These nodes identify required driver and firmware audit targets. They do not est
 ## Safe next engineering step
 
 Perform a host-side, read-only comparison of the extracted AVG5 rev03 FDT against the pinned rev03 DTS and its included GPIO/battery/common files. Then build a compatible device-tree compiler environment and validate syntax/bindings. Do not write to the tablet or flash a candidate DTB.
+
+
+## AVG5 stock rev03 FDT binary comparison — 2026-12-21
+
+The preserved AVG5 stock `boot.img` was parsed on the host. The DTBH rev03 allocation begins at boot-image offset 16,887,808 + 346,112; the embedded FDT has magic `0xd00dfeed` and declared totalsize 113,418 bytes. The extracted rev03 FDT contains 589 nodes and 4,044 properties in the parser used for this focused inspection.
+
+The following high-value properties were compared directly with the pinned rev03 DTS and its includes:
+
+| Item | Pinned rev03 source | AVG5 rev03 binary FDT | Result |
+| --- | --- | --- | --- |
+| Root model | MATISSE10 WIFI KOR rev03 / Exynos7870 | Same | Match |
+| Root compatible | MATISSE10 WIFI KOR OPEN 03; samsung,exynos7870 | Same | Match |
+| `model_info-hw_rev` | 3 | 3 | Match |
+| `model_info-hw_rev_end` | 255 | 255 | Match |
+| Touchscreen | `stm,fts_touch`, I²C 0x49 | Same at `/i2c@13840000/touchscreen@49` | Match |
+| SM5703 MFD | `siliconmitus,sm5703mfd`, I²C 0x49 | Same at `/i2c@13870000/sm5703-mfd@49` | Match |
+| Fuel gauge | `samsung,sm5703-fuelgauge`, I²C 0x71 | Same at `/i2c@13830000/sm5703-fuelgauge@71` | Match |
+| K2HH accelerometer | `k2hh-i2c`, I²C 0x1d | Same | Match |
+| Battery node | `samsung,sec-battery` | Same, status okay | Match |
+| Accelerometer interrupt pinctrl | `gpa2-3`, property `samsung,pins-function = <0xf>` | Same | Match |
+
+### Important correction: the unusual pinctrl property is present in stock
+
+The rev03 source's `acc_int` node uses `samsung,pins-function` (plural) rather than `samsung,pin-function`. The AVG5 stock rev03 binary FDT contains that same plural property on the same node. Therefore this is **not evidence of a source typo**; it is a vendor-specific property preserved in the stock binary. Do not "fix" it to the singular spelling without tracing the exact Samsung pinctrl driver implementation. The earlier audit's wording that called it a possible typo is superseded by this binary comparison.
+
+### Confirmed inherited boot argument
+
+The stock rev03 FDT `/chosen/bootargs` includes `androidboot.selinux=disabled`, matching the common DTS. This is a stock Android 6.0.1 boot configuration only. It must not be copied blindly into the Android 7.1.2 port; SELinux policy and enforcing behavior need a deliberate porting plan.
+
+### Limits of this comparison
+
+This is a focused property comparison, not a full semantic comparison of every node/property and not a dtc source round-trip. The FDT was parsed with a small read-only structure parser; no FDT was modified. Some property encodings and vendor binding semantics still require driver-source review. No kernel build, boot test, or flashing was performed.
