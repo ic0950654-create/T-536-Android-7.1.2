@@ -126,8 +126,10 @@ The preserved AVG5 ramdisk was re-extracted read-only for a focused check:
   The HCI setup sequence and firmware request mapping still need tracing.
 - Accelerometer: init sets ownership on
   `/sys/class/sensors/accelerometer_sensor/*`; file_contexts labels
-  `/dev/accelerometer_sensor` as `sensor_device`. This matches the K2HH
-  driver's input name. These Android 6 ownership and SELinux rules must be
+  `/dev/accelerometer_sensor` as `sensor_device`, but the K2HH source
+  confirms a sensors-class sysfs device and input event device, not that
+  exact /dev path. Treat that file-context entry as a legacy label until
+  runtime evidence confirms the node. These Android 6 ownership and SELinux rules must be
   re-evaluated for Android 10 rather than copied unchanged.
 
 This corrects any reading of `CONFIG_BT_HCIUART=n` as proof that the stock
