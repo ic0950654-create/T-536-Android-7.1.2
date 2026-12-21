@@ -101,3 +101,19 @@ References:
 - Archived original samloader project: https://github.com/samloader/samloader
 
 No package was downloaded, decrypted, extracted or flashed. No tablet connection or ADB operation was performed.
+
+
+## AVG5 package member inventory and PIT separation — 2026-12-22
+
+A direct inspection of the exact SM-T536/KOO AVG5 package index exposes the following child archive names:
+- `AP_T536KXU1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip` — listed size 1.31 GB.
+- `BL_T536KXU1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip` — listed size 1.13 MB.
+- `CSC_KOO_T536KOO1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip` — listed size 29.36 MB.
+
+The same page lists the combined full package as 1.37 GB and publishes MD5 `002ed3d2cb766483ba0105ae48ab2717`. The child-file table does not expose individual MD5 values in the retrieved page text, and it does not list a PIT member. This confirms package organization only; it does not establish that a PIT is absent from every possible distribution or from the device's existing partition layout.
+
+The older APD1 KOO repair archive is publicly indexed with a `MATISSE10WIFI_KOR_OPEN.pit` member, but that is an older firmware build. Its PIT may be useful only for a later read-only comparison if a trustworthy exact binary is obtained; it must not be assumed to describe AVG5 partition geometry.
+
+No download or checksum verification was performed. No AP/BL/CSC archive, PIT, or proprietary binary was copied into the project. Do not use Odin or any repartition option. The next meaningful evidence step is to obtain the exact AVG5 archive and independently verify its MD5/SHA-256, then inspect AP contents offline; PIT geometry remains a separate gate.
+
+Source: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5 (package metadata and child-file table, inspected 2026-12-22).
