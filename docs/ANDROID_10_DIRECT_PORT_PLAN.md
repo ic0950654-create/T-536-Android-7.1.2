@@ -105,7 +105,7 @@ An empty set of Treble properties is a warning, not a complete architecture anal
 |---|---|---|
 | Android 10 device tree | Templates and references only | No complete buildable SM-T536 Android 10 device tree |
 | Vendor/HAL | AVG5 system image path/hash inventory completed; 32-bit ARM userspace; legacy Exynos HAL candidates identified | Runtime ABI/dependency inspection, Android 10 HIDL compatibility, complete vendor mapping and permitted local extraction |
-| Kernel | Exact-device 3.18 source candidate | Android 10 patches, toolchain build, module validation |
+| Kernel | Exact-device 3.18 source pinned; baseline build probe queued as run 50783524143 | Successful reproducible baseline build, Android 10 kernel adaptation/patches, module ABI and boot validation |
 | Touch | STM FTS driver and DTS compatible match | Mandatory regulator property mismatch |
 | WLAN/BT | AVG5 system image contains qca_cld_wlan.ko, Qualcomm WLAN firmware/config candidates, legacy Bluetooth HAL/vendor library and firmware candidates; boot ramdisk separately contains cnss_sdio.ko | Reconcile active radio path against prior ar6k_wlan observation; verify module ABI, firmware selection, board data, HAL and Android 10 compatibility |
 | Camera/audio/GPU | Candidate kernel drivers/config present | Exact vendor HALs, firmware, tuning files and runtime compatibility |
@@ -137,3 +137,8 @@ Important new inventory:
 - Full paths, selected SHA-256 hashes, limitations and next gates are recorded in `docs/AVG5_SYSTEM_IMAGE_AUDIT.md`.
 
 This inventory does not prove runtime driver selection or Android 10 compatibility. In particular, reconcile the CNSS + QCA CLD stack with the prior device-side `ar6k_wlan` observation before selecting a WLAN port path. No proprietary binaries were redistributed. No kernel build, ROM build, boot test or flash occurred; tablet remains unchanged.
+
+
+## Kernel baseline build probe submitted — 2026-12-21
+
+Added `.github/workflows/kernel-build-probe.yml` and `docs/KERNEL_BUILD_PROBE.md`. GitHub Actions run `50783524143` was accepted and queued to build the pinned exact-device kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` with `matisse10wifi_00_defconfig` and an AArch64 GCC 4.9 toolchain. This is a baseline source/toolchain feasibility test only, not an Android 10 kernel build. Its status must be checked before claiming success. No tablet-side operation is part of this workflow.
