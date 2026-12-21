@@ -514,3 +514,11 @@ The following release blockers remain unchanged:
 
 No flashable ROM, recovery or boot image exists. No tablet-side changes were
 made. Do not flash either kernel probe artifact.
+
+
+### USB gadget / Wi-Fi follow-up (2026-12-21)
+
+- Confirmed pinned T536 defconfig selects Samsung legacy USB composite and MTP, while `USB_CONFIGFS` and `USB_FUNCTIONFS` are disabled. Exact T536 newer tree and T580 LOS17.1 reference both declare legacy ADB interface. Android 10 configfs USB flow is therefore not approved for this kernel baseline; legacy Samsung USB path remains candidate pending function mapping.
+- Exact T536 newer tree identifies qcwcn/NL80211, `lib_driver_cmd_qcwcn`, and vendor `wlan.ko` path. T580 LOS17.1 has a similar userspace pattern. Neither proves that the binary/module is compatible with T536.
+- Stock AVG5 contains `qca_cld_wlan.ko` with vermagic `3.18.14-11698733`; pinned source has CNSS SDIO transport but no CLD WLAN driver source, and current kernel release string differs. WLAN remains a blocking integration dependency.
+- No active device-tree files enabled, no kernel source/defconfig changed, no ROM build or device operation.
