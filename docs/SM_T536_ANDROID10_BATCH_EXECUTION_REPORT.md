@@ -1,0 +1,101 @@
+# SM-T536 Android 10 — Batch execution report
+
+Date: 2026-12-21
+Target: Samsung Galaxy Tab 4 Advanced SM-T536 / matisse10wifikx / Exynos 7870
+Goal: direct upgrade to Android 10. This is a device-upgrade project, not an LCH OS build.
+
+## Executive result
+
+The remaining four project stages were reviewed and advanced together as far as the available verified evidence allows. The project is **not yet buildable**. The successful kernel-only compile is a useful milestone, but there is no complete Android 10 device tree, no approved vendor blob set, no Android 10 boot image, and no ROM ZIP.
+
+No commands were run on the tablet. No bootloader, partition, recovery, or firmware was changed. Nothing was flashed.
+
+## Stage 2 — Android 10 device configuration
+
+**Result: scaffold exists; active configuration remains blocked.**
+
+Available:
+- Exact model/codename/SoC and AVG5 stock baseline are recorded.
+- Research templates exist under `device/samsung/matisse10wifikx/` for BoardConfig, product registration, device packages, fstab, init, overlays and SELinux notes.
+- Stock userspace evidence supports a 32-bit ARM primary userspace candidate; the kernel is ARM64 with 32-bit compatibility support.
+- Stock partition labels and mount points are known from AVG5 fstab.
+
+Not safe to finalize:
+- Exact PIT and partition sizes/offsets/capacities are unavailable.
+- Android 10 first-stage mount, system-as-root, AVB and encryption design are unresolved.
+- Complete AVG5 proprietary vendor binaries are not present as an approved extractable set.
+- Hardware/vendor ABI closure and VINTF requirements are incomplete.
+- Physical board revision and bootloader-selected DTB are not proven.
+
+**Decision:** keep all templates as templates. Do not create active BoardConfig/product files with guessed values.
+
+## Stage 3 — Kernel, boot and hardware integration
+
+**Result: kernel-only baseline compile passed; Android 10 integration remains blocked.**
+
+Verified:
+- Exact-device kernel source commit: `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+- Linux version: 3.18.14.
+- Defconfig: `matisse10wifi_00_defconfig`.
+- CI successfully produced `Image.gz`; SHA-256: `9b1b8b755ae0a8afdb43ad95aa43cc25a08b06ade47176f00ca3d72b205f9737`.
+- The artifact contains the build log and summary; the kernel binary itself is not a preserved downloadable output in that artifact.
+- Source audits have documented the likely RT5659 audio card path, K2HH accelerometer, Bluetooth UART/rfkill clues, and Qualcomm CNSS WLAN board wiring.
+
+Still missing:
+- Android 10 kernel patch/integration and module ABI validation.
+- Exact runtime WLAN module/firmware pairing and Bluetooth HCI/firmware mapping.
+- Audio mixer selection and HAL route validation.
+- Exact bootloader DTB selection and boot-image repacking recipe.
+- Android 10 init/fstab/SELinux integration and hardware runtime tests.
+
+**Decision:** the kernel compile is not a bootable kernel package and must not be flashed.
+
+## Stage 4 — Full Android 10 ROM build
+
+**Result: not started; build prerequisites are absent.**
+
+- No complete LineageOS 17.1 source tree has been synced and pinned to resolved SHAs.
+- No active SM-T536 Android 10 product/device configuration exists.
+- No complete approved vendor blob set or final proprietary-files manifest exists.
+- No reproducible lunch target or complete host build environment has been validated.
+
+**Decision:** do not claim a ROM build or produce a placeholder ZIP. Start a full ROM build only after the device, vendor, kernel and partition gates are met.
+
+## Stage 5 — ROM validation and test preparation
+
+**Result: blocked because no ROM or boot image exists.**
+
+Validation that cannot yet be performed:
+- ROM ZIP integrity and payload checks.
+- boot/recovery image header and partition-fit checks against exact PIT capacities.
+- VINTF, SELinux enforcing, module loading and HAL compatibility tests.
+- First boot, display/touch, Wi-Fi, Bluetooth, audio, sensors, storage, charging and sleep/wake tests.
+
+Before any device-side test, a complete verified stock restore package and recovery procedure must be preserved. Device testing must be supervised by an experienced adult.
+
+**Decision:** no flashing, unlocking, repartitioning, wiping or recovery replacement.
+
+## Artifact inventory check
+
+The main project repository's Actions artifact list was checked (27 artifacts). It contains preserved AVG5 boot/ramdisk evidence, kernel source/reference collections, system inventory audits, graphics/ION audits and kernel build probes. It does **not** contain a PIT file or complete AVG5 AP firmware archive. The system audit artifacts are inventory/hash/ELF metadata, not a complete system image or approved proprietary blob collection.
+
+## Next hard requirements
+
+1. Obtain and verify the exact SM-T536 KOO AVG5 firmware/PIT from a trusted source; parse PIT read-only and record partition capacities.
+2. Preserve and inspect a complete exact AVG5 system/vendor extraction; build a licensed, checksum-recorded proprietary file set.
+3. Resolve WLAN, Bluetooth, audio, graphics and sensors runtime compatibility.
+4. Pin and sync the Android 10 source baseline; then create active product/device files using verified values only.
+5. Integrate and build the Android 10 kernel/boot chain, then attempt the first full ROM build.
+6. Validate all output artifacts and establish a verified stock restore path before any device test.
+
+## Progress summary
+
+| Stage | Current result |
+| --- | --- |
+| 1. Hardware/stock research | Nearly complete; evidence gaps remain |
+| 2. Android 10 device configuration | Research scaffold only; blocked |
+| 3. Kernel/boot/hardware integration | Kernel-only compile passed; Android 10 integration blocked |
+| 4. Full Android 10 ROM build | Not started |
+| 5. ROM validation/test preparation | Blocked; no ROM exists |
+
+This report deliberately distinguishes completed research and kernel compilation from a buildable or installable Android 10 upgrade.
