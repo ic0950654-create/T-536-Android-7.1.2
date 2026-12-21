@@ -411,3 +411,23 @@ research. It remains an unexecuted source lead; it is not a tested Android
 10 packaging pipeline. Tool version, pinned-kernel correspondence,
 header/checksum, Samsung trailer, S-BOOT selection and PIT capacity remain
 open. No boot image was generated.
+
+
+## DTBH C implementation and gzip compatibility — 2026-12-22
+
+Follow-up source inspection confirmed the public Exynos7870 dtbTool C
+implementation: DTBH v2 header, 32-byte/eight-word entries, root-property
+extraction for chip and hardware-revision ranges, and page-aligned FDT
+payloads. The exact T536 script supplies the same platform/subtype codes
+and 2048-byte page size as the stock image analysis.
+
+A critical cross-device difference was found: the pinned T536 defconfig
+has `CONFIG_RD_GZIP=y`, while LZMA is disabled; the AVG5 ramdisk is gzip.
+The newer SM-T580 `mkbootimg-dt` helper explicitly assumes an LZMA-only
+kernel and rejects gzip. It is therefore not a drop-in T536 helper.
+Keep gzip as the evidence-backed baseline.
+
+The helper's legacy v0 DT append and header image-ID patching are useful
+reference concepts, but its handling of the T536 SEANDROIDENFORCE tail,
+S-BOOT and AVB remains unproven. Byte-for-byte host-side comparison of
+DTBH records/slots and boot header remains open. No boot image was built.
