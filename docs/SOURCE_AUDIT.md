@@ -100,3 +100,15 @@ The stock dump README reports 32-bit Android userspace ABIs (`armeabi-v7a,armeab
 ### Device tree caution
 
 The device DTS includes a Korea open revision-00 board identity and a common device-tree include. Before selecting it, compare the tablet's hardware revision and stock DTB/DTBO (if present). Do not assume every SM-T536 revision uses this exact DTS.
+
+
+## 6. Community ROM availability cross-check — 2026-12-21
+
+Reference thread: https://4pda.to/forum/index.php?showtopic=597536&st=4260
+
+- The thread's Android 7.1.2 section lists LineageOS 14.1 builds specifically for SM-T530 and SM-T531, not SM-T536.
+- A January 2026 discussion explicitly asks about custom ROM support for a Korean SM-T536; the thread moderator response says there are no unofficial firmware builds for that model and warns that the global Snapdragon-model ROMs are hardware-incompatible with the Korean Exynos model.
+- Therefore, the existence of Android 7.1.2 files for the broader Galaxy Tab 4 family is not evidence of SM-T536 support.
+- Decision unchanged: no T530/T531/T535 image may be treated as an SM-T536 candidate.
+
+This cross-check reinforces the need for a device-specific port. It does not prove that porting is impossible; it means no verified prebuilt T536 ROM was found.
