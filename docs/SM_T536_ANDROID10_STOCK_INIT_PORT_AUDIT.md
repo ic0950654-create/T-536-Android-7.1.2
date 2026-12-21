@@ -94,3 +94,12 @@ This is host-side inspection only; no ADB, flash or device changes are needed.
 No stock init fragment has been activated in the Android 10 device tree.
 No Android 10 ramdisk or boot image has been generated. No tablet partition,
 bootloader, recovery, firmware or user data has been changed.
+
+
+## Superseding note (2026-12-21)
+
+The evidence-gap statement in section 5 is now superseded: the preserved AVG5
+ramdisk was successfully downloaded and freshly inspected. See
+`docs/SM_T536_ANDROID10_AVG5_INIT_LINE_AUDIT.md` for the line-by-line results,
+including the unresolved missing factory/recovery imports and the
+baseband/Wi-Fi/USB port decisions.
