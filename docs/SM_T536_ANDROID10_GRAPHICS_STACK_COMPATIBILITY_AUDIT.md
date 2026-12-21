@@ -44,3 +44,30 @@ Source: `Valera1978/android_device_samsung_gtaxlwifi`, branch `lineage-17.1` (SM
 
 ## Status
 Graphics integration is now narrowed to a plausible architecture, but remains unvalidated. This audit does not mark graphics complete and does not imply an Android 10 ROM has been built.
+
+
+## ABI architecture hypothesis update — 2026-12-22
+
+A direct comparison of Android 10-era LineageOS 17.1 Exynos7870 SM-T580
+product configuration and the newer exact-device T536 product makefile
+shows both inherit `core_64_bit.mk`. The exact-device newer T536 BoardConfig
+also defines ARM64 primary and ARM 32-bit secondary ABI. Meanwhile the
+preserved T536 AVG5 system audit identifies the Samsung HAL userspace as
+32-bit ARM. Together these facts make a 64-bit Android system with 32-bit
+compatibility a stronger Android 10 working hypothesis than a 32-bit-only
+product.
+
+This does NOT yet authorize activation. The actual Android 10 source branch
+must be synced and checked for product inheritance, binder ABI, linker
+namespaces, vendor ELF dependencies and each HAL/service multilib setting.
+The stock kernel's 32-bit compatibility and binder options are necessary
+evidence but do not alone prove the complete userspace arrangement.
+
+The BoardConfig template comments were revised to reflect this stronger
+hypothesis; it remains template-only and all architecture assignments remain
+commented. No active build config was created.
+
+References:
+- Android 10-era SM-T580 product config (LineageOS 17.1): https://github.com/Valera1978/android_device_samsung_gtaxlwifi/blob/lineage-17.1/lineage_gtaxlwifi.mk
+- Exact-device SM-T536 newer product config: https://github.com/ancalina/android_device_samsung_matisse10wifikx/blob/main/lineage_matisse10wifikx.mk
+- Exact AVG5 stock ABI evidence: existing project stock system audit.
