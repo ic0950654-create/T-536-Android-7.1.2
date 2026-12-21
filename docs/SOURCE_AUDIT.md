@@ -72,3 +72,31 @@ Next engineering tasks, in order:
 - Device flashing should only happen with an experienced adult supervising, after a verified backup and restore plan.
 
 Additional kernel check: the kernel repository's top-level `README` is the generic upstream Linux 3.x README, not a device build guide. Therefore it does not independently prove that the current branch builds or boots on SM-T536.
+
+
+## 5. Kernel source deep check — stronger candidate, still unbuilt
+
+Repository: https://github.com/moooonje/matisse10wifikx_kernel
+Branch: `primary`
+Pinned commit checked: `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`
+Commit message: `T536KXU1AQF1`
+Commit date: 2022-04-26
+GitHub reports the commit signature as verified.
+
+Direct source checks:
+- Kernel Makefile reports Linux `3.18.14`.
+- A device defconfig exists at `arch/arm64/configs/matisse10wifi_00_defconfig`.
+- Device-tree sources exist for `exynos7870-matisse10wifi_kor_open_00.dts` and shared `exynos7870-matisse10wifi_common.dtsi`.
+- The board DTS explicitly identifies a Samsung MATISSE10 Wi-Fi Korea open board based on Exynos7870.
+- The defconfig enables Exynos7870, display, camera, Mali, USB, Bluetooth, Wi-Fi and ext4-related kernel options.
+- The Makefile contains a developer-specific absolute cross-compiler path. A build environment must override/configure this; it is not a ready-to-use build command.
+
+Assessment: this is the strongest exact-device kernel candidate found so far. It is a 2022 Samsung kernel source snapshot, not proof of Android 7.1.2 compatibility. The tree still needs a reproducible build test, correct compiler selection, exact device DTS/revision matching, and comparison with the target tablet's installed stock firmware.
+
+### Architecture clarification
+
+The stock dump README reports 32-bit Android userspace ABIs (`armeabi-v7a,armeabi`). That fact alone does NOT prove the kernel is 32-bit: an ARM64 kernel can run a 32-bit userspace. The candidate kernel defconfig is ARM64. The final ROM architecture must be established by checking the actual stock boot image, kernel image, vendor libraries, and framework compatibility; do not infer it from the ABI list alone.
+
+### Device tree caution
+
+The device DTS includes a Korea open revision-00 board identity and a common device-tree include. Before selecting it, compare the tablet's hardware revision and stock DTB/DTBO (if present). Do not assume every SM-T536 revision uses this exact DTS.
