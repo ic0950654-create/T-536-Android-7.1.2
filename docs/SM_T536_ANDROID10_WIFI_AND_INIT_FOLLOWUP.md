@@ -46,3 +46,20 @@ No verified copy of either file has yet been located in the preserved SM-T536 sy
 ## Current decision
 
 Keep Qualcomm CNSS/CLD as the leading intended SM-T536 WLAN path, but leave runtime driver identity and firmware pairing unresolved. Keep the factory and remove-recovery init fragments unresolved until exact AVG5 system-image evidence is searched.
+
+
+## Preserved AVG5 system-image inventory cross-check (2026-12-21)
+
+Re-downloaded and inspected the preserved system audit artifact 17429540845. The archive contains a complete text inventory of system paths and a candidate dependency path list (not the original raw system image). The inventory confirms these exact paths:
+- lib/modules/qca_cld/qca_cld_wlan.ko
+- etc/firmware/bdwlan30.bin
+- etc/firmware/bdwlan32.bin
+- etc/firmware/qwlan30.bin
+- etc/firmware/wlan/WCNSS_cfg.dat
+- etc/firmware/wlan/qcom_cfg.ini
+
+This strengthens the evidence that the stock system carries a Qualcomm CLD WLAN module and associated Qualcomm WLAN firmware/configuration assets. The inventory alone does not prove which firmware filenames the module requests at runtime, whether all candidates are used, or that the module binds to the observed 0271:0701 device. Keep the exact runtime pairing unresolved.
+
+The complete indexed system path list does not contain init.fac.rc or init.remove_recovery.rc. This means they were not found in the indexed /system file inventory either; it still does not prove that no such file existed in another ramdisk/vendor/firmware partition or in an unindexed location. Their behavior remains unknown.
+
+No raw module binaries or firmware binaries were included in this text-inventory artifact, so no new module alias/dependency or firmware hash analysis was possible in this pass.
