@@ -114,3 +114,13 @@ Device-side checks must remain deferred until stock restore is verified and an e
 A public APF4 dump for exact model/codename was inspected. It provides boot/recovery image inventory, four Korean MATISSE10 WIFI DTBs, a legacy Wi-Fi init script, fstab, QCA CLD module and QCA firmware/config file names. The init script loads `cnss_sdio.ko`, sets `wlan0`, provisions `/efs/wifi/.mac.info` through `macloader`, and starts legacy supplicant services.
 
 This is APF4, not AVG5. Inventory file names/sizes are not binary payload verification. No APF4 firmware, module, init or fstab was copied into the Android 10 target. The APF4 dump contains no verified PIT geometry. The Stage 4 build gate remains blocked and Stage 5 remains not started for the reasons above. See `docs/SM_T536_ANDROID10_APF4_STOCK_DUMP_CROSSCHECK.md`.
+
+
+## Active-tree / vendor-payload gate recheck — 2026-12-21
+
+A fresh GitHub Contents API inspection of the current `main` branch confirms:
+- `device/samsung/matisse10wifikx/` contains only scaffold templates (`BoardConfig.mk.template`, `device.mk.template`, product templates, fstab/init templates) plus README/overlay notes. No active `BoardConfig.mk`, `device.mk`, `lineage_matisse10wifikx.mk`, or `AndroidProducts.mk` exists.
+- `vendor/samsung/matisse10wifikx/` contains only a README, not proprietary HAL/firmware payloads or an active `Android.mk`/manifest.
+- The device README explicitly marks the tree "NOT BUILDABLE — RESEARCH SCAFFOLD ONLY" and lists the remaining gates: Android10 graphics/ION/Mali validation, WLAN/BT, touch/DTB, AVG5 HAL dependencies, Android10 kernel adaptation, PIT/partition map, complete product/init/fstab/sepolicy/overlay/proprietary manifest, and verified stock restore route.
+
+Decision: do not rename templates to active files and do not launch a full ROM build. The required product and vendor inputs are absent, and guessed BoardConfig/fstab/proprietary settings would produce an invalid or unsafe image. Stage 4 remains not started; Stage 5 remains blocked until an actual host-built image exists. The kernel-only CI probes remain the only successful builds, not Android ROM builds.
