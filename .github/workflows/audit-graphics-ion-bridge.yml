@@ -71,6 +71,13 @@ jobs:
               readelf -d "$f" | grep NEEDED || true
               echo "### Undefined symbols"
               readelf --dyn-syms --wide "$f" | awk '$7 == "UND" {print $8}' | sort -u
+              echo "### Defined dynamic symbols"
+              readelf --dyn-syms --wide "$f" | awk '$7 != "UND" && $7 != "Num:" {print $8}' | sort -u
+              echo
+            done
+            for f in "$GRALLOC" "$ION"; do
+              echo "## ARM ioctl call-site disassembly: ${f#work/mnt/}"
+              arm-linux-gnueabi-objdump -drC -m arm "$f" | grep -B 12 -A 5 -E 'ioctl(@plt)?|<ioctl>' || true
               echo
             done
           } > work/report/graphics-userspace-abi.md
@@ -90,7 +97,7 @@ jobs:
             grep -E 'CONFIG_ION=|CONFIG_ION_EXYNOS=|CONFIG_ION_EXYNOS_OF=' work/kernel/arch/arm64/configs/matisse10wifi_00_defconfig
             echo
             echo "## Exynos ION device-tree binding"
-            grep -R -n -E 'samsung,exynos5430-ion|ion@' work/kernel/arch/arm64/boot/dts/exynos 2>/dev/null | head -n 100 || true
+            grep -R -n -E 'samsung,exynos5430-ion|ion@' work/kernel/arch/arm64/boot/dts 2>/dev/null | head -n 100 || true
           } > work/report/kernel-ion-abi.md
 
           {
