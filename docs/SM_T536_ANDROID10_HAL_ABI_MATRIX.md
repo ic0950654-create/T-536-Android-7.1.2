@@ -202,3 +202,46 @@ Architecture implication:
 
 No active product makefiles were created or enabled as a result of this
 CPU-source inspection.
+
+
+## LineageOS 17.1 32-bit product configuration evidence (2026-12-21)
+
+Inspected the exact `lineage-17.1` branch files:
+- `core/board_config.mk`, blob
+  `333653cc52717f9f76aabab66446d7364b29abcf`.
+- `target/board/generic/BoardConfig.mk`, blob
+  `8624ed72b318f4de68c665e097f16a6c0ca7fe6a`.
+- `target/product/core_64_bit.mk`, blob
+  `76e2a36a385818b52466f81c9cf967878d3e9778`.
+- `target/product/core_64_bit_only.mk`, blob
+  `72d30f52bb227c9b781d0cd13cb026a3851ad012`.
+
+Findings:
+1. `core/board_config.mk` requires `TARGET_ARCH`, selects the matching
+   toolchain combo, and sets `TARGET_IS_64_BIT` when the primary arch ends
+   in `64`. A primary `TARGET_ARCH := arm` therefore selects the 32-bit
+   ARM target path, not an ARM64 target with a forced 32-bit userspace.
+2. The same branch's generic ARM BoardConfig uses
+   `TARGET_ARCH := arm`, `TARGET_ARCH_VARIANT := armv7-a-neon`,
+   `TARGET_CPU_VARIANT := generic`, `TARGET_CPU_ABI := armeabi-v7a`,
+   and `TARGET_CPU_ABI2 := armeabi`. This is a useful build-system
+   reference, not a device tree to copy wholesale.
+3. `core_64_bit.mk` explicitly enables both 32-bit and 64-bit apps and
+   configures `zygote64_32`; that product fragment is not appropriate for
+   the proposed 32-bit-only baseline.
+4. The inspected core board-config and build files did not define or consume
+   `FORCE_32_BIT`; do not rely on it for this target. The 32-bit primary
+   architecture should be selected with `TARGET_ARCH := arm`.
+5. No `TARGET_2ND_ARCH := arm64` should be introduced for the initial
+   ELF32-only AVG5 vendor baseline.
+
+Updated template candidates (still commented and non-buildable):
+- `TARGET_ARCH := arm`
+- `TARGET_ARCH_VARIANT := armv7-a-neon`
+- `TARGET_CPU_VARIANT := generic`
+- `TARGET_CPU_ABI := armeabi-v7a`
+- `TARGET_CPU_ABI2 := armeabi`
+- `TARGET_SUPPORTS_64_BIT_APPS := false`
+
+These are not yet activated. A full synced LineageOS source tree, actual
+product config resolution, and toolchain/build validation remain mandatory.
