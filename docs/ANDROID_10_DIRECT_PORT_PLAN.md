@@ -52,7 +52,7 @@ The Android 10 port should be configured for the user's preferred tablet usage:
 
 - Exact-device kernel source candidate: `moooonje/matisse10wifikx_kernel`
 - Pinned source commit: `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`
-- Source tree and defconfig have been reviewed; no successful kernel build has been performed.
+- Source tree and defconfig have been reviewed; the pinned stock-era source and defconfig compiled successfully in baseline probe run `50786826572`. Android 10 kernel adaptation/build remains unverified.
 - Candidate driver coverage includes STM FTS touchscreen, K2HH accelerometer, SM5703 power/charger/fuel-gauge, Exynos display/camera/audio, CNSS SDIO WLAN, and QCA Bluetooth configuration.
 - A source/DTS mismatch is recorded for STM FTS: driver source requires `stm,regulator_dvdd` and `stm,regulator_avdd`, while the inspected common DTSI node declares `stm,regulator_en`. Resolve against the extracted stock rev03 FDT and regulator wiring; do not guess.
 - Stock AVG5 ramdisk contains `cnss_sdio.ko` and loads it via `init.wifi.rc`. QCA6174 firmware, board data, userspace WLAN stack/HAL and related proprietary dependencies are not yet fully inventoried.
@@ -105,7 +105,7 @@ An empty set of Treble properties is a warning, not a complete architecture anal
 |---|---|---|
 | Android 10 device tree | Templates and references only | No complete buildable SM-T536 Android 10 device tree |
 | Vendor/HAL | AVG5 system image path/hash inventory completed; 32-bit ARM userspace; legacy Exynos HAL candidates identified | Runtime ABI/dependency inspection, Android 10 HIDL compatibility, complete vendor mapping and permitted local extraction |
-| Kernel | Exact-device 3.18 source pinned; baseline build probe queued as run 50783524143 | Successful reproducible baseline build, Android 10 kernel adaptation/patches, module ABI and boot validation |
+| Kernel | Exact-device 3.18 source pinned; stock-era baseline build succeeded in run 50786826572 | Android 10 kernel adaptation/patches, module ABI and boot validation |
 | Touch | STM FTS driver and DTS compatible match | Mandatory regulator property mismatch |
 | WLAN/BT | AVG5 system image contains qca_cld_wlan.ko, Qualcomm WLAN firmware/config candidates, legacy Bluetooth HAL/vendor library and firmware candidates; boot ramdisk separately contains cnss_sdio.ko | Reconcile active radio path against prior ar6k_wlan observation; verify module ABI, firmware selection, board data, HAL and Android 10 compatibility |
 | Camera/audio/GPU | Candidate kernel drivers/config present | Exact vendor HALs, firmware, tuning files and runtime compatibility |
@@ -142,3 +142,23 @@ This inventory does not prove runtime driver selection or Android 10 compatibili
 ## Kernel baseline build probe submitted — 2026-12-21
 
 Added `.github/workflows/kernel-build-probe.yml` and `docs/KERNEL_BUILD_PROBE.md`. GitHub Actions run `50783524143` was accepted and queued to build the pinned exact-device kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` with `matisse10wifi_00_defconfig` and an AArch64 GCC 4.9 toolchain. This is a baseline source/toolchain feasibility test only, not an Android 10 kernel build. Its status must be checked before claiming success. No tablet-side operation is part of this workflow.
+
+
+## Graphics dynamic-symbol audit completed — 2026-12-21
+
+The read-only AVG5 graphics symbol audit completed successfully:
+- Workflow run: `50790837385` (success; commit `1ddfe980e461f11c35a721aa96ac416fd1ce94db`).
+- Artifact: `sm-t536-avg5-system-audit`, ID `17432653420`.
+- Report: `report/graphics-symbols.txt` in the artifact. It contains symbol names only, not proprietary binaries.
+
+Selected exact findings from the 32-bit ARM AVG5 libraries:
+- `gralloc.exynos5.so`: 37 undefined and 27 defined dynamic symbols. It imports legacy ION calls including `ion_alloc_fd`, `ion_free`, `ion_import`, `ion_open`, and `ion_sync_fd`.
+- `hwcomposer.exynos5.so`: 77 undefined and 39 defined dynamic symbols. Its exported callbacks use the legacy `hwc_composer_device_1` / `hwc_display_contents_1` interface (HWC1); it also depends on Exynos display classes and Android `String8` symbols.
+- `libGLES_mali.so`: 286 undefined and 14,724 defined dynamic symbols. It imports Android `Region` symbols and ION calls including `ion_alloc_fd`, `ion_close`, and `ion_open`.
+- `libion.so`: 19 undefined and 13 defined dynamic symbols; it exports the legacy ION entry points used by the graphics stack.
+
+Interpretation: the stock display stack is a legacy HWC1 + ION implementation. Android 10 integration cannot be assumed by copying these blobs. The next compatibility work must compare the Android 10 framework's supported HWC interface/service configuration and memory allocator expectations, and inspect the exact 3.18 kernel's ION/display drivers and userspace ABI. This symbol inventory alone does not establish missing-symbol counts against Android 10, and it does not prove runtime compatibility.
+
+The kernel baseline probe did complete successfully (run `50786826572`): this proves the pinned stock-era kernel source and defconfig can compile with the selected toolchain, not that an Android 10-adapted kernel is ready.
+
+No Android 10 ROM or kernel was built in this graphics audit. No tablet partitions or firmware were modified. The project remains **not flashable**.
