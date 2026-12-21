@@ -104,7 +104,7 @@ The separate LCH-OS repository contains workflow `.github/workflows/avg5-extract
 - Job: `download-and-inspect`, conclusion `success`.
 - The completed job's step list confirms: Samsung downloader installation, exact AVG5 release lookup, AP-only download and `boot.img` extraction, then artifact upload.
 - The workflow file at the run's exact commit (`67a83244a05bceb2c28fa3660f56a69863f99934`) verifies the extracted file begins with Android boot magic `ANDROID!`, records a SHA-256 checksum, and runs `samloader verify-md5` on the AP archive.
-- Uploaded artifact: `sm-t536-avg5-boot-inspection`, artifact ID `17372587468`, reported size 1,473,067,588 bytes, not expired at the time of this check; scheduled expiry 2026-12-27.
+- Uploaded artifact: `sm-t536-avg5-boot-inspection`, artifact ID `17372587468`, reported size 1,473,067,588 bytes, not expired at the time of this check; scheduled expiry 2026-12-27 15:19:30 UTC (2026-12-28 00:19:30 KST).
 - The artifact upload manifest in that workflow includes `boot.img`, `boot.sha256`, `ap-contents.txt`, and the full `AP_*.tar.md5` archive.
 
 Important distinction:
@@ -120,7 +120,7 @@ Updated evidence status:
 | AVG5 `boot.img` extracted | Verified successful run |
 | AP archive MD5 check | Workflow ran `samloader verify-md5` successfully |
 | Boot image magic | Verified as `ANDROID!` by workflow |
-| SHA-256 file generated | Confirmed by workflow; actual digest not yet recovered into this repo |
+| SHA-256 file generated and value recovered from logs | Verified: `d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762` |
 | Header / offsets / page size / DTB layout | Not yet inspected |
 | Kernel and ramdisk contents | Not yet inspected in this repo |
 | Permanent copy in this repo | Not present |
