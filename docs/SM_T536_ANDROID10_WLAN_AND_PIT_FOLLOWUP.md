@@ -1,0 +1,56 @@
+# SM-T536 Android 10 WLAN CLD Source and PIT Retrieval Follow-up
+
+Date: 2026-12-21
+
+## 1. New Exynos7870 Qualcomm CLD source lead
+
+A public kernel repository for Samsung Galaxy Tab A6 / Exynos7870 was located:
+- Repository: `MrR0b0X/Nethunter_kernel_samsung_exynos7870`
+- Branch inspected: `oneui`
+- Driver path: `drivers/net/wireless/qcacld-2.0`
+- The tree contains a full qcacld-2.0 directory, Kbuild, Kconfig, Android.mk, firmware_bin directory and SDIO-specific build logic.
+- Its Kbuild explicitly selects the Qualcomm ROME SDIO transport (`CONFIG_CLD_HL_SDIO_CORE=y`, `CONFIG_QCA_WIFI_SDIO=1`, `CONFIG_ROME_IF=sdio`) and identifies Tab A6 Exynos7870 as SDIO-connected.
+- The kernel Makefile in that repository reports Linux 3.18.140. Its qcacld Makefile sets `CONFIG_QCA_CLD_WLAN=m`, `CONFIG_CNSS_SDIO=y`, and `CONFIG_CLD_HL_SDIO_CORE=y`.
+- The inspected `wlan_hdd_main.c` carries a Linux Foundation copyright header and ISC-style permission text, but also notes that the file was previously distributed under proprietary terms. This single file's header is not a blanket license audit for the entire driver tree.
+
+## 2. Why it is not yet a drop-in solution
+
+The pinned SM-T536 source is Samsung Linux 3.18.14 with device-specific Samsung modifications, while this external Exynos7870 tree is Linux 3.18.140 and targets the different Tab A6 (gtaxllte).
+
+Consequences:
+- Similar SoC and SDIO transport make it a credible porting lead, not a binary/source drop-in.
+- Kernel APIs, Samsung CNSS hooks, cfg80211/wext interfaces, firmware protocol, board GPIO/regulator setup, module symbol versions and Kbuild assumptions must be diffed and reconciled.
+- The stock SM-T536 module has vermagic `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`; the new candidate's module has not been built or compared.
+- Firmware/NVRAM/calibration files and the exact Qualcomm chipset revision must be matched to SM-T536 before the driver can be considered.
+- Do not copy the Tab A6 firmware or board configuration into SM-T536 without exact evidence.
+
+Decision: retain this repository as the strongest public qcacld-2.0/Exynos7870 SDIO source lead for a controlled source-port investigation. Do not import it wholesale or claim WLAN fixed.
+
+## 3. SM-T536 PIT acquisition status
+
+Public evidence reconfirms the exact Korean PIT filename:
+`MATISSE10WIFI_KOR_OPEN.pit`.
+
+A Service GSM directory lists a dedicated 1.1 KB archive named `SM-T536_MATISSE10WIFI_KOR_OPEN.pit.zip`, containing that PIT filename, dated 2016-05-03. The page states that downloading requires a registered account and active paid membership. A separate APD1 KOO firmware archive listing also names the same PIT inside its 1.28 GB package.
+
+This establishes provenance clues and archive membership claims, not the PIT bytes. The archive could not be retrieved in this session; no PIT binary was parsed. The APD1 PIT's equivalence to AVG5 remains unverified.
+
+No partition capacities, offsets, block counts, or flash instructions are derived from the filename.
+
+## 4. Safe next actions and blockers
+
+1. Obtain the PIT from a trusted, authorized source or the exact original KOO APD1 archive. Verify archive hash and provenance.
+2. Extract only the PIT on a host computer and parse it offline. Record model identity, entry names, partition IDs, block sizes/counts and capacities. Do not open Odin, do not select Re-Partition, and do not write anything to the tablet.
+3. Compare APD1 PIT entries with the AVG5 boot/recovery/system images and stock by-name paths. Treat any difference as unresolved until explained.
+4. For WLAN, compare the qcacld-2.0 source against the exact pinned T536 3.18.14 tree and inspect all relevant licenses, Kconfig dependencies, CNSS interface, firmware requests and SDIO IDs. Build only as a host-side CI experiment after the source port is reviewed.
+5. Keep the exact stock module and existing CNSS SDIO evidence separate; do not rename modules or fake vermagic.
+
+## 5. Project status
+
+- Kernel baseline and cgroup probe: compile-tested in CI.
+- WLAN CLD: public Exynos7870 source lead found; port not done, no module built.
+- PIT: exact filename and archive lead found; bytes unavailable, geometry unknown.
+- Active Android 10 device tree and vendor set: still incomplete.
+- Full ROM build and runtime validation: not started.
+
+No tablet operation, unlock, wipe, repartition, recovery change, or flash was performed.
