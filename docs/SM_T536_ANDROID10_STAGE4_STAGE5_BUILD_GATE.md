@@ -213,3 +213,18 @@ Correction to the preceding APF4/newer-tree comparison: the statement that the f
 AVG5 does contain the legacy Trustonic/MobiCore, Keymaster 1, Gatekeeper and Samsung secure-storage stack, and its stock boot ramdisk explicitly wires the daemons and device nodes. This is substantially stronger than the APF4-only inventory evidence. It still does not prove that the Android 6.0.1 legacy HALs can serve Android 10's Keymaster HIDL 3.0 interface, that the pinned kernel exposes all required TEE drivers/device nodes with compatible ABI, or that the legacy storage service can support Android 10 FDE/FBE. The modern exact-device Android 15 tree's commented MobiCore stanza is not a substitute for this exact AVG5 evidence and must not be copied blindly.
 
 Next technical check: map AVG5's `/dev/mobicore`, `/dev/mobicore-user`, `/dev/s5p-smem`, `/dev/t-base-tui`, `/proc/iccc_ready` and TEE-related init operations against the pinned T536 kernel source and its device tree. No security payload was copied, no secret or `ss_id` contents were read, and no tablet-side action occurred.
+## Pinned T536 kernel Trustonic driver cross-check — 2026-12-21
+
+The pinned kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` was checked directly after the AVG5 init audit. This resolves an important part of the secure-world dependency question:
+
+- The exact T536 kernel source contains `drivers/gud/gud-exynos7870/MobiCoreDriver/` (Trustonic MobiCore kernel driver) and `security/tz_iccc/`.
+- The source defconfig explicitly has `CONFIG_TRUSTONIC_TEE=y`, `CONFIG_TRUSTONIC_TEE_LPAE=y`, `CONFIG_TZ_ICCC=y`, and `CONFIG_SECURE_OS_CONTROL=y`; `CONFIG_TRUSTONIC_TRUSTED_UI` is disabled.
+- `drivers/gud/gud-exynos7870/Makefile` builds `MobiCoreDriver/` under `CONFIG_TRUSTONIC_TEE`; its Kconfig supports ARM64 and LPAE. `main.c` registers a `trustonic_tee` character-device class and creates admin/user character devices.
+- `security/tz_iccc/tz_iccc.c` creates `/proc/iccc_ready`; writing to it marks ICCC ready and, when SELinux is enabled, invokes secure-world ICCC operations through `mc_open_device`, `mc_open_session`, shared memory, `mc_notify` and `mc_wait_notification`.
+- The AVG5 Samsung init fragment's `on property:sys.mobicoredaemon.enable=true` writes to `/proc/iccc_ready`. This is a concrete init-to-kernel-to-Trustonic secure-world integration point.
+- The TEE source's `platform.h` has explicit Exynos7870 interrupt and CPU mappings. This is much stronger than merely seeing a `/dev/mobicore` permission line in ueventd.
+
+### What this resolves and what remains
+The pinned T536 kernel source includes the Trustonic TEE driver and ICCC bridge, and the source defconfig enables them. Therefore the secure-world kernel driver is not an absent component in the baseline kernel tree. This supports retaining the AVG5 MobiCore/ICCC architecture as a candidate for Android 10.
+
+It still does not prove the run-7 generated `.config` retained these options (that must be checked in the actual CI config), that the built kernel's driver ABI matches the AVG5 userspace/TEE firmware exactly, that the correct TEE trusted applications are provisioned for the device, or that Keymaster HIDL 3.0/Gatekeeper HIDL and Android 10 FDE/FBE can be implemented over the legacy Keymaster 1 / Samsung services. No source code or configuration was changed in this audit.
