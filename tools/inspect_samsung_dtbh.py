@@ -89,6 +89,8 @@ def parse_fdt_root_metadata(fdt: bytes) -> dict:
         elif token == 4:  # FDT_NOP
             continue
         elif token == 9:  # FDT_END
+            if depth != 0:
+                raise ValueError("FDT_END reached before all nodes were closed")
             break
         else:
             raise ValueError(f"unknown FDT structure token 0x{token:08x}")
@@ -187,6 +189,10 @@ def inspect(path: Path, page: int) -> dict:
             raise ValueError(f"entry {index}: payload offset {offset} is not {page}-byte aligned")
         if size == 0 or size % page:
             raise ValueError(f"entry {index}: padded size {size} is invalid")
+        if space != 0x20:
+            raise ValueError(f"entry {index}: unexpected DTBH entry space 0x{space:08x}")
+        if hw_rev > hw_rev_end:
+            raise ValueError(f"entry {index}: hardware revision range is reversed")
         if offset < payload_start or offset + size > len(data):
             raise ValueError(f"entry {index}: payload range is outside the DTBH block")
         if data[offset:offset + 4] != FDT_MAGIC:
