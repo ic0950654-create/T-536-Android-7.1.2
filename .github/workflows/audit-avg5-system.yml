@@ -132,6 +132,19 @@ jobs:
                 echo
               } >> work/report/graphics-symbols.txt
             done
+
+            # Preserve a read-only disassembly/symbol report for the legacy HWC module.
+            # The proprietary module itself is never uploaded.
+            HWC="work/mnt/lib/hw/hwcomposer.exynos5.so"
+            if [ -f "$HWC" ]; then
+              {
+                echo "===== hwcomposer.exynos5.so exported symbols ====="
+                readelf --syms --wide "$HWC" 2>/dev/null || true
+                echo
+                echo "===== hwcomposer.exynos5.so disassembly ====="
+                objdump -drC "$HWC" 2>/dev/null || true
+              } > work/report/hwc-static-analysis.txt
+            fi
             sudo umount work/mnt
           else
             echo "mount_failed; image retained for manual read-only analysis" > work/report/mount-status.txt
