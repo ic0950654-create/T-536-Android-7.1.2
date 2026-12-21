@@ -290,3 +290,43 @@ Stage 4 remains blocked before the full ROM build. It would be misleading to sta
 6. Run static artifact checks, then separately prepare supervised device validation and stock recovery.
 
 No device partitions, bootloader, recovery or firmware were modified. No foreign-device blobs or guessed partition values were added.
+
+
+## Newer exact-device tree: Android-version and configuration quarantine — 2026-12-22
+
+A read-only inspection of `ancalina/android_device_samsung_matisse10wifikx`
+(main branch) examined `device.mk`, `lineage_matisse10wifikx.mk`,
+`AndroidProducts.mk`, `BoardConfig.mk`, `manifest.xml` and
+`proprietary-files.txt`. This is a newer Android 15 reference tree, not an
+Android 10 device configuration.
+
+Useful reference facts:
+- It identifies PRODUCT_DEVICE as `matisse10wifikx`, model SM-T536 and
+  Exynos7870; its product makefile uses 64-bit userspace plus 32-bit
+  compatibility.
+- Its manifest declares newer HIDL services including audio 5.0, sensors
+  1.0, graphics allocator 2.0 and related services.
+- It lists Samsung/Trustonic secure-world payload names and legacy Exynos
+  graphics/WLAN proprietary dependencies; these are dependency leads only.
+
+Explicit quarantine / do-not-copy findings:
+- The newer BoardConfig contains concrete boot/recovery/system/userdata/cache
+  partition-size constants. They are not accepted for Android 10: exact AVG5
+  PIT bytes and partition geometry have not been acquired or parsed.
+- It sets Android15-specific build and kernel paths, 64-bit userspace and
+  product/service choices. None are validated against the Android10 target.
+- The newer product makefile includes Go/product defaults and package
+  selections that are unrelated to the current Android10 build gate.
+- Its proprietary manifest is a file-name/dependency list, not the actual
+  AVG5 blob payload and not proof that those blobs match AVG5.
+- Its init, fstab, SELinux, MobiCore, graphics and vendor configuration must
+  not be copied wholesale into the Android10 tree.
+
+Decision: use this repository only as a source of exact-device dependency
+questions and interface leads. Do not promote any partition constants,
+product files, vendor binaries or init/security policy into the Android10
+target without version-specific evidence and validation.
+
+No source files from the newer tree were copied into the project target.
+No active Android10 device configuration was created. No firmware was
+downloaded; no device/ADB/Odin/flash/partition operation was performed.
