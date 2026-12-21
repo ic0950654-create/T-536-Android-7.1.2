@@ -648,3 +648,5 @@ Detailed gate report: `docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md` (comm
 - APF4 rev03 DTS identifies a Korean MATISSE10 WIFI rev03 board. Physical revision in the user's tablet remains unknown.
 - This does not supply the AVG5 PIT or partition geometry, nor does it resolve Android 10 encryption/keymaster, active device tree, vendor blobs, or boot packaging.
 - No APF4 binaries were imported, no device operations were performed, and no flashing occurred.
+
+- Follow-up inspection of APF4 `qcom_cfg.ini` found static example MAC-address defaults for multiple WLAN interfaces and SoftAP. These are not per-device identity and must not be reused; APF4 WLAN tuning values and `WCNSS_cfg.dat` remain unvalidated.
