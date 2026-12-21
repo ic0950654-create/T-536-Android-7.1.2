@@ -141,3 +141,11 @@ Evidence links: Samsung official update history `https://doc.samsungmobile.com/S
 Status correction: the earlier GitHub-only search found no PIT, but the broader web search has now found a catalogue entry for the exact SM-T536 PIT filename. The PIT binary is still **not acquired, hashed, parsed, or verified against AVG5**. Do not infer partition sizes from the filename or use it on-device. Stage 1/4 remains blocked pending payload verification and offline parsing.
 
 The exact AVG5 firmware listing is a promising acquisition lead, not proof that the package has been downloaded or independently validated. No firmware or PIT payload was downloaded/imported in this step, and no device-side action was performed.
+
+## APF4 security-stack inventory follow-up — 2026-12-21
+
+A targeted scan of the exact-model APF4 dump inventory found legacy Keymaster/keystore components (libkeymaster1.so, keystore.exynos7870.so), Gatekeeper components (gatekeeper.exynos7870.so, gatekeeperd), Samsung secure-storage/TrustZone-facing components (libtlc_tz_keystore.so, secure_storage_daemon, libsecure_storage.so) and boot/recovery firmware_key.cer entries. The inventory also lists numerous app/system-specific secure-storage ss_id metadata files.
+
+This is filename/size inventory evidence only. It does not establish binary contents, trusted-application/TEE firmware availability, AVG5 equivalence, or Android 10 Keymaster/Gatekeeper HAL compatibility. In particular, a legacy Keymaster 1 userspace library is not proof of a working Android 10 key-management service. Do not copy APF4 security binaries, certificates, secure-storage metadata, or device secrets into the target. Exact AVG5 payload comparison and an Android 10 HAL/TEE compatibility plan remain required. FDE/FBE support remains unresolved.
+
+This follow-up does not clear the build gate: active device/product files, vendor payloads, exact PIT geometry, Android 10 kernel/HAL integration and a host-built ROM are still missing.
