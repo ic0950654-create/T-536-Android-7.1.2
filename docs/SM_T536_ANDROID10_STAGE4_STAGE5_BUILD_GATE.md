@@ -399,3 +399,15 @@ Architecture notes are also reconciled: the active hypothesis is 64-bit
 Android userspace with 32-bit compatibility, based on LOS17.1 Exynos7870
 reference and exact-device newer tree, while AVG5's stock HALs/zygote are
 32-bit. This still requires Android 10 build and vendor ABI validation.
+
+
+## Exact T536 DTBH generator source lead — 2026-12-22
+
+A public Exynos7870 `dtbgen.sh` explicitly enumerates the four
+`matisse10wifi_kor_open_00..03` DTBs, uses DTBH platform/subtype codes
+matching AVG5, aligns DTB output to 2048 bytes and invokes
+`scripts/dtbTool/dtbTool`. This substantially narrows the DTBH generator
+research. It remains an unexecuted source lead; it is not a tested Android
+10 packaging pipeline. Tool version, pinned-kernel correspondence,
+header/checksum, Samsung trailer, S-BOOT selection and PIT capacity remain
+open. No boot image was generated.
