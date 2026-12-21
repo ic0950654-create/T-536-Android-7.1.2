@@ -1,0 +1,70 @@
+name: Collect SM-T536 reference source files
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/collect-reference-sources.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Download pinned SM-T536 kernel source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p collection/kernel
+          COMMIT="0b788fd1dbe22efd0e6b72cceae503dae53cc92b"
+          URL="https://codeload.github.com/moooonje/matisse10wifikx_kernel/legacy.zip/${COMMIT}"
+          curl --fail --location --retry 3 "${URL}" -o collection/kernel/matisse10wifikx_kernel-${COMMIT}.zip
+          echo "${COMMIT}  $(basename collection/kernel/*.zip)" > collection/kernel/source-commit.txt
+          sha256sum collection/kernel/*.zip | tee collection/kernel/SHA256SUMS
+          unzip -q collection/kernel/*.zip -d collection/kernel/unpacked
+          ROOT="$(find collection/kernel/unpacked -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -n "${ROOT}"
+          test -f "${ROOT}/COPYING"
+          test -f "${ROOT}/arch/arm64/configs/matisse10wifi_00_defconfig"
+          test -f "${ROOT}/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dts"
+          {
+            echo "Pinned commit: ${COMMIT}"
+            echo "Source URL: ${URL}"
+            echo
+            echo "Relevant device files:"
+            find "${ROOT}/arch/arm64" -type f \\( -iname '*matisse10wifi*' -o -name 'matisse10wifi_00_defconfig' \\) -print | sort
+            echo
+            echo "License file:"
+            ls -l "${ROOT}/COPYING"
+          } > collection/kernel/source-inventory.txt
+          cp "${ROOT}/COPYING" collection/kernel/COPYING
+          cp "${ROOT}/arch/arm64/configs/matisse10wifi_00_defconfig" collection/kernel/
+          cp "${ROOT}/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dts" collection/kernel/
+          cp "${ROOT}/arch/arm64/boot/dts/exynos7870-matisse10wifi_common.dtsi" collection/kernel/
+          tar -czf collection/kernel-source-pinned.tar.gz -C collection/kernel/unpacked "$(basename "${ROOT}")"
+          rm -rf collection/kernel/unpacked
+
+      - name: Record stock APF4 reference inventory without redistributing firmware binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p collection/stock-reference
+          cat > collection/stock-reference/APF4-reference.txt <<'EOF'
+          Repository: https://github.com/Exynos7870-labs/samsung_matisse10wifikx_dump
+          Branch: matisse10wifikx-user-6.0.1-MMB29K-T536KXU1APF4-release-keys
+          Target: Samsung SM-T536 / matisse10wifikx / Android 6.0.1
+          Listed root assets: boot.img, recovery.img, boot/, recovery/, bootimg/, bootdts/, system/, all_files.txt
+          Note: APF4 is reference material, not AVG5. This workflow records the source reference only and does not redistribute stock firmware binaries or proprietary blobs.
+          EOF
+
+      - name: Upload collected reference files
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-t536-reference-source-collection
+          path: collection/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
