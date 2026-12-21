@@ -217,3 +217,20 @@ A focused second pass over the downloaded inventory/ELF metadata adds these veri
 - The firmware AP component manifest lists `boot.img`, `recovery.img`, `system.img`, and `modem.bin`; the downloaded audit artifact contains the system-image inventory and metadata only, not the complete AP/BL/CSC binaries or proprietary blob payloads.
 
 Engineering impact: retain the stock 32-bit HAL candidate set for Android 10 compatibility analysis; do not infer that Android 10 must use 32-bit-only userspace solely from Android 6 stock. Keep kernel/module architecture separate from userspace ABI decisions. Stage 2 still needs an explicit Android 10 ABI strategy and verified blob dependency closure. Stage 3 still needs module-to-kernel compatibility and runtime WLAN confirmation.
+
+
+## Focused second-pass ELF dependency and WLAN reconciliation (2026-12-21)
+
+The downloaded AVG5 system-audit artifact was inspected beyond its file inventory. Exact ELF metadata now records direct dependencies for the stock audio, gralloc, HWC, sensors and Bluetooth modules. Important findings:
+- `audio.primary.universal7870.so` is ELF32 ARM and depends on tinyalsa/tinycompress, audioroute, Samsung post/pre-processing libraries, NXP preprocessing and Samsung RIL-related libraries, among others.
+- `gralloc.exynos5.so` is ELF32 ARM and directly depends on `libion.so`.
+- `hwcomposer.exynos5.so` is ELF32 ARM and depends on the Exynos display/HWC/MPP/GSCALER library family.
+- `sensors.universal7870.so` and `libbt-vendor.so` are ELF32 ARM.
+- The stock `qca_cld_wlan.ko` is ELF64 AArch64, reports vermagic `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`, and its SDIO alias table explicitly includes `sdio:c*v0271d0701*`. This resolves the source-level mismatch between the earlier 0271:0701 observation and the presence of the CLD module: the module declares support for that ID. It does not prove runtime loading or Android 10 kernel compatibility.
+
+Stage impact:
+- Stage 1: WLAN source evidence improved; physical loaded-driver and firmware-request confirmation remain open.
+- Stage 2: direct HAL dependency chains are more concrete, but the audio and graphics closure is larger than the individual HAL modules. Android 10 ABI/linker/VNDK/service compatibility remains untested; no active product configuration is safe yet.
+- Stage 3: the stock CLD module's exact vermagic is now known. Compare it against the exact rebuilt kernel release/config and resolve firmware/board data before module integration.
+
+No active BoardConfig, device.mk, product registration, fstab or service configuration was created. No Android 10 build or device-side operation was run. The stage status remains unchanged: research improved, but Stages 1–3 are not yet fully complete.
