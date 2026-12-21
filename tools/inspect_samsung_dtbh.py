@@ -214,6 +214,10 @@ def inspect(path: Path, page: int) -> dict:
             "fdt_root_metadata": metadata,
         }
         entry["selector_metadata_check"] = validate_entry_metadata(entry, metadata)
+        if entry["selector_metadata_check"] != "PASS":
+            raise ValueError(
+                f"entry {index}: DTBH selector metadata does not match FDT root properties"
+            )
         entries.append(entry)
 
     # Validate that payload offsets are contiguous in table order, as emitted by
