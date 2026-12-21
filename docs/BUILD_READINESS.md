@@ -466,3 +466,17 @@ substantially advanced, but Stage 1 still has hard evidence gaps. Stages
 until the required exact-device inputs are available. Do not invent missing
 partition values, choose unverified firmware variants, or flash the kernel
 probe.
+
+
+## Consolidated remaining-stage execution — 2026-12-21
+
+The remaining four stages were reviewed together and the current status was consolidated in [SM_T536_ANDROID10_BATCH_EXECUTION_REPORT.md](SM_T536_ANDROID10_BATCH_EXECUTION_REPORT.md).
+
+- Stage 2 (Android 10 device configuration): research scaffold/templates exist, but no active BoardConfig/product configuration is safe to enable until PIT geometry, vendor ABI/HAL closure, boot strategy and DTB selection are verified.
+- Stage 3 (kernel/boot/hardware integration): exact pinned kernel source/config completed a kernel-only CI compile to Image.gz. This is not Android 10 integration, DTBH boot packaging, or a tested boot image. WLAN, Bluetooth, audio and other HAL/runtime dependencies remain open.
+- Stage 4 (full ROM build): not started. The complete Android 10 source tree has not been synced/pinned and the active device/vendor configuration is incomplete.
+- Stage 5 (validation/test preparation): blocked because no ROM or Android 10 boot image exists. A complete verified stock restore package is also required before any device-side test.
+
+The main repository Actions artifact inventory was rechecked (27 artifacts). It includes boot/ramdisk preservation, source/reference collections, system path/hash/ELF inventory, graphics/ION audits and kernel build probes; it contains no PIT and no complete AVG5 AP archive. The system audit is metadata/inventory, not a complete proprietary blob set.
+
+No tablet-side command, unlock, wipe, repartition, recovery change or flash was performed. No flashable ROM exists.
