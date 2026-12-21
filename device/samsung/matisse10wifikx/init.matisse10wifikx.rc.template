@@ -1,0 +1,16 @@
+# TEMPLATE ONLY — NOT ACTIVE AND NOT SAFE TO INSTALL
+# Translate only verified SM-T536 AVG5 services into Android 10 init syntax.
+# Do not copy the stock init scripts wholesale.
+#
+# TODO: preserve verified module load order from AVG5:
+#   - ansi_cprng.ko
+#   - cnss_sdio.ko
+#   - exact dependencies and firmware paths still need confirmation
+#
+# TODO: map stock init.samsungexynos7870.rc service/property triggers.
+# TODO: map init.wifi.rc to Android 10 Wi-Fi HAL/supplicant expectations.
+# TODO: add correct SELinux labels/domains and service contexts.
+# TODO: confirm permissions, ownership, sysfs nodes and device nodes from
+#       exact SM-T536 evidence before adding any write/chown/chmod action.
+#
+# No service or command is intentionally enabled in this template.
