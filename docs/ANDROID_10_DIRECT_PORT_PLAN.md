@@ -221,6 +221,17 @@ A public repository was found that claims to provide a LineageOS 22.1 (Android 1
 - The companion source manifest says its Android 15 build depends on a specific set of upstream LineageOS commits and extra patches. Its kernel lock points to a different Exynos7870 kernel base/branch (`lineage-19.1-gtaxl`) and a separate T536 defconfig overlay, not the pinned stock AVG5 kernel source already audited in this project.
 - The external BoardConfig contains boot/recovery/system/userdata/cache partition-size values and a separate DTB/boot-image recipe. These values are third-party claims and have **not** been verified against this tablet's PIT or exact AVG5 boot layout. Do not copy them into this project or use them for flashing.
 
+### Graphics and vendor details visible in that reference
+
+The Android 15 device tree's product configuration explicitly includes:
+- Composer HAL 2.1 service plus `libhwc2on1adapter`.
+- Graphics allocator 2.0 and mapper 2.0/2.1 service/implementation packages.
+- Legacy `libion`, and device-specific package names `t536_gralloc_exynos5` and `t536_libGLES_mali`.
+- A 64-bit primary userspace with 32-bit secondary ABI support.
+- A HIDL device manifest declaring composer 2.1, allocator 2.0 and mapper 2.1.
+
+This strengthens the working hypothesis that the later device port bridged HWC1 to HWC2 and needed device-specific gralloc/Mali integration rather than simply copying stock blobs. However, those custom graphics package implementations are not included in the public device-tree source itself, and the project targets Android 15, not Android 10. Its Wi-Fi setup also references a `wlan.ko` module path while the exact AVG5 inventory has `qca_cld_wlan.ko` and the boot ramdisk has `cnss_sdio.ko`; this must be reconciled against the actual kernel source before any driver choice.
+
 ### How this reference changes the investigation
 
 This is useful evidence that someone has assembled a more recent SM-T536 Android device configuration and attempted to carry the same legacy Exynos vendor stack into a much newer LineageOS framework. It gives us concrete reference points for package names, HAL service wiring, proprietary-file paths, HWC2-on-HWC1 integration, firmware placement, and recovery/DTB handling.
