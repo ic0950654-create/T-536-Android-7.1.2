@@ -30,6 +30,11 @@ jobs:
           git checkout 0b788fd1dbe22efd0e6b72cceae503dae53cc92b
           test "$(git rev-parse HEAD)" = "0b788fd1dbe22efd0e6b72cceae503dae53cc92b"
           make mrproper
+          # Restore the tracked GNSS firmware in case the legacy clean target
+          # removes it; the Wi-Fi-only defconfig still references this blob.
+          git checkout -- firmware/gnss_firmware.bin
+          test -s firmware/gnss_firmware.bin
+          sha256sum firmware/gnss_firmware.bin
 
       - name: Fetch pinned-family Android AArch64 GCC 4.9 toolchain
         run: |
