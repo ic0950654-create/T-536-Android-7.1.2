@@ -25,7 +25,7 @@ def make_image():
     header = INSPECTOR.HEADER_PREFIX.pack(
         b"ANDROID!", len(kernel), 0x10008000,
         len(ramdisk), 0x11000000,
-        0, 0, 0x10000100, PAGE,
+        0, 0, 0x10000100, PAGE, 0, 0,
     )
     image = bytearray(PAGE)
     image[:len(header)] = header
