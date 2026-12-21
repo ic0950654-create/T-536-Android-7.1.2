@@ -109,3 +109,27 @@ ramdisk was successfully downloaded and freshly inspected. See
 `docs/SM_T536_ANDROID10_AVG5_INIT_LINE_AUDIT.md` for the line-by-line results,
 including the unresolved missing factory/recovery imports and the
 baseband/Wi-Fi/USB port decisions.
+
+
+## 6. Bluetooth and sensor path cross-check from preserved ramdisk
+
+The preserved AVG5 ramdisk was re-extracted read-only for a focused check:
+- Bluetooth: main Samsung init gives the Bluetooth user/group access to
+  `/dev/ttySAC0`, `/sys/class/rfkill/rfkill0/state` and
+  `/sys/class/rfkill/rfkill0/device/extldo`; it sets
+  `ro.bt.bdaddr_path=/efs/bluetooth/bt_addr`.
+- Bluetooth HCI helper: when `wc_transport.start_hci=true`, init starts
+  `/system/bin/wcnss_filter`; when false, it stops the helper. The system
+  inventory confirms `bin/wcnss_filter` and `libbt-vendor.so`.
+- This strongly indicates a userspace UART/rfkill transport path. It does
+  not prove the exact TLV firmware variant or physical controller identity.
+  The HCI setup sequence and firmware request mapping still need tracing.
+- Accelerometer: init sets ownership on
+  `/sys/class/sensors/accelerometer_sensor/*`; file_contexts labels
+  `/dev/accelerometer_sensor` as `sensor_device`. This matches the K2HH
+  driver's input name. These Android 6 ownership and SELinux rules must be
+  re-evaluated for Android 10 rather than copied unchanged.
+
+This corrects any reading of `CONFIG_BT_HCIUART=n` as proof that the stock
+Bluetooth path cannot use UART: the stock helper/vendor stack may perform
+transport setup in userspace. The exact implementation remains unverified.
