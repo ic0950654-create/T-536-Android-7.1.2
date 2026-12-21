@@ -89,6 +89,7 @@ def main() -> int:
                     block_path = Path(tmp) / "candidate.dtbh"
                     block_path.write_bytes(raw[candidate:candidate + block_length])
                     report = dtbh.inspect(block_path, page)
+                trailer = raw[candidate + block_length:]
                 validated.append({
                     "offset": candidate,
                     "length": block_length,
@@ -97,6 +98,11 @@ def main() -> int:
                     "entry_count": report["entry_count"],
                     "structural_checks": report["structural_checks"],
                     "entries": report["entries"],
+                    "post_dtbh_trailer_bytes": len(trailer),
+                    "post_dtbh_trailer_prefix_hex": trailer[:32].hex(),
+                    "post_dtbh_trailer_ascii_prefix": "".join(
+                        chr(byte) if 32 <= byte < 127 else "." for byte in trailer[:32]
+                    ),
                 })
             except (ValueError, OSError, struct.error) as exc:
                 rejected.append({"offset": candidate, "reason": str(exc)})
