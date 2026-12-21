@@ -515,3 +515,23 @@ Device-specific gate remains open:
 - No conclusion is made yet that the stock binary will run on Android 10. No Android 10 build or tablet test has been performed.
 
 Next action: inspect the already-preserved AVG5 ELF audit material for the gralloc module metadata, avoiding another system.img extraction. If the existing text artifact lacks the required data, add a narrowly scoped static inspection step to the audit workflow rather than changing or reflashing the tablet.
+
+
+## Verified kernel bitness follow-up (2026-12-21)
+
+The pinned exact-device defconfig
+`arch/arm64/configs/matisse10wifi_00_defconfig` was fetched and inspected.
+It is a 64-bit ARM kernel (`CONFIG_ARM64=y`, `CONFIG_64BIT=y`) with
+`CONFIG_COMPAT=y`, `CONFIG_COMPAT_BINFMT_ELF=y`,
+`CONFIG_ANDROID_BINDER_IPC=y`,
+`CONFIG_ANDROID_BINDER_IPC_32BIT=y`, and `CONFIG_ASHMEM=y`.
+
+Therefore the architecture investigation must distinguish:
+- Android userspace: stock AVG5 is 32-bit ARM.
+- Kernel: pinned source/config is 64-bit ARM with 32-bit compatibility and
+  32-bit binder configuration enabled.
+
+Do not convert the kernel to 32-bit. The conservative port direction remains
+32-bit ARM userspace over the existing ARM64 kernel, subject to exact
+LineageOS 17.1 product/build-system validation. No active product files have
+been generated and no build configuration has been tested yet.
