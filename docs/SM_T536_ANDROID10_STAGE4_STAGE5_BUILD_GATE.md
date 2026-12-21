@@ -448,3 +448,12 @@ or partition fit. It also comes from a public Exynos7870 reference commit,
 not yet proven identical to the pinned T536 kernel source revision. The
 script and tool remain unexecuted; no boot image exists. Stage 4 remains
 blocked and Stage 5 remains not started.
+
+
+## Exact AVG5 boot/DTBH/trailer host-side revalidation — 2026-12-22
+
+Reopened the preserved exact AVG5 boot artifact and recomputed the boot image SHA-256; it matches the recorded hash. A fresh host-side structural parse confirmed a 2,048-byte legacy image layout, DTBH v2 with four entries, a 460,800-byte DTBH block beginning at offset 16,887,808, and four valid FDT payload headers with revision ranges 0..0, 1..1, 2..2 and 3..255.
+
+The 460,800-byte DTBH length matches the preserved boot-header metadata's DT-size field. A further 288-byte trailer remains after DTBH; it begins with SEANDROIDENFORCE and includes additional binary bytes. Its signature/verification semantics are not decoded or claimed.
+
+This removes uncertainty about the static AVG5 DTBH block boundary and record layout, but does not resolve S-BOOT acceptance, signature/trailer verification, actual board revision, or image-fit/partition constraints. No Android 10 boot image was generated. Stage 4 remains blocked; Stage 5 remains not started.
