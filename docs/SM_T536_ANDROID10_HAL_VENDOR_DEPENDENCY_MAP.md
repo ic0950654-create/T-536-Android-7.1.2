@@ -256,3 +256,24 @@ These findings are source-level evidence only. They do not establish that
 the Android 10 HALs run, that mixer file selection is correct, or that
 Bluetooth works. Keep all service and manifest entries disabled pending
 the remaining evidence and runtime tests.
+
+
+## Extracted ELF dependency and WLAN alias verification (2026-12-21)
+
+A focused read of the preserved AVG5 `elf-metadata.txt` now confirms the following exact stock dependencies:
+
+| Module | ELF / SONAME | Direct NEEDED dependencies observed |
+|---|---|---|
+| `audio.primary.universal7870.so` | ELF32 ARM; same SONAME | liblog, libutils, libcutils, libtinyalsa, libtinycompress, libaudioutils, libaudioroute, libsecril-client, libaudio-ril, libsecnativefeature, libcodecdump, Samsung post/pre-process libraries, NXP preprocessing library, libc++ and Android C libraries |
+| `gralloc.exynos5.so` | ELF32 ARM; same SONAME | liblog, libcutils, libion, libutils, libc++ and Android C libraries |
+| `hwcomposer.exynos5.so` | ELF32 ARM; same SONAME | libEGL, libGLESv1_CM, libhardware, libhardware_legacy, libsync, Exynos V4L2/utilities, HWC/display/HDMI/MPP/GSCALER/virtual-display libraries, libc++ and Android C libraries |
+| `sensors.universal7870.so` | ELF32 ARM; same SONAME | liblog, libcutils, libdl, libutils, libc++ and Android C libraries |
+| `libbt-vendor.so` | ELF32 ARM; same SONAME | libcutils, liblog, libc++, libdl and Android C libraries |
+
+The stock `qca_cld_wlan.ko` is ELF64 AArch64 and reports vermagic `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`. Its SDIO alias list explicitly includes `sdio:c*v0271d0701*` (alongside a range of 0271 device IDs). This directly reconciles the earlier `0271:0701` observation with the presence of the stock CLD module: that ID is supported by the module's alias table. It is strong evidence that the two observations are compatible, rather than proof that the module was loaded on the physical tablet at runtime.
+
+Engineering impact:
+- WLAN source-level ambiguity is narrowed: retain Qualcomm CLD as the leading exact-stock candidate and preserve the 0271:0701 match. Still verify the physical device's loaded driver, firmware request names and module compatibility with the selected Android 10 kernel.
+- Audio has a notably large Samsung/NXP dependency closure; do not copy only the primary HAL file.
+- Graphics depends on a matching Exynos library family and ION. Do not mix HWC/gralloc with unrelated Mali/Exynos userspace versions.
+- This remains static ELF evidence from Android 6.0.1. It does not certify any of these modules against Android 10 or authorize enabling their services.
