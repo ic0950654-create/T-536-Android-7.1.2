@@ -666,3 +666,9 @@ Detailed gate report: `docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md` (comm
 - No payload download/import or tablet operation was performed. Stage 1/4 remains blocked until exact PIT bytes and AVG5 firmware are independently checked offline.
 
 References: Samsung `https://doc.samsungmobile.com/SM-T536/000191170327/kor.html`; AVG5 listing `https://samfw.com/firmware/sm-t536/KOO/T536KXU1AVG5`; PIT catalogue `https://www.full-repair-firmware.com/p/pit-files.html`.
+
+### APF4 Keymaster/Gatekeeper/secure-storage inventory follow-up — 2026-12-21
+
+- The exact-model APF4 dump inventory lists a legacy Keymaster 1/keystore path (libkeymaster1.so, keystore.exynos7870.so), Gatekeeper (gatekeeper.exynos7870.so, gatekeeperd), Samsung secure-storage/TrustZone-facing libraries and daemons (libtlc_tz_keystore.so, libsecure_storage.so, secure_storage_daemon), boot/recovery firmware_key.cer, and many secure-storage ss_id metadata entries.
+- This is inventory evidence only, not payload/hash/ELF verification and not proof of AVG5 equivalence, TEE trusted-application availability, or Android 10 Keymaster/Gatekeeper HAL compatibility.
+- Do not import APF4 certificates, security binaries, secure-storage metadata, or device secrets. Exact AVG5 comparison and Android 10 HAL/TEE mapping remain open. Encryption support is still unresolved; this finding does not clear the Stage 4 build gate.
