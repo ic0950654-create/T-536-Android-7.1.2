@@ -600,3 +600,7 @@ A follow-up call-site and preprocessor-path audit refines the earlier WLAN block
 - Candidate's QCA9377 SDIO ID table looks relevant, but macro expansion must be checked against the tablet's observed `0271:0701` ID.
 - This identifies a plausible native-SDIO compile experiment while preserving T536's existing CNSS platform driver. It is not yet a build result or a working Wi-Fi port.
 - Detailed report commit: `71b2ec3a7c074169a4f1cc1ae2b337f2ebf45d0a`.
+
+
+- **Positive WLAN finding:** candidate qcacld native SDIO table resolves to vendor `0x0271`, QCA9377 product `0x0701` (`0x0700 | 0x1`), exactly matching the T536-observed `0271:0701` ID. Static ID match is confirmed; firmware/boarddata/power/runtime compatibility remains open.
+- WLAN detailed report update: `b3b20cded83ae2a4458a0983819127892e1d1e81`.
