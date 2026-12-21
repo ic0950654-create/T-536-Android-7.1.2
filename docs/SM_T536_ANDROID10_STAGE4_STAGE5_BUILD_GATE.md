@@ -187,3 +187,29 @@ Direct init.rc comparison produced a useful but version-sensitive distinction:
 - The AVG5 system audit report inspected so far contains no Keymaster/Gatekeeper/MobiCore entries, but that report is a focused 16-file audit artifact rather than a complete secure-world/vendor partition dump. Therefore this is **not** evidence those files are absent from AVG5.
 
 Conclusion: APF4 proves that its own Android 6.0.1 boot sequence starts MobiCore and Gatekeeper; the newer exact-device tree shows a different init arrangement even though it retains Trustonic payloads and Keymaster 3.0 declarations. Neither establishes the correct Android 10/AVG5 startup sequence. Required next evidence: full exact AVG5 AP/BL/CSC and relevant vendor/boot file inventory, trusted-application provenance and hashes, TEE driver/device-node mapping in the pinned T536 kernel, and the actual Android 10 Keymaster/Gatekeeper implementation path. Keep encryption/lock-screen hardware security marked unsupported until validated. No service configuration or security payload was copied into the target.
+## Exact AVG5 secure-world inventory and boot-init verification — 2026-12-21
+
+Correction to the preceding APF4/newer-tree comparison: the statement that the focused AVG5 system audit contained no Keymaster/Gatekeeper/MobiCore entries was incorrect. The audit artifact was re-downloaded and its full path inventory, SHA-256 list and ELF metadata were inspected directly. The artifact does contain these exact AVG5 components.
+
+### AVG5 system image evidence
+- Artifact: `sm-t536-avg5-system-audit`, ID `17438534170`, workflow run `50805191248`; artifact ZIP SHA-256 `dd7c4f9332b83a70d622827b7000a63d425401306015243830f57945c0fe5c69`.
+- Secure-world payload inventory includes `app/FFFFFFFF000000000000000000000001.drbin`, numerous `app/mcRegistry/*.tlbin`, `bin/mcDriverDaemon`, and `etc/srm.bin`.
+- MobiCore client libraries are present: `lib/libMcClient.so` SHA-256 `98a1efe70877304e3c923af8d4022d9f3fa7dffab6f0c7a058612741e7407b50`; `lib/libMcRegistry.so` SHA-256 `e421fa347d4ecd5f8bb2b2506714317ad75f5467db0c2b84b76fbab33e0a39f7`.
+- Hardware-backed legacy keystore path is present: `lib/hw/keystore.exynos7870.so` SHA-256 `7de5778e7e80a9fcbd0995e9845a9a933e874bb763086e6fae0bee54ed004da0`; its ELF NEEDED list includes `libMcClient.so`.
+- Gatekeeper path is present: `lib/hw/gatekeeper.exynos7870.so` SHA-256 `2d61d5ca506c058ce1a5d7581cbb3604b84f498c2c4c654110d4d1797ac958f1`; its ELF NEEDED list also includes `libMcClient.so`.
+- Legacy Keymaster components include `lib/libkeymaster1.so` SHA-256 `ffe7cb3da09ef897963617013c54d6b688464cadf8b26fa428f1d91da4cfd6df` and `lib/libkeymaster_messages.so` SHA-256 `1188597438072ec69806c9871c106e2d8edb7d95a584cfb718074941f5b198f0`.
+- Trustonic keystore bridge `lib/libtlc_tz_keystore.so` SHA-256 `2b95bafced54e700103e400521092807160b454ea8f0067e99be9c938cd852c6`; its ELF NEEDED list includes `libtlc_comm.so`, which in turn depends on `libMcClient.so`.
+- Secure-storage components include `bin/secure_storage_daemon`, `bin/secure_storage_pm`, `lib/libsecure_storage.so` SHA-256 `66792df7aaab572f750d6d22e0d59dc05b4653149ae53ee998cbc6af488192e6`, and `lib/libsecure_storage_jni.so` SHA-256 `7766d9766b5960dd6dae1ee686377d155ae7e8df5e81d7fec2a03419d4739962`.
+- The audited ELF metadata identifies these libraries as 32-bit ARM/EABI5 userspace objects. The inventory also contains many per-component `etc/secure_storage/**/ss_id` entries; do not copy or expose their contents as build configuration.
+
+### Exact AVG5 boot ramdisk service wiring
+- Preserved boot artifact: `sm-t536-avg5-boot-preserved`, artifact ID `17421315347`, run `50759806450`. Boot image SHA-256 remains `d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762`; extracted stock ramdisk gzip SHA-256 `4e0f837a2d8a3dbf247fd8209e755103a7d5aabe9e7c780cf621fc8381f63488`.
+- The exact AVG5 `init.rc` defines active `service mobicore /system/bin/mcDriverDaemon` with three trusted-application `-r` payload paths, and active `service gatekeeperd /system/bin/gatekeeperd /data/misc/gatekeeper`.
+- `init.samsungexynos7870.rc` contains a separate MobiCore stanza that is commented out; do not confuse it with the active service in the main `init.rc`.
+- The Samsung init file defines `service secure_storage /system/bin/secure_storage_daemon` as disabled and starts it only when `ro.securestorage.knox=true` or `ro.securestorage.support=true`. It also creates `/dev/.secure_storage` and restores its SELinux context.
+- The ramdisk sets up `/efs/TEE`, `/data/app/mcRegistry`, and `/data/misc/gatekeeper`; ueventd assigns permissions to `/dev/mobicore` and `/dev/mobicore-user`.
+
+### Compatibility conclusion
+AVG5 does contain the legacy Trustonic/MobiCore, Keymaster 1, Gatekeeper and Samsung secure-storage stack, and its stock boot ramdisk explicitly wires the daemons and device nodes. This is substantially stronger than the APF4-only inventory evidence. It still does not prove that the Android 6.0.1 legacy HALs can serve Android 10's Keymaster HIDL 3.0 interface, that the pinned kernel exposes all required TEE drivers/device nodes with compatible ABI, or that the legacy storage service can support Android 10 FDE/FBE. The modern exact-device Android 15 tree's commented MobiCore stanza is not a substitute for this exact AVG5 evidence and must not be copied blindly.
+
+Next technical check: map AVG5's `/dev/mobicore`, `/dev/mobicore-user`, `/dev/s5p-smem`, `/dev/t-base-tui`, `/proc/iccc_ready` and TEE-related init operations against the pinned T536 kernel source and its device tree. No security payload was copied, no secret or `ss_id` contents were read, and no tablet-side action occurred.
