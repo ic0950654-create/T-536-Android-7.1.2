@@ -1,0 +1,8 @@
+# TEMPLATE ONLY — NOT A BUILD CONFIGURATION
+# Product packages and proprietary dependencies are not yet verified.
+
+# Do not add packages copied from T530/T531/T535 device trees.
+# Populate only after confirming the Android 7.1.2 framework/HAL interfaces
+# and the exact SM-T536 vendor baseline.
+
+# No proprietary blobs are included in this repository.
