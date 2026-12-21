@@ -54,11 +54,16 @@ jobs:
           # Disable TIMA_RKP only for this compile diagnostic; this is NOT a
           # production/security configuration for an Android 10 ROM.
           kernel/scripts/config --file out/.config --disable TIMA_RKP
+          # Android 10 / LineageOS 17.1 cgroups.json requires cpuset,
+          # memory and blkio controllers. Test these in CI without changing
+          # the tracked vendor defconfig or the upstream kernel source.
+          kernel/scripts/config --file out/.config --enable CPUSETS --enable MEMCG --enable BLK_CGROUP
           make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" olddefconfig
           test -s out/.config
-          grep -E 'CONFIG_(SOC_EXYNOS7870|CNSS_SDIO|QCOM_WIFI|TOUCHSCREEN_FTS7|SECURITY_SELINUX|TIMA_RKP)=' out/.config || true
+          grep -E 'CONFIG_(SOC_EXYNOS7870|CNSS_SDIO|QCOM_WIFI|TOUCHSCREEN_FTS7|SECURITY_SELINUX|TIMA_RKP|CPUSETS|MEMCG|BLK_CGROUP|CGROUP_CPUACCT|CGROUP_SCHED)=' out/.config || true
+          grep -E '^# CONFIG_(CPUSETS|MEMCG|BLK_CGROUP) is not set' out/.config && exit 1 || true
 
-      - name: Build baseline kernel only (not Android 10 patched)
+      - name: Build cgroup compatibility probe only (not Android 10 ROM)
         run: |
           export ARCH=arm64
           export SUBARCH=arm64
