@@ -37,15 +37,15 @@ def load_inspector(script: Path):
 
 
 def read_cell(dts: str, name: str):
-    match = re.search(r"^\\s*" + re.escape(name) +
-                      r"\\s*=\\s*<\\s*(0x[0-9a-fA-F]+|[0-9]+)\\s*>\\s*;",
+    match = re.search(r"^\s*" + re.escape(name) +
+                      r"\s*=\s*<\s*(0x[0-9a-fA-F]+|[0-9]+)\s*>\s*;",
                       dts, re.M)
     return int(match.group(1), 0) if match else None
 
 
 def read_string(dts: str, name: str):
-    match = re.search(r"^\\s*" + re.escape(name) +
-                      r'\\s*=\\s*"([^"]*)"\\s*;', dts, re.M)
+    match = re.search(r"^\s*" + re.escape(name) +
+                      r'\s*=\s*"([^"]*)"\s*;', dts, re.M)
     return match.group(1) if match else None
 
 
