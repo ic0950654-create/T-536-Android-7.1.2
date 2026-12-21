@@ -141,3 +141,58 @@ See `docs/SM_T536_ANDROID10_KERNEL_BUILD_BASELINE_STATUS.md`.
    from the current source snippets.
 4. Trace the Bluetooth HCI transport and firmware requests; do not treat
    `CONFIG_BT_QCA9377` as proof that the radio is QCA9377.
+
+
+## 8. Stock ramdisk cross-check: sensor node and Bluetooth transport clues
+
+The preserved AVG5 boot artifact was re-extracted read-only for this
+cross-check. This is static init/SELinux evidence, not a live device trace.
+
+### Accelerometer
+- `init.samsungexynos7870.rc` sets ownership on
+  `/sys/class/sensors/accelerometer_sensor/{raw_data,calibration,
+  reactive_alert,vendor,name,selftest,lowpassfilter}`.
+- The same file grants access to the accelerometer sysfs class.
+- Stock `file_contexts` labels `/dev/accelerometer_sensor` as
+  `sensor_device`; the K2HH driver creates a sensor symlink using the
+  input device name `accelerometer_sensor`.
+- The init file also grants permissions to `/dev/iio:device0..2` and many
+  `iio:device1` attributes, including accel and angular-velocity names.
+  These generic IIO permission entries do not prove a gyroscope is populated
+  or that the K2HH input driver uses IIO. The stock system feature XML still
+  specifically confirms the accelerometer feature.
+
+This gives a concrete legacy path to investigate for the sensors HAL:
+`/dev/accelerometer_sensor` plus
+`/sys/class/sensors/accelerometer_sensor/*`. The Android 10 port must
+translate this into the selected sensors HAL/service and SELinux policy;
+do not copy the Android 6 ownership rules unchanged.
+
+### Bluetooth
+- Stock init sets `ro.bt.bdaddr_path=/efs/bluetooth/bt_addr` and grants
+  the Bluetooth user access to `/dev/ttySAC0`.
+- It sets ownership/mode for `/sys/class/rfkill/rfkill0/state` and
+  `/sys/class/rfkill/rfkill0/device/extldo`.
+- It starts `/system/bin/wcnss_filter` when
+  `wc_transport.start_hci=true`, and stops it when false.
+- The stock system inventory contains `bin/wcnss_filter`,
+  `lib/libbt-vendor.so`, `lib/hw/bluetooth.default.so`, and several
+  `nvm_tlv*` / `rampatch_tlv*` firmware candidates.
+
+Together these clues strongly indicate a stock userspace-controlled
+Bluetooth UART/rfkill path involving `ttySAC0`, `wcnss_filter` and the
+vendor Bluetooth library. They do not identify the exact TLV firmware
+variant or prove which controller silicon is populated. The generic kernel
+`CONFIG_BT_HCIUART` being disabled does not by itself disprove this stock
+userspace transport design. The HCI setup sequence and firmware request
+mapping still need to be traced from the vendor configuration/library or
+a complete stock runtime log.
+
+### Audio configuration selection
+The preserved boot ramdisk contains no textual reference to
+`mixer_paths.xml` or `mixer_paths_rev03.xml` in the inspected init files.
+The current AVG5 system artifact contains only paths and hashes, not the
+contents of those XML files or the audio HAL binary. Therefore no selection
+property or board-revision-based mixer choice has been proven. Keep both
+mixer variants unselected until the exact XML contents and vendor HAL
+selection behavior are available.
