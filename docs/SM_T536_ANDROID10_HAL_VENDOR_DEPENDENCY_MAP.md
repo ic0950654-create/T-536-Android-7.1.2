@@ -171,3 +171,54 @@ ABI inventory and does not settle Android 10 VNDK/vendor placement.
 
 No proprietary binary was copied into a device tree, no service or manifest
 was enabled, and no Android 10 runtime compatibility test was performed.
+
+
+## AVG5 configuration-path cross-check (artifact 17438534170)
+
+The preserved audit's complete path inventory confirms the following
+configuration files are present in the stock system image:
+
+### Audio configuration
+- `/system/etc/audio_policy.conf`
+- `/system/etc/audio_effects.conf`
+- `/system/etc/mixer_gains.xml`
+- `/system/etc/mixer_paths.xml`
+- `/system/etc/mixer_paths_rev03.xml`
+
+The presence of both generic and rev03 mixer path files is important:
+do not choose one for the Android 10 product until the physical board
+revision and stock init/property selection logic are verified. The audit
+artifact is a path/hash/ELF inventory, not a copy of these configuration
+file contents, so route names, mixer controls and policy declarations have
+not yet been reviewed. This is a concrete next investigation, not a
+compatibility conclusion.
+
+### Sensor feature declaration
+- `/system/etc/permissions/android.hardware.sensor.accelerometer.xml`
+- `/system/lib/hw/sensors.universal7870.so`
+
+The permission XML establishes an accelerometer feature declaration in the
+stock image. It does not enumerate all physical sensors, prove gyro/light/
+proximity hardware, or map the HAL to kernel input/IIO nodes. The complete
+sensor list remains open.
+
+### Bluetooth firmware/configuration inventory
+The stock path inventory includes:
+- `/system/etc/bluetooth/bt_stack.conf`
+- `/system/etc/bluetooth/bt_did.conf`
+- `/system/etc/bluetooth/auto_pair_devlist.conf`
+- `/system/etc/bluetooth/av_performance.conf`
+- `/system/etc/bluetooth/iop_bt.db`
+- `/system/etc/bluetooth/iop_device_list.conf`
+- Firmware candidates `nvm_tlv*.bin` and `rampatch_tlv*.tlv`.
+
+Multiple TLV firmware variants are present. Their presence alone does not
+identify the tablet's controller or tell us which NVM/rampatch pair is
+correct. Controller identity, transport, kernel UART/rfkill path and
+firmware request behavior must be matched before selecting any file.
+
+### Scope limitation
+The audit confirms paths and ELF metadata, not file contents for the
+configuration files listed above. No audio routes were copied, no sensor
+features were added, no Bluetooth firmware variant was selected, and no
+Android 10 service/manifest/init entry was activated.
