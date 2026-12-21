@@ -139,3 +139,31 @@ write was performed.
 
 Source: SamFW exact AVG5 package index, inspected 2026-12-22:
 https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
+
+
+## Additional AVG5 mirror and Smart Switch route check — 2026-12-22
+
+A further public-index cross-check found the exact KOO AVG5 release listed by
+SamFW, SamFrew and Sfirmware. SamFrew exposes the full archive filename
+`KOO-T536KXU1AVG5-20220718090639.zip` and listed size 1,467,881,235 bytes;
+SamFW exposes the AP/BL/CSC child archive names and listed sizes; Sfirmware
+also indexes T536KXU1AVG5CSC / T536KOO1AVG5. These independent listings
+corroborate release identity and provide acquisition leads, but none of
+these page listings substitutes for locally obtaining and hashing the bytes.
+
+Samsung Smart Switch emergency-recovery documentation describes restoring
+a device after a failed software update; it does not document exporting a
+raw AP/BL/CSC archive for offline ROM extraction. Therefore Smart Switch
+remains an official support/recovery route, not a verified firmware-archive
+export route for this project.
+
+No firmware was downloaded, no checksum was verified locally, and no
+archive was extracted. The exact AVG5 CSC PIT content and partition geometry
+remain unknown. No Odin, tablet connection, ADB, flashing or repartitioning
+was performed.
+
+References:
+- SamFW exact AVG5 listing: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
+- SamFrew exact AVG5 archive metadata: https://samfrew.com/download/Galaxy__Tab__4__Advanced__/42qs/KOO/T536KXU1AVG5/T536KOO1AVG5
+- Sfirmware SM-T536 firmware index: https://sfirmware.com/samsung-sm-t536/
+- Samsung Smart Switch emergency recovery guide: https://update.kies.samsung.com/SmartSwitchPC_recovery_guide/firmware/emergencyrecovery/
