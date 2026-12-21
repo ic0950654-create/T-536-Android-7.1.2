@@ -1,0 +1,113 @@
+# SM-T536 Android 10 boot-flow port plan
+
+Date: 2026-12-21
+Target: SM-T536 / matisse10wifikx / Exynos7870
+Base under study: LineageOS 17.1 / Android 10
+Status: source-level design analysis only; no boot image produced.
+
+## 1. Preserved stock boot facts
+
+The preserved T536KXU1AVG5 boot image was already analyzed:
+- Legacy boot image layout, v0-style header; page size 2048 bytes.
+- Kernel and gzip ramdisk are present.
+- DTBH v2 contains four Exynos7870 DTB entries.
+- Stock ramdisk contains Samsung init scripts and a legacy fstab.
+- Stock fstab mounts SYSTEM at /system and includes CACHE, USERDATA, EFS,
+  HIDDEN; it uses the by-name path
+  `/dev/block/platform/13540000.dwmmc0/by-name/`.
+- Stock ramdisk imports Samsung-specific init fragments.
+- Stock fstab and init scripts belong to Android 6.0.1 and are not Android 10
+  ready.
+
+These facts do not establish the bootloader's complete Android 10 boot-image
+requirements, exact boot header compatibility, or AVB behavior.
+
+## 2. LineageOS 17.1 init source evidence
+
+Inspected exact `lineage-17.1` branch source files in
+`LineageOS/android_system_core`:
+- `init/README.md`, blob
+  `1b8b84844f84d38a24fccf14700c1a44e99a9404`.
+- `init/first_stage_init.cpp`, blob
+  `2b899408a7d6fe3173b946c015bf36a3ca3645a6`.
+- `init/first_stage_mount.cpp`, blob
+  `3e76556ff745af4af2808f4051d74ec1cc50f57a`.
+- `init/init.cpp`, blob
+  `e026b60b143d13bca6dc4c543107aa35008ac1d6`.
+
+Source findings:
+1. Android init documentation describes legacy devices that do not use
+   first-stage mount: primary `/init.rc` imports the hardware-specific
+   init rc, and `mount_all` loads post-mount init fragments.
+2. Android Q early boot is split into first-stage init, SELinux setup and
+   second-stage init.
+3. The first stage prepares minimal devices/filesystems and mounts early
+   partitions that contain system code. For a ramdisk device, system is
+   mounted and switched to root; system-as-root devices start with system
+   already at root.
+4. First-stage mount reads fstab from device tree or default fstab, filters
+   for first-stage entries, initializes required block devices, creates
+   logical partitions if configured, and mounts required partitions.
+5. Main init later loads `/init.rc` and system/product/odm/vendor init
+   directories, unless `ro.boot.init_rc` selects a different boot script.
+6. First-stage code can skip first-stage partition mounting when no logical
+   partitions are enabled and no compatible first-stage fstab is available.
+   This code path alone does not prove that a legacy SM-T536 layout will
+   complete a valid Android 10 boot.
+
+## 3. SM-T536 porting implication
+
+Do not copy the stock Android 6 ramdisk unchanged into Android 10.
+
+A candidate Android 10 boot design must decide, with source and hardware
+evidence:
+- Whether this target uses a ramdisk-based first-stage init path or a
+  compatible legacy mount path.
+- Whether /system is mounted as a normal system partition or moved to root
+  (system-as-root).
+- Whether first-stage fstab is sourced from the DTB or a ramdisk fstab file.
+- Which exact partition entries are tagged for first-stage mounting.
+- Whether vendor partition exists; do not assume it does.
+- How the Android 10 framework/vendor split is satisfied on this legacy
+  system-only stock layout.
+- How the 64-bit kernel launches the intended 32-bit userspace and how the
+  static first-stage init binary is provided.
+- Which Samsung stock init actions are truly required, and which are replaced
+  by Android 10 services/HALs.
+- SELinux policy and file labels for all imported init actions/services.
+- AVB/verity and userdata encryption behavior.
+- Bootloader compatibility with the resulting boot image header and DTB data.
+
+## 4. Porting policy
+
+- Preserve the original AVG5 boot image and extracted ramdisk as immutable
+  reference artifacts.
+- Build a separate Android 10 ramdisk from selected LineageOS 17.1 platform
+  init components and verified device-specific configuration.
+- Port only necessary Samsung hardware actions after validating each sysfs,
+  device-node, module and firmware dependency.
+- Do not bulk-copy stock Samsung init rc files or stock fstab.
+- Do not invent vendor, product, odm, super, vbmeta or metadata partitions.
+- Do not set boot header parameters, partition sizes or cmdline values until
+  exact PIT/firmware/bootloader evidence is available.
+- Do not flash or test an unverified boot image on the tablet.
+
+## 5. Current status and blockers
+
+Completed:
+- Android 10 init source flow inspected.
+- Stock boot/ramdisk facts correlated with Android 10 init stages.
+- Design risks and evidence requirements documented.
+
+Open:
+- Exact SM-T536 PIT and complete stock AP firmware package unavailable.
+- Bootloader's supported boot image header and DTB behavior not fully proven.
+- No final decision on system-as-root or first-stage mount strategy.
+- Android 10 vendor split for this legacy layout unresolved.
+- Android 10 init binary, ramdisk, fstab, SELinux and init scripts not built.
+- No full synced LineageOS source tree or product configuration resolution.
+- No actual Android 10 build or boot test.
+
+Safety:
+No boot image, recovery image or ROM ZIP has been generated. No tablet
+partition, bootloader, recovery, firmware or user data has been changed.
