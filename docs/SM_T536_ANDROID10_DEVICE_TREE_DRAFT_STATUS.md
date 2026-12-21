@@ -188,3 +188,21 @@ Android 10 ramdisk design, and port only verified Samsung hardware actions.
 System-as-root, first-stage fstab source, vendor split, AVB, encryption,
 bootloader header compatibility, and SELinux remain unresolved. No boot image
 or ROM was built and no device was modified.
+
+
+## Stock Samsung init-fragment port audit (2026-12-21)
+
+Created `docs/SM_T536_ANDROID10_STOCK_INIT_PORT_AUDIT.md`.
+
+The preserved handoff confirms the main Samsung init imports USB, baseband,
+Wi-Fi, factory and recovery-related fragments. The Wi-Fi fragment is known
+to create Wi-Fi paths, insert `cnss_sdio.ko`, and define wlan0/supplicant/P2P,
+DHCP, hostapd and macloader behavior. However, the active WLAN driver path
+is still unresolved because the stock CNSS/QCA evidence must be reconciled
+with an earlier `ar6k_wlan` / `0271:0701` observation.
+
+No stock fragment is approved for direct copying. USB, baseband, factory and
+recovery fragment contents need a fresh line-by-line review from the
+preserved AVG5 artifact; the old extraction directory was not present in the
+current working container, so this pass records only verified handoff facts.
+No Android 10 ramdisk/boot image was generated and no device was modified.
