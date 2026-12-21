@@ -478,3 +478,7 @@ The DTBH inspector now parses FDT root selector properties and compares them wit
 
 
 The selector-metadata parser CI run `50923083010` completed successfully. Synthetic unit tests passed, including a deliberate DTBH/FDT selector mismatch rejection. The exact AVG5 image itself was separately parsed on the host; this does not constitute device boot validation.
+
+## Additional DTBH guardrails — 2026-12-22
+
+The four exact AVG5 entries all use `space=0x20` and non-reversed hardware-revision ranges. The host inspector now rejects entries with an unexpected `space` value or reversed revision range and requires the FDT_END token to occur after all nodes are closed. Synthetic tests cover both DTBH guardrails. Latest CI run `50923449796` passed. This does not change the build gate: Stage 4 remains blocked before full Android 10 ROM build and Stage 5 remains not started.
