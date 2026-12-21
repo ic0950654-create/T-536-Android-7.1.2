@@ -269,3 +269,25 @@ Version conclusion: **the HWC device API minor version is still unresolved**. Th
 Next graphics gate: compare the exact Android 10 gralloc/mapper/allocator requirements with AVG5 `gralloc.exynos5.so`, `libion.so`, and `libGLES_mali.so`, while preserving the legacy ION path. The disassembly is static evidence only; no runtime compatibility or display stability is proven.
 
 No Android 10 ROM was built or flashed. No tablet partitions, bootloader, recovery or firmware were modified.
+
+
+## HWC common.version traced from ARM initialization — 2026-12-21
+
+The targeted read-only audit completed successfully:
+- GitHub Actions run: `50797850232` (success; commit `c2382dd3739e65bbdc98f9c3eb2e4d6c3ccadf40`).
+- Artifact: `sm-t536-avg5-system-audit`, ID `17434954590`.
+- Report: `report/hwc-static-analysis.txt`.
+
+The ARM disassembly now exposes the device API version assignment inside `exynos5_open()`:
+- At instruction `0x3240`, `strd r6, r2, [r4]` writes the first two 32-bit words of the allocated HWC device structure.
+- The second word is `common.version` (offset 4 in `hw_device_t`).
+- Register `r2` was loaded from the literal pool at `0x33a0`; its little-endian 32-bit value is `0x01050001`.
+- Therefore the static device initialization assigns `common.version = 0x01050001`. Under the Android hardware device API version encoding this corresponds to HWC device API 1.5 (header/version field 1).
+
+### Compatibility implication
+
+This is above HWC 1.1, so it clears the **version-number gate** used by LineageOS 17.1's HWC2-on-HWC1 adapter, which rejects HWC 1.0. This materially improves the Android 10 graphics integration outlook: an existing HWC1-to-HWC2 bridge is a plausible path for the stock composer.
+
+It does **not** prove that the adapter will run successfully on this tablet. The remaining graphics gates are still gralloc/mapper allocation and buffer-handle compatibility, legacy ION ioctl behavior, Exynos private display dependencies, Mali EGL/GLES compatibility, and runtime stability. Confirm the version interpretation against the matching Android hardware headers during device-tree integration.
+
+This is static analysis of the exact AVG5 binary, not a runtime test. No ROM was built or flashed; no tablet partitions, bootloader, recovery or firmware were modified.
