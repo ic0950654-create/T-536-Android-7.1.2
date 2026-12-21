@@ -148,3 +148,45 @@ A recent community discussion for the Tab 4 family reports that the Korean SM-T5
 - Stage 2 remains blocked: no validated Android 10 T536 product configuration, vendor split or HAL compatibility result has been produced.
 - Stage 3 gains an independently documented boot-packaging constraint. The known 3.18.14 kernel-only compile remains the Android-kernel baseline; the 6.11.6 mainline package is reference-only and must not be substituted into the Android 10 build without a separate Android-kernel port and HAL validation.
 - No flashable ROM, boot image or recovery was generated; no device was modified.
+
+
+## Final deep-dive pass — firmware, PIT, Android product tree and boot integration (2026-12-21)
+
+### Firmware source cross-check
+
+- Samsung's official SM-T536 update history confirms KOO build T536KXU1AVG5, Android 6.0.1, release date 2022-07-18, security patch 2017-06-01, and prior KOO builds AVG1/AQF1/APK1.
+- SamFW's firmware page independently lists AP T536KXU1AVG5, CSC T536KOO1AVG5, binary revision 1, package MD5 `002ed3d2cb766483ba0105ae48ab2717`, and the split AP/BL/CSC archive names. The page's displayed split package listing does not include a PIT file. No package archive was downloaded or independently hash-verified in this pass.
+- Independent PIT indexes list the exact model mapping SM-T536 -> `MATISSE10WIFI_KOR_OPEN.pit`. This confirms the expected filename, not the binary contents, PIT version, partition geometry or suitability for the AVG5 package. No partition size or offset is approved from filename-only evidence.
+
+### Exact-device Android tree reinspection
+
+The public `ancalina/android_device_samsung_matisse10wifikx` repository is explicitly a **LineageOS 22.1 / Android 15** tree, not an Android 10 tree. Its current files provide useful later-generation porting references:
+- `BoardConfig.mk` identifies Exynos7870/universal7870, ARM64 primary plus ARM32 secondary ABI, Linux 3.18 kernel family, 2048-byte boot page, kernel offset 0x8000, ramdisk offset 0x01000000, tags offset 0x100, separated DTB and custom Samsung boot-image packaging.
+- It explicitly selects `dtbhtoolExynos` and a custom boot-image makefile. This corroborates that generic single-DTB packaging is not the correct assumption for this device family; preserve and validate the four-entry stock DTBH structure.
+- The same file contains hard-coded boot/recovery/system/cache/userdata partition sizes. These are **not accepted** into this Android 10 project because the PIT binary and partition layout have not been independently verified and the values may reflect a later tree's assumptions.
+- Its `device.mk` and product makefile include Android 15-specific product choices, services, overlays and HAL declarations. They are not a valid Android 10 configuration and must not be copied wholesale.
+- Its proprietary file manifest is an extraction list, not the proprietary binaries. The repository README explicitly says the proprietary blobs are excluded and must be extracted from matching stock firmware.
+- The tree's stated kernel source is a separate Exynos7870 kernel repository/config. It is not evidence that the project's pinned T536 kernel build output is already integrated into a complete Android 10 boot image.
+
+### Boot-layout cross-check
+
+The exact-device postmarketOS package independently records 2048-byte page size, kernel offset 0x8000, ramdisk offset 0x01000000, tags offset 0x100, and a device-specific DTB name. It explicitly disables generic boot image generation because the SM-T536 stock boot image contains a four-entry DTBH revision table and requires a device-specific external packager. This agrees with the preserved AVG5 boot-image analysis. These offsets are corroborating metadata; they do not replace a complete bootloader/boot-image compatibility test.
+
+### Stage closure decision
+
+**Stage 1 — Hardware/stock research:** source-level identification and firmware metadata are substantially complete. Exact PIT bytes/geometry, full verified stock extraction, physical board revision/selected DTB, and unresolved WLAN/Bluetooth/runtime hardware mappings remain external evidence gates. They cannot be solved by more source-code reading alone.
+
+**Stage 2 — Android 10 device configuration:** not complete. No validated Android 10 product/device files, final fstab, VINTF, SELinux, vendor partition model or approved proprietary blob manifest exists. The Android 15 T536 tree is a reference only. Do not manufacture an active BoardConfig using unverified partition values.
+
+**Stage 3 — Kernel/boot/hardware integration:** kernel-only Linux 3.18.14 compile remains passed. The four-entry DTBH/custom boot packager requirement is now corroborated by an independent exact-device package and a later T536 tree. Android 10 kernel feature closure, exact WLAN/Bluetooth integration, graphics/audio/sensors HAL runtime, Android 10 init/SELinux, and image-fit validation remain untested. No integrated kernel/DTB/ramdisk artifact exists.
+
+### Explicit stop conditions / handoff
+
+The remaining blockers require artifacts or physical runtime observations, not additional web research:
+1. The actual `MATISSE10WIFI_KOR_OPEN.pit` binary (not a filename listing), parsed read-only and matched against the device's actual partition table.
+2. Complete T536KXU1AVG5 AP/BL/CSC firmware archives, verified by published hash and locally computed hash, then extracted into a private audit workspace.
+3. Actual matching vendor binaries and dependency closure; do not commit proprietary blobs to the public repository.
+4. Device-side read-only confirmation of board revision, selected DTB, active WLAN driver/chip, Bluetooth HCI transport, display/touch, audio and sensor nodes. Any physical testing must be supervised by an experienced adult.
+5. A pinned LineageOS 17.1 source manifest and reproducible build host/environment.
+
+Until those inputs exist, stages 1–3 cannot honestly be marked complete and stage 4 cannot start. No tablet-side command was run and no device state was changed during this audit.
