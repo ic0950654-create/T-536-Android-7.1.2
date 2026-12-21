@@ -52,9 +52,11 @@ def make_boot_image():
 class IntegratedInspectorTests(unittest.TestCase):
     def test_derives_complete_dtbh_length(self):
         block = make_dtbh()
-        image = bytes(PAGE) + block
+        trailer = b"SEANDROIDENFORCE" + bytes(272)
+        image = bytes(PAGE) + block + trailer
         length = INTEGRATED.derive_dtbh_length(image, PAGE, PAGE)
         self.assertEqual(length, len(block))
+        self.assertEqual(image[PAGE + length:], trailer)
 
     def test_rejects_bad_dtbh_version(self):
         block = bytearray(make_dtbh())
