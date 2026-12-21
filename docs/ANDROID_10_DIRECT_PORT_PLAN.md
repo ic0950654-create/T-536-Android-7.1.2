@@ -367,3 +367,21 @@ A further read-only source comparison found an unresolved binding inconsistency;
 This is a source-level mismatch, not proof of a runtime fault. It may affect availability of contiguous/carveout ION heaps; the generic system heap may still be available. Before changing anything, compare the exact extracted AVG5 rev03 FDT and map stock graphics allocation heap masks/flags. Do not change reserved-memory compatible strings, heap IDs, or ION source selection without that evidence.
 
 No kernel modification/build, tablet-side test, partition write, or flash occurred.
+
+
+
+## Exynos ION reserved-memory binding discrepancy found — 2026-12-21
+
+A further source-level comparison found a potentially important mismatch that must be resolved before using the legacy ION heap configuration:
+
+- The exact-device defconfig sets `CONFIG_SOC_EXYNOS7870=y`, `CONFIG_ION_EXYNOS=y`, and `CONFIG_ION_EXYNOS_OF=y`.
+- `drivers/staging/android/ion/exynos/Makefile` selects `exynos_ion.o` when `CONFIG_SOC_EXYNOS7870=y`.
+- The selected `exynos_ion.c` registers reserved-memory handlers for compatibles beginning `exynos8890-ion,` (for example crypto/vfw/vnfw/video heaps).
+- The exact common device DTSI instead declares `mfc_fw` and `mfc_nfw` reserved-memory nodes with compatibles `exynos5433-ion,mfc_fw` and `exynos5433-ion,mfc_nfw`.
+- The alternative `exynos_ion_v2.c` does register `exynos5433-ion,` handlers, but the current Makefile condition does not select that file for Exynos7870.
+
+This suggests the two MFC reserved-memory nodes may not be registered as Exynos ION heaps by the currently selected source file, unless another init path or configuration supplies the binding. It does not by itself prove graphics failure: the nodes may serve MFC/media paths rather than the gralloc/Mali heaps, and the actual booted FDT plus userspace heap requests still need checking.
+
+Next safe checks: verify the exact preprocessed build selection and object list for the pinned defconfig; inspect the extracted AVG5 rev03 FDT's reserved-memory nodes and IDs; map stock libion/gralloc/Mali heap masks/flags; and determine whether MFC firmware heaps are needed for the Android 10 display path. Do not change the Makefile or reserved-memory compatibles based only on this discrepancy.
+
+This is source/config evidence only. No kernel source was changed, no Android 10 build was attempted, and no tablet partition or firmware was modified.
