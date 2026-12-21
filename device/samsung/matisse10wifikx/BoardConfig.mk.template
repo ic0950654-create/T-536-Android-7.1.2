@@ -1,0 +1,19 @@
+# TEMPLATE ONLY — NOT A BUILD CONFIGURATION
+# Do not rename to BoardConfig.mk until every field is verified.
+
+# Device identity
+TARGET_BOOTLOADER_BOARD_NAME := matisse10wifikx
+TARGET_BOARD_PLATFORM := exynos7870
+
+# Architecture is intentionally not declared here.
+# Verify stock ro.product.cpu.abi, ro.product.cpu.abilist,
+# vendor library ELF class, and kernel/userspace compatibility first.
+
+# Boot image header, page size, base, offsets, cmdline, DTB handling,
+# partition sizes, filesystem types, and recovery properties are UNKNOWN.
+# Obtain these from the exact SM-T536 stock firmware before setting them.
+
+# Kernel source candidate is documented in docs/KERNEL_AUDIT.md.
+# It is not build-verified or confirmed compatible with Android 7.1.2.
+
+# No flashable image can be produced from this template.
