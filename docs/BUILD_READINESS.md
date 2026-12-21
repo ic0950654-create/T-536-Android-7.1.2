@@ -522,3 +522,12 @@ made. Do not flash either kernel probe artifact.
 - Exact T536 newer tree identifies qcwcn/NL80211, `lib_driver_cmd_qcwcn`, and vendor `wlan.ko` path. T580 LOS17.1 has a similar userspace pattern. Neither proves that the binary/module is compatible with T536.
 - Stock AVG5 contains `qca_cld_wlan.ko` with vermagic `3.18.14-11698733`; pinned source has CNSS SDIO transport but no CLD WLAN driver source, and current kernel release string differs. WLAN remains a blocking integration dependency.
 - No active device-tree files enabled, no kernel source/defconfig changed, no ROM build or device operation.
+
+
+### Graphics compatibility audit (2026-12-21)
+
+- Pinned T536 kernel has Mali T83x R7P0, Exynos DECON7870 framebuffer, ION Exynos, DMA-BUF and Exynos IOMMU; DRM is disabled. This supports investigating the legacy Samsung graphics stack, not assuming generic DRM/Mesa support.
+- Related T580 LineageOS 17.1 provides an Android 10 Exynos7870 reference using Exynos common gralloc, DECON 64-bit addressing, DMA-BUF, HWC services and Composer 2.1. It is reference-only and not copied.
+- Exact-device newer T536 tree uses custom gralloc/Mali packages and HWC2-on-1 adapter. Its properties force GPU composition and disable shader-cache priming for a gralloc texture-import issue; this is a warning that the graphics path needs careful validation.
+- Exact T536 newer manifest and T580 Android10 manifest differ in allocator/mapper declarations. No HIDL manifest or package set is approved for Android10 yet.
+- Created `docs/SM_T536_ANDROID10_GRAPHICS_COMPATIBILITY_AUDIT.md`. No kernel source, defconfig, active device configuration, ROM image, or tablet partition changed.
