@@ -150,3 +150,22 @@ ELF32-only vendor baseline.
 Still not build-ready: template values remain commented; no synced/pinned
 full source tree, resolved product config, lunch target, or actual build
 validation exists. No device changes or flashable outputs.
+
+
+## Partition-layout gate documented (2026-12-21)
+
+Created `docs/SM_T536_ANDROID10_PARTITION_LAYOUT_CHECKLIST.md`.
+The stock AVG5 ramdisk establishes the by-name block-device namespace and
+stock names SYSTEM, CACHE, USERDATA, EFS and HIDDEN, but does not establish
+their sizes or offsets. The retained artifact inventory has no PIT file or
+complete stock AP firmware package. No VENDOR, PRODUCT, ODM or SUPER
+partition is assumed.
+
+The LineageOS 17.1 core board-config source confirms image-size and
+filesystem variables for boot, recovery, system, cache, userdata, vendor,
+product and ODM, as well as dynamic-partition variables. These remain unset
+until exact SM-T536 partition evidence is obtained.
+
+Android 10 fstab remains a research draft: first-stage mount, system-as-root,
+AVB, userdata encryption and recovery design are not yet established.
+No active fstab or partition-size settings were added.
