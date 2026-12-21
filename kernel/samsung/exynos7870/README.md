@@ -27,3 +27,12 @@ Candidate only. No kernel has been built by this project. No boot image is produ
 6. Keep a verified stock restore image and plan.
 
 Do not flash a kernel built from this candidate until all checks pass and an experienced adult supervises device testing.
+
+
+## Review status
+
+The source candidate is external and is not copied into this repository. Its audited commit is not built or validated against the exact SM-T536 stock boot image. The candidate Makefile reports Linux 3.18.14; the target-looking config is `arch/arm64/configs/matisse10wifi_00_defconfig`, and the Korean board DTS is `arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dts`.
+
+Do not copy the root `.config`: it contains a hard-coded developer toolchain path. Verify the target defconfig and every included DTS file first. The common DTSI contains inherited J7XELTE naming that requires review. Preserve the upstream GPL license and copyright notices if the source is later integrated.
+
+Status: candidate only; not built, not boot-tested, and not approved for flashing. See `docs/KERNEL_AUDIT.md`.
