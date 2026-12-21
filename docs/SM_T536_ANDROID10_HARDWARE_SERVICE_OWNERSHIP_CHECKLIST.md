@@ -66,9 +66,11 @@ CNSS/CLD is the leading source-backed WLAN candidate, but the earlier
 ar6k_wlan / 0271:0701 observation is not reconciled. For Bluetooth, the
 `CONFIG_BT_QCA9377` option builds a legacy RFKILL/power-control driver whose
 OF match table accepts `qca,qca6174`; the option name is not proof of the
-radio model. The generic HCI UART driver is disabled in the target defconfig,
-so the actual HCI transport and firmware mapping remain unresolved. No
-connectivity service should be enabled until these gaps are closed.
+radio model. Stock init gives Bluetooth access to `/dev/ttySAC0` and rfkill,
+and starts `wcnss_filter` when `wc_transport.start_hci=true`. This strongly
+indicates a userspace UART/rfkill path, but exact HCI setup and TLV firmware
+mapping remain unresolved. No connectivity service should be enabled until
+these gaps are closed.
 
 ### Audio and sensors
 The AVG5 inventory confirms an ELF32 `audio.primary.universal7870.so`,
