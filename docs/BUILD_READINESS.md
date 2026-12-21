@@ -822,3 +822,22 @@ PIT was parsed. Keep all partition-size and offset values unset; Stage 4
 remains blocked before a full ROM build and Stage 5 remains not started.
 
 Source: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
+
+
+## Additional firmware mirror cross-check — 2026-12-22
+
+SamFrew and Sfirmware independently index the same SM-T536 KOO
+T536KXU1AVG5 release already listed by SamFW. SamFrew provides the archive
+name and byte-size metadata; Sfirmware provides a matching build/CSC entry.
+This improves confidence in the package identity, but the binary archive has
+not been acquired or checksum-verified locally.
+
+Samsung's Smart Switch emergency-recovery guide documents device recovery,
+not raw firmware package export. Do not treat Smart Switch as a proven
+offline AP/BL/CSC acquisition method. Vendor extraction and PIT gates remain
+blocked; Stage 4 has not started and Stage 5 has not started.
+
+References:
+- https://samfrew.com/download/Galaxy__Tab__4__Advanced__/42qs/KOO/T536KXU1AVG5/T536KOO1AVG5
+- https://sfirmware.com/samsung-sm-t536/
+- https://update.kies.samsung.com/SmartSwitchPC_recovery_guide/firmware/emergencyrecovery/
