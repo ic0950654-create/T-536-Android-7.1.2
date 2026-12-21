@@ -19,14 +19,14 @@ The active project target is Android 10 directly. Do not create intermediate And
 - The preserved stock boot image uses a legacy boot header and Samsung DTBH/FDT container with four candidate board-revision DTBs.
 - The exact AVG5 ramdisk archive has now been opened; stock fstab mount definitions, zygote32 setting, Wi-Fi init module load and device-specific init categories are documented in `docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md`.
 - The pinned exact-device Linux 3.18.14 source and stock-era defconfig completed a baseline kernel build. This is not an Android 10-adapted kernel.
-- Stock graphics uses a legacy HWC1 + ION stack. Android 10 has an HWC1.1+ adapter path, but the stock HWC minor version is not yet confirmed and gralloc/ION/Mali compatibility remains unresolved.
+- Stock graphics uses a legacy HWC1 + ION stack. The preserved gralloc module reports HWC 1.5 (`common.version = 0x01050001`), which is above the Android 10 HWC1.1 adapter minimum. This is a promising compatibility signal, not proof of full gralloc/ION/Mali runtime compatibility.
 - No complete Android 10 ROM, recovery, or boot image has been built.
 
 ## Required gates before enabling builds
 
-1. Resolve the exact stock HWC API minor version and Android 10 gralloc/mapper/ION compatibility.
+1. Validate Android 10 gralloc/mapper/ION/Mali compatibility at build and runtime; the stock HWC1.5 version is now known.
 2. Reconcile WLAN module/firmware selection with prior device observations; verify Bluetooth transport and firmware.
-3. Resolve the STM FTS touchscreen regulator-property mismatch against the extracted stock DTB and hardware wiring.
+3. Confirm the physical touchscreen wiring and selected DTB revision; current kernel parser and DTS regulator-property names match in source, but runtime operation is not tested.
 4. Complete exact AVG5 vendor/HAL dependency mapping, including Android 10 interface compatibility.
 5. Adapt and reproducibly build the exact-device kernel for Android 10; verify SELinux enforcing and required kernel facilities.
 6. Confirm the physical board revision and match the correct DTB/DTS.
@@ -55,3 +55,18 @@ Do not rename templates to active build filenames or invent unknown board/partit
 ## Safety
 
 No tablet partitions, bootloader, recovery, or firmware have been modified. The project is not flashable. Do not flash until every compatibility, partition, artifact-integrity, and stock-restore gate is satisfied.
+
+
+## Corrections from later source audits (2026-12-21)
+
+This README supersedes two stale TODO statements from the initial scaffold:
+- Stock gralloc's HWC common.version was read as 0x01050001, i.e. HWC 1.5.
+  Android 10's HWC1 adapter minimum is lower, so the API-version gate is
+  encouraging; gralloc/mapper/ION/Mali runtime compatibility remains open.
+- The exact kernel touchscreen regulator parser and target DTS property
+  names match in source. There is no demonstrated source/DTS property-name
+  mismatch. Physical PCB wiring, selected DTB revision and runtime touch
+  operation remain unverified.
+
+These corrections do not activate any build configuration or change the
+NOT BUILDABLE status.
