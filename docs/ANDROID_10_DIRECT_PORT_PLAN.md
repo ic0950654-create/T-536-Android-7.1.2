@@ -91,7 +91,7 @@ An empty set of Treble properties is a warning, not a complete architecture anal
 ## Work plan — Android 10 only
 
 1. **Recover prior Android 10 research**: reconcile earlier ADB observations (WLAN, Bluetooth, audio, touch, ABI, Treble properties) with the newly preserved AVG5 boot/DTB and exact kernel source.
-2. **Complete exact AVG5 system/vendor inventory**: run the read-only GitHub Actions workflow `.github/workflows/audit-avg5-system.yml`; verify its run and artifact; inventory HALs, firmware, kernel modules, init services, permissions, libraries and ELF ABIs. Do not redistribute proprietary binaries without permission.
+2. **Complete exact AVG5 system/vendor inventory**: completed read-only workflow run `50779639178` and artifact `17429540845`; see `docs/AVG5_SYSTEM_IMAGE_AUDIT.md`. The exact system image is Android 6.0.1, 32-bit ARM userspace. Qualcomm CLD WLAN module, firmware/configuration candidates, legacy Bluetooth HAL/vendor library and firmware candidates are inventoried by path/hash only. Runtime chipset selection and Android 10 HAL compatibility remain unproven.
 3. **Resolve hardware bindings**: compare extracted rev03 FDT against the pinned DTS and driver sources for FTS, K2HH, SM5703, WLAN, Bluetooth, display, camera, audio and sensors. Resolve mismatches with evidence.
 4. **Determine Android 10 kernel feasibility**: identify required kernel patches/configuration, toolchain, module ABI and SELinux support. Perform a reproducible host-side kernel build before integrating it into a ROM.
 5. **Build device configuration**: create real Android 10 product, BoardConfig, device makefiles, init, fstab, sepolicy, overlays and proprietary-files manifest. Keep placeholders explicitly marked until verified.
@@ -104,10 +104,10 @@ An empty set of Treble properties is a warning, not a complete architecture anal
 | Area | Current evidence | Remaining blocker |
 |---|---|---|
 | Android 10 device tree | Templates and references only | No complete buildable SM-T536 Android 10 device tree |
-| Vendor/HAL | No verified complete blob set | Exact AVG5 system/vendor inventory and ABI mapping |
+| Vendor/HAL | AVG5 system image path/hash inventory completed; 32-bit ARM userspace; legacy Exynos HAL candidates identified | Runtime ABI/dependency inspection, Android 10 HIDL compatibility, complete vendor mapping and permitted local extraction |
 | Kernel | Exact-device 3.18 source candidate | Android 10 patches, toolchain build, module validation |
 | Touch | STM FTS driver and DTS compatible match | Mandatory regulator property mismatch |
-| WLAN/BT | CNSS module/source and older device-side WLAN observation | Reconcile active radio path; firmware, board data, HAL and Bluetooth stack |
+| WLAN/BT | AVG5 system image contains qca_cld_wlan.ko, Qualcomm WLAN firmware/config candidates, legacy Bluetooth HAL/vendor library and firmware candidates; boot ramdisk separately contains cnss_sdio.ko | Reconcile active radio path against prior ar6k_wlan observation; verify module ABI, firmware selection, board data, HAL and Android 10 compatibility |
 | Camera/audio/GPU | Candidate kernel drivers/config present | Exact vendor HALs, firmware, tuning files and runtime compatibility |
 | Treble/GSI | Prior properties reportedly empty | Confirm architecture; do not assume GSI |
 | Partitions | Named stock fstab entries; no parsed PIT | Exact PIT, sizes, offsets, filesystem and image-fit proof |
@@ -123,3 +123,17 @@ An empty set of Treble properties is a warning, not a complete architecture anal
 - No kernel build or Android 10 build has been verified.
 - No tablet partition, bootloader, recovery or firmware has been modified.
 - The device must not be flashed until the restore path, partition map, kernel/DTB, vendor compatibility and artifact integrity are verified.
+
+
+## Exact AVG5 system image inventory completed — 2026-12-21
+
+The read-only system audit workflow `50779639178` completed successfully and produced artifact `sm-t536-avg5-system-audit` (ID `17429540845`). The system image SHA-256 is `ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0`. The image reports Android 6.0.1 / SDK 23 and 32-bit ARM userspace (`armeabi-v7a,armeabi`).
+
+Important new inventory:
+- `/lib/modules/qca_cld/qca_cld_wlan.ko` exists in system.img, in addition to the boot ramdisk's `cnss_sdio.ko`.
+- Qualcomm WLAN firmware/config candidates include `bdwlan30.bin`, `bdwlan32.bin`, `qwlan30.bin`, `otp30.bin`, `WCNSS_cfg.dat`, and `qcom_cfg.ini`.
+- Legacy Bluetooth userspace candidates include `bluetooth.default.so`, `libbt-vendor.so`, and Qualcomm rampatch/NVM firmware candidates.
+- Exynos HAL candidates include universal7870 audio, camera and sensors modules plus Exynos gralloc/HWC.
+- Full paths, selected SHA-256 hashes, limitations and next gates are recorded in `docs/AVG5_SYSTEM_IMAGE_AUDIT.md`.
+
+This inventory does not prove runtime driver selection or Android 10 compatibility. In particular, reconcile the CNSS + QCA CLD stack with the prior device-side `ar6k_wlan` observation before selecting a WLAN port path. No proprietary binaries were redistributed. No kernel build, ROM build, boot test or flash occurred; tablet remains unchanged.
