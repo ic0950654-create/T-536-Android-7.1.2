@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -33,6 +34,19 @@ def load_inspector(script: Path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def read_cell(dts: str, name: str):
+    match = re.search(r"^\\s*" + re.escape(name) +
+                      r"\\s*=\\s*<\\s*(0x[0-9a-fA-F]+|[0-9]+)\\s*>\\s*;",
+                      dts, re.M)
+    return int(match.group(1), 0) if match else None
+
+
+def read_string(dts: str, name: str):
+    match = re.search(r"^\\s*" + re.escape(name) +
+                      r'\\s*=\\s*"([^"]*)"\\s*;', dts, re.M)
+    return match.group(1) if match else None
 
 
 def main() -> int:
@@ -79,6 +93,7 @@ def main() -> int:
             continue
 
         entry = entries[index]
+        dts = decoded.stdout
         raw = dtb.read_bytes()
         fdt_size = entry["fdt_totalsize"]
         checks = {
@@ -87,6 +102,13 @@ def main() -> int:
             "subtype": int(entry["subtype"], 16) == EXPECTED_SUBTYPE,
             "revision start": entry["hw_rev"] == rev_start,
             "revision end": entry["hw_rev_end"] == rev_end,
+            "DTS chip metadata": read_cell(dts, "model_info-chip") == EXPECTED_CHIP,
+            "DTS revision start": read_cell(dts, "model_info-hw_rev") == rev_start,
+            "DTS revision end": read_cell(dts, "model_info-hw_rev_end") == rev_end,
+            "DTS compatible": bool(
+                (read_string(dts, "compatible") or "").startswith("samsung, MATISSE10 WIFI KOR OPEN")
+            ),
+            "space delimiter": int(entry["space"], 16) == 0x20,
             "payload bytes": len(raw) == fdt_size and raw == args.dtbh.read_bytes()[
                 entry["offset"]:entry["offset"] + fdt_size
             ],
