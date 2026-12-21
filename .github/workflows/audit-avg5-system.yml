@@ -19,7 +19,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y cargo python3 e2fsprogs android-sdk-libsparse-utils file
+          sudo apt-get install -y cargo python3 e2fsprogs android-sdk-libsparse-utils file binutils kmod
           cargo install --git https://github.com/topjohnwu/samloader-rs samloader
 
       - name: Download and verify exact KOO AVG5 AP archive
@@ -77,6 +77,30 @@ jobs:
               rel="${f#work/mnt/}"
               sha256sum "$f" | sed "s#  $f#  $rel#"
             done < work/report/candidate-dependencies-paths.txt > work/report/candidate-dependencies-sha256.txt
+
+            # Read-only ELF and kernel-module metadata; never copy proprietary binaries.
+            : > work/report/elf-metadata.txt
+            while IFS= read -r f; do
+              [ -f "$f" ] || continue
+              case "$f" in
+                *.so|*.ko)
+                  rel="${f#work/mnt/}"
+                  {
+                    echo "===== $rel ====="
+                    file "$f"
+                    if readelf -h "$f" >/dev/null 2>&1; then
+                      readelf -h "$f" | grep -E 'Class:|Data:|Machine:|Type:'
+                      readelf -d "$f" 2>/dev/null | grep -E 'NEEDED|SONAME' || true
+                    fi
+                    if [[ "$f" == *.ko ]]; then
+                      modinfo -F vermagic "$f" 2>/dev/null | sed 's/^/vermagic: /' || true
+                      modinfo -F alias "$f" 2>/dev/null | head -n 20 | sed 's/^/alias: /' || true
+                    fi
+                    echo
+                  } >> work/report/elf-metadata.txt
+                  ;;
+              esac
+            done < work/report/candidate-dependencies-paths.txt
             sudo umount work/mnt
           else
             echo "mount_failed; image retained for manual read-only analysis" > work/report/mount-status.txt
