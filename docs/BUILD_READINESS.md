@@ -656,3 +656,13 @@ Detailed gate report: `docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md` (comm
 - Searched public GitHub code for `matisse10wifikx.pit`, `T536KXU1AVG5`, `SM-T536 PIT`, and `matisse10wifikx boot.img recovery.img`; no matching PIT file or exact AVG5 firmware package was returned.
 - This is a limited GitHub search, not proof that no PIT exists elsewhere. No PIT from another model and no inferred partition sizes were used.
 - Exact SM-T536 PIT acquisition and offline parsing remain open blockers for Stage 1/4.
+
+### Exact AVG5 firmware and SM-T536 PIT catalogue lead (2026-12-21)
+
+- Samsung official update history confirms SM-T536 `T536KXU1AVG5`, Android 6.0.1, release 2022-07-18, security patch 2017-06-01.
+- SamFw lists the KOO full AVG5 package (1.37 GB), AP `T536KXU1AVG5`, CSC `T536KOO1AVG5`, MD5 `002ed3d2cb766483ba0105ae48ab2717`; child files are AP, BL, CSC and do not list PIT.
+- A public PIT catalogue maps exact model SM-T536 to filename `MATISSE10WIFI_KOR_OPEN.pit`. This is a catalogue lead only; the PIT bytes are not yet acquired, hashed or parsed.
+- Corrects the earlier bounded GitHub-only search result: a broader web search did locate an exact-model PIT filename entry. Do not treat the catalogue entry as a verified PIT binary or infer partition geometry.
+- No payload download/import or tablet operation was performed. Stage 1/4 remains blocked until exact PIT bytes and AVG5 firmware are independently checked offline.
+
+References: Samsung `https://doc.samsungmobile.com/SM-T536/000191170327/kor.html`; AVG5 listing `https://samfw.com/firmware/sm-t536/KOO/T536KXU1AVG5`; PIT catalogue `https://www.full-repair-firmware.com/p/pit-files.html`.
