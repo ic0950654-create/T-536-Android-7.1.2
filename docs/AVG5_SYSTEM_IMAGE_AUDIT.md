@@ -71,3 +71,32 @@ These files establish candidate legacy Bluetooth userspace and firmware assets, 
 ## Safety / status
 
 This is an inventory report only. No proprietary binaries are included. No kernel or ROM was built, no tablet was flashed, and no device partitions or firmware were changed. The project remains **not flashable**.
+
+## ELF and display dependency audit — 2026-12-21
+
+A follow-up read-only audit was added to workflow `audit-avg5-system.yml`.
+- Run: `50790145215` — completed successfully.
+- Artifact: `sm-t536-avg5-system-audit`, ID `17432863978`.
+- Artifact SHA-256: `9785cb1fb0836e0204d51a2d4e13cacbafad8cb63d6e0c2a4b08004c2d60d7ce`.
+- The report records ELF headers, dynamic NEEDED entries and SONAMEs for candidate shared objects; for kernel modules it also records available vermagic and aliases. Proprietary binaries remain excluded.
+
+### Display stack confirmed by ELF metadata
+
+The following AVG5 components are 32-bit ARM ELF shared objects:
+- `/lib/hw/gralloc.exynos5.so` — depends on `liblog`, `libcutils`, `libion`, `libutils`, `libc++`, `libdl`, `libc`, and `libm`.
+- `/lib/hw/hwcomposer.exynos5.so` — depends on EGL/GLES, Android hardware and sync libraries, and Exynos-specific libraries: `libexynosv4l2`, `libexynosutils`, `libhwcutils`, `libdisplay`, `libhdmi`, `libmpp`, `libexynosgscaler`, `libExynosHWCService`, and `libvirtualdisplay`, among others.
+- `/vendor/lib/egl/libGLES_mali.so` — 32-bit ARM; depends on Android hardware/UI/binder libraries and `libion`.
+- `/lib/libEGL.so`, `/lib/libGLESv1_CM.so`, and `/lib/libGLESv2.so` are also 32-bit ARM.
+
+This shows the display path is not just two HAL files: HWC relies on a group of Exynos-specific userspace libraries, while gralloc and Mali depend on the legacy Android memory-allocation stack (including ION). These dependencies must be mapped as a set.
+
+### Android 10 compatibility assessment
+
+- The inspected display HALs and graphics libraries are Android 6.0.1-era 32-bit ARM binaries.
+- ELF class and NEEDED entries establish architecture and direct shared-library dependencies only. They do not prove that Android 10 can load the HALs, that required symbols/structure layouts remain compatible, or that the kernel exposes the expected Exynos/ION interfaces.
+- Android 10's graphics HAL integration expects newer HAL interface arrangements than this Android 6-era inventory establishes. A compatibility path or replacement/adaptation may be required; this audit does not determine which.
+- Do not copy these files into an Android 10 vendor image yet. Next inspect exported/undefined symbols, the exact Android 10 graphics HAL interface and service configuration, and matching kernel ION/display interfaces. Preserve the full Exynos dependency set while investigating.
+
+### Status correction
+
+The kernel baseline probe `50786826572` subsequently completed successfully for the pinned stock-era kernel source and defconfig. That confirms a baseline kernel compilation only; it is **not** an Android 10-adapted kernel build and does not validate graphics runtime compatibility.
