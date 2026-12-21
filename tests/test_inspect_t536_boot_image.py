@@ -35,9 +35,10 @@ def make_boot_image():
     kernel_offset = PAGE
     ramdisk_offset = kernel_offset + PAGE
     dtbh_offset = ramdisk_offset + PAGE
+    dtbh = make_dtbh()
     header = struct.pack(
-        "<8s8I", b"ANDROID!", len(kernel), 0x10008000,
-        len(ramdisk), 0x11000000, 0, 0, 0x10000100, PAGE,
+        "<8s10I", b"ANDROID!", len(kernel), 0x10008000,
+        len(ramdisk), 0x11000000, 0, 0, 0x10000100, PAGE, len(dtbh), 0,
     )
     image = bytearray(PAGE)
     image[:len(header)] = header
@@ -45,7 +46,8 @@ def make_boot_image():
     image.extend(bytes(ramdisk_offset - len(image)))
     image.extend(ramdisk)
     image.extend(bytes(dtbh_offset - len(image)))
-    image.extend(make_dtbh())
+    image.extend(dtbh)
+    image.extend(b"SEANDROIDENFORCE" + bytes(272))
     return bytes(image)
 
 
@@ -74,6 +76,8 @@ class IntegratedInspectorTests(unittest.TestCase):
             path.write_bytes(make_boot_image())
             report = boot.inspect(path)
         self.assertEqual(report["dtbh_magic_candidates"], [PAGE * 3])
+        self.assertEqual(report["dtbh_size_header_field"], len(make_dtbh()))
+        self.assertEqual(report["post_dtbh_trailer_bytes"], 288)
 
 
 if __name__ == "__main__":
