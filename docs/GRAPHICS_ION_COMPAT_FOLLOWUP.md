@@ -218,3 +218,12 @@ Re-opened the preserved text-only system audit artifact from workflow run `50790
 - No proprietary binary was recovered or redistributed; the preserved artifact contains metadata and symbol names only.
 
 Next gate: add a narrowly scoped CI-side static inspection of the exact AVG5 gralloc ELF that records only HMI symbol address/size/section, the module API version bytes and relevant callback/function-pointer metadata as text. Do not infer gralloc0 vs gralloc1 from the filename, SONAME, or presence of HMI. Do not modify the tablet or copy proprietary binaries into the repository.
+
+
+## Targeted gralloc metadata workflow status — 2026-12-21
+
+A focused CI step was added to emit only text metadata for the existing AVG5 gralloc module: the `HMI` symbol entry, ELF section layout, dynamic relocations, data-section bytes, and dynamic symbols. The workflow source was corrected after the first edit was malformed.
+
+The two push-triggered workflow runs associated with the attempted change ended in failure before any job was created (GitHub Actions jobs endpoint returned `total_count: 0`). Consequently, this attempt produced no new gralloc metadata and does not establish the module API version. This is a CI/workflow execution issue, not evidence of a tablet or gralloc failure.
+
+The prior preserved artifact remains the only verified source for this binary's ELF class, dependencies, and dynamic symbol names. The module API version and callback table remain unresolved. No system image was re-extracted, no proprietary binary was committed, and the tablet was not modified.
