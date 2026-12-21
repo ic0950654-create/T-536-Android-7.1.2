@@ -1,0 +1,16 @@
+# TEMPLATE ONLY — NOT AN ACTIVE FSTAB
+# Exact stock AVG5 labels observed under:
+# /dev/block/platform/13540000.dwmmc0/by-name/
+#   SYSTEM CACHE USERDATA EFS HIDDEN
+#
+# This inventory does NOT establish partition sizes, offsets, filesystem
+# types, encryption footer location, or Android 10 mount flags.
+#
+# Do not uncomment guessed block paths or copy stock "verify" /
+# "encryptable=footer" options blindly.
+#
+# TODO: parse exact SM-T536 PIT and confirm partition geometry.
+# TODO: confirm filesystem types and mount points from stock image/runtime.
+# TODO: choose Android 10 verified-boot / AVB design.
+# TODO: decide userdata encryption behavior.
+# TODO: determine whether vendor is a real separate partition (do not assume).
