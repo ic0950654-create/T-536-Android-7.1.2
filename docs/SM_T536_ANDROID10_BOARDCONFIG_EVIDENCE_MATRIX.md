@@ -151,3 +151,31 @@ This is a search lead only. No binary was downloaded, parsed, or authenticated i
 ### Outcome
 
 The Android 10 comparison matrix is now clearer, but no active BoardConfig or product file has been enabled. The Android 10 device tree remains a non-buildable research scaffold.
+
+
+### Stronger PIT provenance lead — exact Korean SM-T536 package identified
+
+A public archive listing for the Korean SM-T536 KOO firmware package
+`T536KXU1APD1_KOO1APD1` explicitly lists
+`MATISSE10WIFI_KOR_OPEN.pit` inside the archive, alongside AP/BL/CSC
+packages. The archive is dated 2016-05-03 and is access-controlled; the
+PIT bytes were not obtained or parsed. This is a stronger provenance lead
+than a generic model-index listing because it ties the PIT filename to a
+Korean SM-T536 KOO stock firmware package.
+
+The target stock baseline is the later official Samsung KOO build
+T536KXU1AVG5 (Android 6.0.1, published 2022-07-18). The older APD1 PIT
+must still be checked against AVG5 and the device's actual partition
+layout before using any sizes. It is not yet verified and must not be used
+for repartitioning or image-size settings.
+
+Sources:
+- Service GSM archive inventory: `T536KXU1APD1_KOO1APD1.zip` lists AP,
+  BL, CSC and `MATISSE10WIFI_KOR_OPEN.pit`; access requires paid membership.
+- Samsung's official SM-T536 KOO update page confirms AVG5 as Android 6.0.1
+  and gives its release date as 2022-07-18.
+
+Next safe action is to obtain the PIT bytes from a trusted copy of the
+matching Korean stock package and parse them offline, then compare every
+partition identifier and capacity with the preserved AVG5 images and
+by-name block map. No download or device operation was performed here.
