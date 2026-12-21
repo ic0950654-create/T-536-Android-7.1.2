@@ -637,3 +637,14 @@ Detailed gate report: `docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md` (comm
 3. Kernel/hardware integration — 🟡 kernel-only compile works; Android10 boot/HAL/modules/runtime remain open.
 4. Full Android 10 ROM build — 🔴 blocked / not started.
 5. ROM verification — 🔴 not started; no ROM artifact exists.
+
+
+## APF4 exact-device stock dump cross-check — 2026-12-21
+
+- Added `docs/SM_T536_ANDROID10_APF4_STOCK_DUMP_CROSSCHECK.md` (commit `5dad36adb99335d60b0dbf13d20cb295fd26c8fb`).
+- Inspected the public exact-model APF4 dump inventory (T536KXU1APF4, not AVG5). It lists boot.img, recovery.img, four Korean MATISSE10 WIFI DTB candidates, legacy Wi-Fi init, fstab, QCA CLD module, and QCA firmware/config filenames.
+- APF4 init loads `/lib/modules/cnss_sdio.ko`, configures `wlan0`, creates `/efs/wifi`, applies permissions to `/efs/wifi/.mac.info`, and starts `macloader`. This is useful architecture evidence, not proof of AVG5 binary compatibility.
+- APF4 inventory lists `qwlan30.bin`, `qwlan30_ibss.bin`, `utf30.bin`, `otp30.bin`, `utfbd30.bin`, `bdwlan30.bin`, `qcom_cfg.ini`, and `WCNSS_cfg.dat`. Only names and sizes are available; payloads and hashes were not inspected.
+- APF4 rev03 DTS identifies a Korean MATISSE10 WIFI rev03 board. Physical revision in the user's tablet remains unknown.
+- This does not supply the AVG5 PIT or partition geometry, nor does it resolve Android 10 encryption/keymaster, active device tree, vendor blobs, or boot packaging.
+- No APF4 binaries were imported, no device operations were performed, and no flashing occurred.
