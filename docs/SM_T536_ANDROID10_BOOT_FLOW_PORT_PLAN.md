@@ -832,3 +832,16 @@ A fresh parse of the exact image confirms:
 The exact 460,800-byte DTBH length also matches the dt_size_header_field recorded in the preserved boot-header metadata. This is a strong internal consistency check across the image, header metadata and DTBH entry table.
 
 Validation scope: host-side read-only structural parsing of the preserved AVG5 image. This does not verify the Samsung signature, trailer semantics, S-BOOT acceptance, physical board revision, selected FDT at runtime, or successful device boot. No image was changed, repacked or flashed.
+
+
+### Trailer byte-boundary note and inspector output update — 2026-12-22
+
+The 288-byte suffix after the exact AVG5 DTBH block was split by byte position:
+- bytes 0..15: ASCII SEANDROIDENFORCE
+- bytes 16..19: 01 00 00 00
+- bytes 20..31: twelve zero bytes
+- bytes 32..287: 256 opaque bytes
+
+This is a byte-layout observation only. The 256-byte region is not labelled as a signature in this report because its algorithm, key, coverage and verification rules have not been established.
+
+The integrated inspector was updated to report the number of bytes after the validated DTBH block and a short hex/ASCII prefix, without interpreting the opaque bytes. Its synthetic boundary test was expanded with a trailing SEANDROIDENFORCE marker and 272 following bytes. The corresponding Actions run (50922014964) was still queued at the time of this update; wait for its final result before marking the latest tool/test change passed.
