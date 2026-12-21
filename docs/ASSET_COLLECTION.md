@@ -56,3 +56,20 @@ Current state: only `.template` placeholders exist in this repository. No propri
 4. Do not commit proprietary firmware binaries or vendor blobs to a public repository unless redistribution permission is clear.
 5. Never treat source archives, stock reference images, or extracted components as flashable outputs.
 6. No tablet flashing, unlocking, repartitioning, FRP bypass, or security weakening is part of this collection task.
+
+
+## Successful collection artifacts (2026-12-21)
+
+The following GitHub Actions artifacts were verified as uploaded and not expired at the time of the check. They are temporary downloads, not permanent repository files.
+
+| Artifact | Run ID | Size | SHA-256 | Expiry (UTC) |
+|---|---:|---:|---|---|
+| `sm-t536-exynos7870-porting-references` | `50760607366` | 188,996,021 bytes | `0b52f776cbd2d35af5dafb74a359364f5735aaef23b8304bd79ebf925642b0d9` | 2027-01-04 08:30:48 |
+| `sm-t536-reference-source-collection` | `50760707161` | 295,834,390 bytes | `4c59cc1280d91b6a339bb5c23d713ff6be9e57ce44cab0b2f4267335cc59983d` | 2027-01-04 08:31:38 |
+| `sm-t536-exact-kernel-source` | `50760843153` | 137,569,854 bytes | `597565ce4ad33bad970a763d0d8190ee871a8d28c96a0740cd014634f5b6d602` | 2027-01-04 08:32:35 |
+
+The exact-kernel artifact was downloaded back from Actions and its ZIP listing inspected. It contains the pinned full kernel source tarball, license, source inventory, Korean MATISSE10WIFI DTS/DTSI files (including revision 00-03, battery and GPIO variants), modem platform data, and `matisse10wifi_00_defconfig`. The tarball checksum recorded inside the ZIP is:
+
+`abed43c304fc6076239f8dd105f0877a7d6854bb5839da00e8cc3fff40ed6d0f`
+
+The collection workflow completed successfully. The source has not been compiled, and this does not validate that the candidate kernel boots on the user's individual tablet. AVG5 boot-image parsing remains a separate pending workflow.
