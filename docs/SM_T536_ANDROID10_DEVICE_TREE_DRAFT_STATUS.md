@@ -352,3 +352,43 @@ Current status remains NOT BUILDABLE as an Android 10 product. No active
 BoardConfig/product/Android 10 device tree, full vendor set, verified PIT,
 first-stage init/AVB/encryption design, enforcing SELinux policy or ROM ZIP
 exists. No tablet modification or flashing occurred.
+
+
+## Run 7 cgroup kernel build probe and exact-device reference tree (2026-12-21)
+
+### Run 7 result — successful compile probe
+
+- GitHub Actions run #7: 50819696740; final conclusion: success.
+- Commit: 0081aff29fa927b4801e8ad9250a80123eb4552f.
+- Artifact ID: 17444893501; name: `sm-t536-kernel-build-probe`.
+- Artifact ZIP SHA-256: `fc9f798a1b4598268037cbe1e4c5b16bc2888488bbe2f81e66914161377feb70`.
+- Generated `.config` SHA-256: `2fd66d70b478350b99e713eb0d7528887e687bb280d1c66ecb94f8e977e555a6`.
+- `Image.gz` SHA-256: `407e4aad63edd2ae86038de558e92ee986adc30220b135da1957cbb68a7a4c5c`.
+- Uncompressed kernel Image: 13,601,616 bytes.
+- Verified in the generated config: `CONFIG_CPUSETS=y`, `CONFIG_MEMCG=y`, `CONFIG_BLK_CGROUP=y`.
+- The build job and artifact upload both completed successfully.
+
+This proves that the pinned Linux 3.18.14 kernel source can compile with these three Android 10 cgroup controllers enabled in the generated CI config. It does not prove that all Android 10 kernel requirements are met, that the kernel boots, or that an Android 10 ROM builds. The source defconfig/upstream kernel tree were not changed; CI-only config overrides were used for this probe.
+
+### Exact-device LineageOS 22.1 tree located as a structural reference
+
+Repository: `ancalina/android_device_samsung_matisse10wifikx`, branch `main`.
+
+Inspected files: `BoardConfig.mk`, `device.mk`, `lineage_matisse10wifikx.mk`, `manifest.xml`, `compatibility_matrix.xml`, `proprietary-files.txt`, `samsung_bootimg.mk`, and `ramdisk/fstab.samsungexynos7870`.
+
+Useful exact-model structural evidence:
+- Product identity is `matisse10wifikx` / `SM-T536`.
+- The tree uses Samsung Exynos 7870 and a 64-bit kernel with 32-bit compatibility.
+- It contains a custom Samsung boot-image makefile and a separated-DT build path using `dtbhtoolExynos`.
+- It has device-specific init, fstab, HIDL manifest/matrix and proprietary-file extraction structure.
+- It records the device's vendor/HAL service families and firmware package inventory.
+
+Strict limitations:
+- This is a LineageOS 22.1 / Android 15 tree, not an Android 10 tree.
+- Its ABI, product inheritance, HAL versions, partition sizes, filesystem settings, boot arguments, and vendor package choices must not be copied wholesale.
+- Its fstab and BoardConfig partition sizes are not verified against this project's AVG5 PIT and bootloader.
+- The existence of a newer exact-device tree does not establish Android 10 compatibility or bootability.
+
+### Updated status
+
+The Android 10 device-tree directory remains research templates only. No active `BoardConfig.mk`, `device.mk`, product makefile, or active fstab was enabled. No full Android 10 ROM or flashable image exists. No tablet-side changes were made.
