@@ -614,3 +614,26 @@ A follow-up call-site and preprocessor-path audit refines the earlier WLAN block
 - Preserved AVG5 boot artifact confirms `cnss_sdio.ko`, but does not contain the full system.img; stock AVG5 CLD/firmware/NVRAM inventory remains open.
 - Observed SDIO ID `0271:0701` maps to QCA9377 in independent ID references and exactly matches candidate qcacld's QCA9377 table. Earlier “QCA6174” wording in this readiness document is unverified and should not be treated as established.
 - WLAN detailed report commit: `657ba98eaf13386252c94c0dba453a401d2779ea`.
+
+
+## Stage 4/5 hard gate result (2026-12-21)
+
+A fresh repository completeness and Android 10 storage/encryption audit was completed. The project is **not ready to enter a full ROM build**:
+
+- The device directory contains only deliberately incomplete `*.template` files; no active `BoardConfig.mk`, `device.mk`, `AndroidProducts.mk`, or product makefile exists.
+- `vendor/samsung/matisse10wifikx` and `kernel/samsung/exynos7870` contain README placeholders only. No approved proprietary payload or integrated kernel source is present in the ROM tree.
+- No synced LineageOS 17.1 source tree/local manifest, exact PIT binary, complete exact-AVG5 AP/system extraction, verified DTB selection, or complete stock restore set is present.
+- Pinned kernel defconfig has `CONFIG_DM_CRYPT=y`, `CONFIG_DM_VERITY=y`, `CONFIG_CRYPTO_AES=y`, `CONFIG_CRYPTO_CBC=y`, but `CONFIG_CRYPTO_XTS` and `CONFIG_CRYPTO_CTS` are disabled. No fscrypt/FS_ENCRYPTION implementation was found in the pinned 3.18.14 kernel source. LineageOS 17.1 vold includes FBE and FDE; its FBE key-storage path uses AES-256-XTS/fscrypt. Therefore FBE is not established on the current kernel. Legacy FDE may be investigated because stock fstab uses `encryptable=footer` and DM-crypt/AES-CBC exist, but keymaster/footer/vold compatibility is unproven. Do not disable encryption or alter userdata/fstab by guess.
+- Candidate qcacld SDIO static ID match is positive, but no T536 qcacld module build or exact AVG5 firmware/boarddata/MAC pairing has been completed.
+- Existing successful kernel CI runs are kernel-only probes, not Android 10 ROM builds, boot images or recovery images.
+
+A full Stage 4 build would currently fail at product/device discovery or later missing vendor/boot inputs. Stage 5 cannot begin because there are no ROM artifacts. This is a deliberate safety gate, not a completed ROM build.
+
+Detailed gate report: `docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md` (commit `592fa1061df0d38701ec663d468bb2fa6ccf3e80`).
+
+### Stage status
+1. Device research — 🟡 mostly researched; PIT/physical revision/full AP extraction remain open.
+2. Android 10 device configuration — 🟡 templates/research only; no active product.
+3. Kernel/hardware integration — 🟡 kernel-only compile works; Android10 boot/HAL/modules/runtime remain open.
+4. Full Android 10 ROM build — 🔴 blocked / not started.
+5. ROM verification — 🔴 not started; no ROM artifact exists.
