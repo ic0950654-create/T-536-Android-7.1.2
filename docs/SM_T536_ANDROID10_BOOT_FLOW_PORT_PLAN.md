@@ -668,3 +668,51 @@ Keep Samsung DTBH as a required compatibility element in the working design. Do 
 Next evidence needed is the exact AVG5 BL archive and its bootloader payload metadata/binary, followed by read-only static analysis of the identified S-BOOT image if legally and technically feasible. Do not flash, unlock, or experiment on the tablet to answer this question.
 
 No bootloader binary was downloaded or analyzed in this step. No image was generated and no device was changed.
+
+
+## AVG5 BL package and S-BOOT identification follow-up — 2026-12-22
+
+Public firmware catalogues independently identify the exact Korean SM-T536 release as:
+- AP/PDA: T536KXU1AVG5
+- CSC: T536KOO1AVG5
+- Android: 6.0.1
+- Samsung binary/bit revision: 1
+- Changelist: 11698733
+- Package listing size: approximately 1.37 GiB / 1,467,881,235 bytes (SamFrew archive metadata)
+- Published full-package MD5 on SamFW: 002ed3d2cb766483ba0105ae48ab2717
+
+The previously recorded SamFW child-file listing identifies a BL archive named
+`BL_T536KXU1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip`
+with listed size 1.13 MB. The listing does not expose its internal TAR member
+names, individual archive checksum, S-BOOT version string, or binary payload.
+
+### What this establishes — and what it does not
+
+- It establishes a specific BL archive candidate associated with the exact
+  AVG5 release and its public package metadata.
+- The `U1` / bit-1 designation is Samsung binary anti-rollback revision
+  metadata. It is not an S-BOOT version identifier.
+- The BL archive's small listed size is not enough to infer its contents.
+  It may contain bootloader-related components, but names such as
+  `sboot.bin`, `aboot.mbn`, or a particular partition image must not be
+  asserted until the archive is actually inspected.
+- No exact BL ZIP/TAR payload has been downloaded, hash-verified, listed,
+  or parsed in this work session. No S-BOOT binary has been extracted or
+  statically analyzed.
+- The official Samsung update-history page confirms AVG5 is the SM-T536
+  Android 6.0.1 release dated 2022-07-18; it does not publish BL internals.
+
+### Next read-only analysis gate
+
+If the exact BL archive becomes available from a trusted source, first
+verify its archive checksum against a trusted published checksum, then
+list the TAR members without extracting to a user-data directory. Record
+member names, sizes, hashes and file signatures. Only then identify which
+member, if any, contains S-BOOT and inspect version strings/headers with
+read-only tooling. Do not execute any included program, flash any member,
+or alter the tablet.
+
+Current conclusion: the exact AVG5 BL archive is identified at catalogue
+level, but S-BOOT version and boot-header/DTBH support remain unverified.
+No binary was obtained or analyzed, no boot image was generated, and no
+device was changed.
