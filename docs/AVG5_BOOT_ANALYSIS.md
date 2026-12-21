@@ -130,3 +130,21 @@ The four DTBs' embedded command-line strings include `androidboot.hardware=samsu
 - Determine actual partition sizes/offsets from a trusted PIT; the fstab names alone are insufficient.
 
 These checks are research-only. No kernel was built and no tablet was flashed.
+
+
+### Exact DTBH record-table decode — correction and confirmation
+
+A byte-level re-check decoded the DTBH container at image offset 16,887,808:
+
+- `DTBH`, version 2, 4 records.
+- Table header/records occupy a 2,048-byte page-aligned table area (not 288 bytes; the earlier 288-byte interpretation was incorrect).
+- Each record is 8 little-endian 32-bit words: chip 7870, platform 0x50a6, subtype 0x217584da, hardware revision start/end, DTB offset, allocated DTB size, and 0x20 delimiter.
+- Revision ranges and DTB offsets in the DTBH area:
+  - rev00: 0..0, offset 2,048, allocation 114,688 bytes.
+  - rev01: 1..1, offset 116,736, allocation 114,688 bytes.
+  - rev02: 2..2, offset 231,424, allocation 114,688 bytes.
+  - rev03: 3..255, offset 346,112, allocation 114,688 bytes.
+- The boot header declares the DTBH area as 460,800 bytes. The following 288 bytes are outside that declared area and begin with `SEANDROIDENFORCE`; they must not be mistaken for the DTBH header.
+- FDT blobs begin at the record offsets above; their declared FDT sizes are smaller than the 114,688-byte record allocations, which include page padding.
+
+This corrects the earlier provisional FDT offsets and the mistaken 288-byte header description. The exact table structure and revision metadata are now directly decoded from the stock image. Samsung S-BOOT's precise matching behavior and the physical tablet's revision remain unverified.
