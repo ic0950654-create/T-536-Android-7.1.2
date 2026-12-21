@@ -201,3 +201,26 @@ References:
 - No partition-size values may be entered in BoardConfig until the actual AVG5 PIT is parsed and independently cross-checked.
 
 No firmware was downloaded or extracted in this investigation. No device connection, ADB, Odin, flashing, or partition operation was performed.
+
+
+## CSC archive PIT-content evidence strengthened — 2026-12-22
+
+A second exact AVG5 listing confirms the KOO CSC child archive filename and 29.36 MB listed size:
+`CSC_KOO_T536KOO1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip`.
+The SamFW page exposes AP, BL and CSC child archives but does not expose their individual MD5 values in the retrieved table.
+
+Independent Samsung-firmware extraction references describe the PIT as commonly stored inside the ordinary CSC `.tar.md5` archive and demonstrate extracting the CSC TAR and locating a `.pit` member. A Samsung Members discussion also describes inspecting a copied CSC archive and notes that PIT presence is common but not universal. This supports the method, not the contents of this particular AVG5 archive.
+
+Evidence classification update:
+- Exact SM-T536 KOO AVG5 CSC archive name and listed size: corroborated by the exact-model firmware listing.
+- General method (inspect ordinary CSC TAR for PIT): supported by multiple independent guides/discussion.
+- PIT actually present in this exact AVG5 CSC archive: **still unverified**; no archive bytes have been obtained or inspected.
+- PIT binary/hash/partition entries/capacities and APD1 equivalence: **unverified**.
+
+The correct next host-side task is now narrowly defined: obtain the exact CSC archive, preserve/hash it, inspect its TAR contents offline, and parse a discovered PIT read-only. Do not use HOME_CSC as a substitute; the indexed exact package currently exposes the ordinary `CSC_KOO_...` member. No Odin/device/repartition operation is part of this task.
+
+References:
+- Exact AVG5 CSC child archive listing: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
+- Samsung CSC PIT extraction method: https://www.droidviews.com/extract-samsung-pit-file-from-firmware/
+- Independent CSC/PIT extraction explanation: https://droidwin.com/extract-pit-file-from-samsung-firmware-unbrick-guide/
+- Samsung Members discussion of CSC PIT presence and inspection: https://stg-r1.community.samsung.com/t5/%EA%B8%B0%ED%83%80/%EC%98%A4%EB%94%98/m-p/39773973
