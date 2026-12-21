@@ -113,3 +113,23 @@ The pinned `matisse10wifi_00_defconfig` was inspected from the downloaded source
 These are kernel configuration selections, not proof that the corresponding physical components on every T536 revision match. Camera sensor IDs, touch controller, Wi-Fi chipset, Bluetooth firmware, display panel, GPU userspace blobs, and vendor HAL compatibility still require exact stock firmware / device confirmation.
 
 The defconfig is a Samsung vendor kernel configuration. It is not yet a LineageOS 14.1-ready kernel configuration. A port will need a controlled config diff, toolchain compatibility check, SELinux bootarg correction, and successful compile/boot validation.
+
+
+## Built Image.gz inspection and stock CLD module vermagic comparison (2026-12-21)
+
+The successful kernel build artifact (GitHub Actions artifact ID `17430943867`) was downloaded and inspected. Unlike the small summary-only artifact from an earlier run, this 5.82 MB artifact contains the actual `out/arch/arm64/boot/Image.gz` (5,826,543 bytes), build log and summary. The image SHA-256 is `9b1b8b755ae0a8afdb43ad95aa43cc25a08b06ade47176f00ca3d72b205f9737`.
+
+Embedded kernel strings identify the built kernel as:
+```
+Linux version 3.18.14-g0b788fd1-dirty ... #1 SMP PREEMPT Mon Dec 21 11:12:05 UTC 2026
+3.18.14-g0b788fd1-dirty SMP preempt mod_unload modversions aarch64
+```
+
+The exact stock AVG5 `qca_cld_wlan.ko` metadata reports vermagic:
+```
+3.18.14-11698733 SMP preempt mod_unload modversions aarch64
+```
+
+**Result: the stock CLD module is not directly load-compatible with this baseline kernel build as-is.** The release strings differ (`-11698733` vs `-g0b788fd1-dirty`). Both advertise AArch64 and modversions, but matching architecture/config flags do not erase the vermagic release mismatch. The stock module must not be copied and assumed loadable. A matching CLD source/module rebuild or a deliberately validated kernel release/config compatibility route is required. The current build artifact contains Image.gz only; it does not contain the rebuilt `qca_cld_wlan.ko`, a complete modules tree, or an Android 10 boot image.
+
+This is a useful negative compatibility result, not a boot test. No module was loaded and no tablet was modified.
