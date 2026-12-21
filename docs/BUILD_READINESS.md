@@ -792,3 +792,10 @@ References checked:
 - Samsung SM-T536 support/download page: https://www.samsung.com/sec/support/model/SM-T536NZWAKOO/
 
 Current gate: exact release identity is corroborated, but the full firmware bytes and checksum are not yet locally verified. Vendor extraction remains blocked.
+
+
+## AVG5 AP/BL/CSC package-member cross-check — 2026-12-22
+
+The exact SM-T536/KOO AVG5 package index exposes three child archives: AP (listed 1.31 GB), BL (1.13 MB) and CSC (29.36 MB). The combined package listing publishes MD5 `002ed3d2cb766483ba0105ae48ab2717`; individual child MD5 values are not exposed in the retrieved table. The child list does not include a PIT entry. An older APD1 archive is separately indexed with `MATISSE10WIFI_KOR_OPEN.pit`, but APD1 partition geometry must not be assumed identical to AVG5.
+
+This is public package-index metadata only. No archive was downloaded, no checksum was independently verified, and no PIT binary was parsed. The vendor and partition gates remain blocked. Details are in `docs/SM_T536_ANDROID10_VENDOR_EXTRACTION_PLAN.md`.
