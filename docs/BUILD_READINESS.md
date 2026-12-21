@@ -589,3 +589,14 @@ A follow-up call-site and preprocessor-path audit refines the earlier WLAN block
 - Revised finding: no missing CNSS function has yet been proven to be a required external symbol for the selected qcacld SDIO build path. The candidate CNSS platform driver remains board-specific and must not be transplanted.
 - This reduces the apparent CNSS API blocker but does not establish driver compatibility. Native SDIO APIs, device IDs, firmware/MAC/NVRAM, module build and runtime remain unresolved.
 - Detailed report commit: `1eff5a0aeb899bfd9655e874f6908112adafbb1a`.
+
+
+### WLAN SDIO registration-path comparison (2026-12-21)
+
+- The T536 kernel uses a legacy CNSS API: no-argument `cnss_wlan_register_driver(void)`, with legacy OOB/boarddata/time exports.
+- The candidate qcacld SDIO HIF has a separate `CONFIG_CNSS && HIF_SDIO` path requiring `struct cnss_sdio_wlan_driver` and a newer registration contract absent from T536's header. Do not enable this path on T536.
+- Candidate qcacld also supports a native Linux `struct sdio_driver` path when `CONFIG_CNSS` is absent. Its in-kernel Kbuild sets `WLAN_OPEN_SOURCE=1`, allowing compatibility fallbacks for platform-only helpers.
+- T536 defconfig has `CONFIG_CNSS_SDIO=m` and `CONFIG_WCNSS_MEM_PRE_ALLOC=y`; `CONFIG_CNSS` is not set in the source defconfig. Confirm generated config at compile time.
+- Candidate's QCA9377 SDIO ID table looks relevant, but macro expansion must be checked against the tablet's observed `0271:0701` ID.
+- This identifies a plausible native-SDIO compile experiment while preserving T536's existing CNSS platform driver. It is not yet a build result or a working Wi-Fi port.
+- Detailed report commit: `71b2ec3a7c074169a4f1cc1ae2b337f2ebf45d0a`.
