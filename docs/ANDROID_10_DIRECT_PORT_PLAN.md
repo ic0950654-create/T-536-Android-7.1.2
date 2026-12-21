@@ -566,3 +566,24 @@ be copied.
 
 No LineageOS source checkout was synced, no active device/product makefiles
 were enabled, and no product configuration or Android build was run.
+
+
+## Architecture decision reconciliation — 2026-12-22
+
+Earlier notes in this document described 32-bit userspace as the conservative
+candidate. Subsequent source comparison found that both the SM-T580
+Exynos7870 LineageOS 17.1 product and the newer exact-device T536 product
+use `core_64_bit.mk`; the T580 Android 10 BoardConfig specifies ARM64
+primary ABI, ARM32 secondary ABI and 64-bit Binder. The T536 stock AVG5
+system's Samsung HALs are 32-bit, and its stock init uses `zygote32`.
+
+The current working hypothesis is therefore **64-bit Android system with
+32-bit compatibility**, rather than a 32-bit-only product. This is not yet
+a final decision: Android 10's exact build rules, 32-bit HAL service
+packaging, binder transport, linker namespaces and vendor ELF dependencies
+must be checked together. The ARM64 kernel and its 32-bit compatibility
+support remain the baseline.
+
+Until that validation is complete, architecture values in BoardConfig remain
+commented. Do not interpret either earlier 32-bit-only notes or the newer
+64-bit hypothesis as a tested build configuration.
