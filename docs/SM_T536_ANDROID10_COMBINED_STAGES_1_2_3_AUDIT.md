@@ -204,3 +204,16 @@ Verified from the artifact:
 - The artifact explicitly contains paths and hashes only; proprietary binary files are not included. This does not provide a usable vendor-blob directory or prove Android 10 HAL compatibility.
 
 This improves the reproducible stock inventory evidence for Stage 1 and the dependency map for Stages 2–3, but does not close the remaining gates. In particular, the artifact contains no PIT binary, no partition geometry, and no complete proprietary binary set. No active product configuration or Android 10 boot image is approved by this inspection.
+
+
+## Additional ABI and hardware-module evidence from the extracted stock inventory (2026-12-21)
+
+A focused second pass over the downloaded inventory/ELF metadata adds these verified observations:
+
+- Stock Android build properties identify Android 6.0.1 / SDK 23, fingerprint `samsung/matisse10wifikx/matisse10wifikx:6.0.1/MMB29K/T536KXU1AVG5:user/release-keys`, and userspace ABI list `armeabi-v7a,armeabi`.
+- The device-specific stock HAL candidates are present in the inventory: `audio.primary.universal7870.so`, `sensors.universal7870.so`, `gralloc.exynos5.so`, and `hwcomposer.exynos5.so`. Their ELF metadata identifies them as 32-bit ARM shared objects. This is strong evidence for the stock 32-bit HAL/userspace path, but not proof that these Android 6 HALs can run unchanged on Android 10.
+- Stock Bluetooth vendor candidate `libbt-vendor.so` is also a 32-bit ARM shared object.
+- The inventory contains `lib/modules/qca_cld/qca_cld_wlan.ko`; ELF metadata identifies it as an AArch64 relocatable kernel module. This confirms a stock CLD WLAN module candidate exists in the system image, but does not by itself prove it is the active module on the physical device or resolve the previously observed WLAN source/ID discrepancy.
+- The firmware AP component manifest lists `boot.img`, `recovery.img`, `system.img`, and `modem.bin`; the downloaded audit artifact contains the system-image inventory and metadata only, not the complete AP/BL/CSC binaries or proprietary blob payloads.
+
+Engineering impact: retain the stock 32-bit HAL candidate set for Android 10 compatibility analysis; do not infer that Android 10 must use 32-bit-only userspace solely from Android 6 stock. Keep kernel/module architecture separate from userspace ABI decisions. Stage 2 still needs an explicit Android 10 ABI strategy and verified blob dependency closure. Stage 3 still needs module-to-kernel compatibility and runtime WLAN confirmation.
