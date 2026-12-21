@@ -767,3 +767,29 @@ Using the previously recorded stock AVG5 values and 2,048-byte page alignment:
 - This calculated component end exactly matches the previously recorded AVG5 DTBH offset, 16,887,808.
 
 This is a consistency check using the recorded header component sizes, not a fresh parse of the original boot.img. It supports the layout calculation implemented in the inspector but does not prove the bootloader's DTBH search/validation behavior.
+
+
+## Integrated boot image + DTBH inspector — 2026-12-22
+
+Added `tools/inspect_t536_boot_image.py`. It composes the legacy Android boot
+header inspector and Samsung DTBH v2 structural inspector: it locates DTBH
+magic candidates after the page-aligned kernel/ramdisk/second-stage region,
+derives a candidate DTBH block length from its header/table, and validates
+the isolated block without changing the original boot image. Invalid
+candidates are reported separately. Exit status 0 means at least one
+candidate passed structural checks; status 2 means no candidate passed.
+
+Added synthetic integration tests in `tests/test_inspect_t536_boot_image.py`
+for DTBH block-length derivation, invalid DTBH version rejection, and
+legacy-image trailing candidate offset. The automated workflow now includes
+both the integrated script and its tests.
+
+The new workflow run for commit `f8f9fc435cf0ed696cb3ecb4841396e96a4be123`
+was observed queued at the time this note was written; its final result must
+be checked before calling the integration tests passed. The prior standalone
+inspector test run `50921381418` completed successfully.
+
+No actual AVG5 boot image was reprocessed in this change. The synthetic tests
+validate parser mechanics only, not the actual Samsung DTBH block, signature,
+S-BOOT behavior, DTB revision choice, or device boot. No ROM image was
+produced and no device was changed.
