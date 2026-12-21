@@ -117,3 +117,25 @@ The older APD1 KOO repair archive is publicly indexed with a `MATISSE10WIFI_KOR_
 No download or checksum verification was performed. No AP/BL/CSC archive, PIT, or proprietary binary was copied into the project. Do not use Odin or any repartition option. The next meaningful evidence step is to obtain the exact AVG5 archive and independently verify its MD5/SHA-256, then inspect AP contents offline; PIT geometry remains a separate gate.
 
 Source: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5 (package metadata and child-file table, inspected 2026-12-22).
+
+
+## AVG5 CSC PIT-content evidence boundary — 2026-12-22
+
+A fresh exact-filename search reconfirmed the SamFW index for
+SM-T536/KOO/T536KXU1AVG5 and its listed CSC child archive
+`CSC_KOO_T536KOO1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip`
+(29.36 MB). The public child-file table still exposes only the archive name
+and listed size; it does not expose an internal TAR member listing or confirm
+a PIT file inside that CSC archive. The fact that some Samsung CSC packages
+may contain PIT data is only a general format lead, not proof for this exact
+AVG5 package.
+
+Therefore the prior plan to inspect CSC offline remains conditional on
+obtaining the exact archive. Do not state that the CSC contains a PIT until
+its contents have actually been listed and any PIT binary parsed. No archive
+was downloaded, no checksum was verified locally, and no PIT was acquired or
+parsed in this follow-up. No device connection, ADB, flashing or partition
+write was performed.
+
+Source: SamFW exact AVG5 package index, inspected 2026-12-22:
+https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
