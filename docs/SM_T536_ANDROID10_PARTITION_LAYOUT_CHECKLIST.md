@@ -69,3 +69,55 @@ copy sizes or dynamic-partition settings from another Samsung tablet.
 - No active BoardConfig or Android 10 fstab has been created.
 - No partition has been written, resized, formatted or flashed.
 - No flashable ROM, boot image or recovery image exists yet.
+
+
+## PIT provenance investigation update — 2026-12-21
+
+A model-specific PIT filename is now corroborated by multiple public listings:
+
+1. A Korean SM-T536 firmware package listing identifies
+   `T536KXU1APD1_KOO1APD1` and explicitly lists
+   `MATISSE10WIFI_KOR_OPEN.pit` as an archive member, together with AP,
+   BL and CSC tar.md5 files. The package is identified as SM-T536, KOO,
+   Android 6.0.1. Source:
+   https://www.service-gsm.net/Samsung/T536/T536KXU1APD1_KOO1APD1.zip/
+2. A separate firmware-support forum post gives the same PIT filename
+   inside a Korea KOO SM-T536 APD1 repair package. Source:
+   https://www.gem-flash.com/vb/threads/527273
+3. A separate PIT index maps SM-T536 specifically to
+   `MATISSE10WIFI_KOR_OPEN.pit`, while listing different PIT filenames
+   for SM-T530/T535 and other regional variants. Source:
+   https://www.mymobitips.com/2022/04/samsung-pit-files-download.html
+4. Samsung's official update history identifies APD1 as an SM-T536
+   Android 6.0.1 update dated 2016-04-15. Source:
+   https://doc.samsungmobile.com/SM-T536/000191170327/kor.html
+
+### Evidence classification
+
+- PIT filename ↔ SM-T536/KOO/APD1 archive membership: corroborated by
+  public archive inventories.
+- PIT binary integrity, exact bytes, partition entries, capacities,
+  block sizes and offsets: **not verified**. No PIT binary was downloaded
+  or parsed in this investigation.
+- APD1 PIT ↔ later AVG5 partition-layout equivalence: **not verified**.
+  APD1 is an older firmware build; its PIT must not be assumed identical
+  to the partition map on the AVG5 target without comparison.
+- Therefore all partition-size and offset fields in BoardConfig remain
+  unresolved. No PIT should be supplied to repartitioning tools and no
+  image-size variables should be populated from these filename listings.
+
+### Safe acceptance procedure once a binary is obtained
+
+1. Preserve the original archive and record its source URL, file size and
+   SHA-256 before extraction.
+2. Extract only the PIT as a file; do not load it into Odin or use any
+   repartition option.
+3. Parse it offline with a read-only PIT parser and record the PIT header,
+   entry count, partition names, identifiers, binary type, device type,
+   block size, block count and byte capacity.
+4. Cross-check the resulting table against exact SM-T536 stock AP/BL/CSC
+   image contents and the preserved AVG5 by-name inventory.
+5. Treat any discrepancy between APD1 and AVG5 as unresolved until a
+   matching AVG5 PIT or stronger device evidence is found.
+
+No device-side operation was performed. The project remains non-flashable.
