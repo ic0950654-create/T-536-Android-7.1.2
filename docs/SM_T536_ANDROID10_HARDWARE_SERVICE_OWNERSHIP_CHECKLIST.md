@@ -102,3 +102,35 @@ partition assumptions until matching model/firmware evidence is available.
 - No HAL service has been enabled by this document.
 - No Android 10 build has been started and no flashable image exists.
 - No tablet partition, bootloader, recovery, firmware or user data was changed.
+
+
+## 7. Exact AVG5 HAL binaries now identified (2026-12-21)
+
+The preserved AVG5 system audit artifact `17438534170` supplies exact
+paths, ELF metadata and SHA256 hashes (not proprietary binary contents).
+
+| Family | Exact stock module | ELF / SHA256 prefix | Key dependency or observation |
+|---|---|---|---|
+| Audio primary | `/system/lib/hw/audio.primary.universal7870.so` | ELF32 ARM / `55666160…` | tinyalsa, tinycompress, audioroute, audio-ril, Samsung processing and NXP preprocessing |
+| Audio policy | `/system/lib/hw/audio_policy.default.so` | ELF32 ARM / `f3f86798…` | Legacy audio policy module; audio_policy.conf and audio_effects.conf exist |
+| Sensors | `/system/lib/hw/sensors.universal7870.so` | ELF32 ARM / `f65c5c53…` | Device-specific Exynos 7870 sensor module; exact sensor/node mapping remains open |
+| Bluetooth HAL | `/system/lib/hw/bluetooth.default.so` | ELF32 ARM / `a8e5362c…` | Legacy HAL depends on libpower and Samsung/BT support libraries |
+| Bluetooth vendor | `/system/lib/libbt-vendor.so` | ELF32 ARM / `df47c303…` | Separate vendor transport/support library; controller identity still unverified |
+| Power | `/system/lib/hw/power.exynos5.so` | ELF32 ARM / `f792385a…` | Device-specific Exynos power module |
+| GPS | `/system/lib/hw/gps.default.so` | ELF32 ARM / `346472f6…` | SONAME identifies Samsung T0EVO Light; hardware/runtime status still unverified |
+
+These files establish that exact-device legacy HAL modules exist. They do
+not prove Android 10 HIDL compatibility, VINTF registration, SELinux access,
+or runtime operation. In particular, do not create Android 10 manifest
+entries or init services from filenames alone. Audio's libaudio-ril dependency
+does not prove this Wi-Fi SKU has cellular hardware.
+
+The candidate dependency-path inventory contains no matching device-specific
+`/system/lib64/hw` versions of these modules. This is useful support for the
+provisional ELF32 primary-userspace path, but it is not a complete ABI proof.
+
+Next evidence required: inspect audio policy/effects configuration and
+mixer paths; correlate sensor HAL with exact kernel sensor nodes; identify
+Bluetooth UART/rfkill/controller and firmware; then select Android 10
+service interfaces and SELinux rules. No proprietary files were copied and
+no service was activated.
