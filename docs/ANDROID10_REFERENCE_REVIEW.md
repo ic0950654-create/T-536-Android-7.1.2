@@ -52,3 +52,16 @@ Useful implementation clues in that Android 15 tree:
 ## Current safety state
 
 No tablet partition, bootloader, recovery, or firmware has been changed. No Android 10 boot image, recovery, OTA, or installable ROM has been produced. This repository remains research/scaffold material only.
+
+
+## HWC audit result from completed artifact — 2026-12-21
+
+Downloaded and inspected the completed artifact from workflow run `50795190821` (artifact `17433659971`). The HWC report confirms:
+- ELF32 little-endian ARM shared object.
+- HWC1 device callback exports, including `exynos5_open`, `exynos5_prepare`, `exynos5_set`, `exynos5_registerProcs`, `exynos5_query`, `exynos5_eventControl`, and `exynos5_getDisplayConfigs`.
+- The module imports Android's `hwcHasApiVersion(const hwc_composer_device_1*, uint32_t)`.
+- It depends on Exynos-specific display/resource-manager classes and Android `String8`.
+
+Important limitation: this artifact still contains only an ELF format header under the disassembly heading; no ARM instructions were emitted. Therefore the exact HWC API minor version remains unknown. The corrected workflow version now installs `binutils-arm-linux-gnueabi` and records section headers and ARM disassembly, but its latest run (`50795721079`) was still in progress when this note was written. Do not claim HWC1.1+ support until the actual version assignment is identified.
+
+This confirms the legacy HWC1 architecture but does not prove Android 10 adapter acceptance. Gralloc/mapper, ION, Mali EGL/GLES and Exynos private dependencies remain separate blockers.
