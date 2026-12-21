@@ -25,7 +25,7 @@ def make_fdt(hw_rev):
     offsets = {}
     for name in names:
         offsets[name] = len(strings)
-        strings += name.encode() + b"\\0"
+        strings += name.encode() + bytes([0])
 
     def prop(name, value):
         return (
@@ -33,14 +33,14 @@ def make_fdt(hw_rev):
             + value + bytes((-len(value)) % 4)
         )
 
-    structure = struct.pack(">I", 1) + b"\\0" + bytes(3)
+    structure = struct.pack(">I", 1) + bytes([0]) + bytes(3)
     structure += prop("model_info-chip", struct.pack(">I", 7870))
-    structure += prop("model_info-platform", b"android\\0")
-    structure += prop("model_info-subtype", b"samsung\\0")
+    structure += prop("model_info-platform", b"android" + bytes([0]))
+    structure += prop("model_info-subtype", b"samsung" + bytes([0]))
     structure += prop("model_info-hw_rev", struct.pack(">I", hw_rev))
     structure += prop("model_info-hw_rev_end", struct.pack(">I", hw_rev))
-    structure += prop("compatible", b"samsung, MATISSE10 WIFI KOR OPEN\\0samsung,exynos7870\\0")
-    structure += prop("model", f"Samsung MATISSE10 WIFI KOR rev{hw_rev:02d} board based on Exynos7870\\0".encode())
+    structure += prop("compatible", b"samsung, MATISSE10 WIFI KOR OPEN" + bytes([0]) + b"samsung,exynos7870" + bytes([0]))
+    structure += prop("model", f"Samsung MATISSE10 WIFI KOR rev{hw_rev:02d} board based on Exynos7870".encode() + bytes([0]))
     structure += struct.pack(">II", 2, 9)
 
     off_mem = 40
