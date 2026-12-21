@@ -74,3 +74,12 @@ The SamFw package listing exposes these child archive names and approximate size
 - The listing does not show a separate CP child archive for this Wi-Fi tablet package.
 
 This is web listing metadata only. The archives have not been downloaded, their contents have not been listed locally, and no boot/recovery image or PIT has been extracted. Do not infer exact image names, sizes, or partition capacities from these archive sizes. Next inspection requires the actual verified archive files and read-only extraction.
+
+
+## Archive-content access check — 2026-12-21
+
+- Rechecked the SamFw listing. It confirms the AP, BL, and CSC child archive names and listed sizes, but the page's download controls require an interactive download/login flow.
+- The web research environment could not retrieve the archive bytes; therefore no claim is made about the actual contents of AP/BL/CSC.
+- Samsung's public update-history page confirms only the software release metadata; it does not expose the firmware archive for direct inspection.
+- Result: boot.img, recovery.img, DTB, PIT, and partition capacities remain unverified. Do not create device configuration values from archive filenames or package sizes.
+- To continue binary inspection, the actual package must be downloaded locally from a trusted source and supplied as an uploaded file. Until then, work is limited to source/document research; no tablet-side action or flashing is needed.
