@@ -1,0 +1,84 @@
+# SM-T536 APF4 public stock dump — boot, DTB, WLAN and storage cross-check
+
+Date: 2026-12-21
+Target: SM-T536 / matisse10wifikx
+Reference firmware: T536KXU1APF4 (Android 6.0.1, MMB29K)
+Active target remains AVG5 (T536KXU1AVG5) → Android 10 / LineageOS 17.1 candidate.
+
+## Source and trust boundary
+
+Public dump repository: https://github.com/Exynos7870-labs/samsung_matisse10wifikx_dump
+Branch: `matisse10wifikx-user-6.0.1-MMB29K-T536KXU1APF4-release-keys`
+README identifies exact model codename, Android 6.0.1, fingerprint ending T536KXU1APF4 and ABI `armeabi-v7a,armeabi`.
+
+This is an exact-model public dump, but it is APF4, not the active AVG5 baseline. Its contents are reference-only until binary and configuration equivalence with AVG5 is checked. The dump is not a signed Samsung AP/BL/CSC package and does not provide PIT geometry.
+
+## Newly confirmed APF4 inventory
+
+The repository's `all_files.txt` contains 2,453 inventory entries. Relevant entries include:
+
+- `boot.img`: 17,279,264 bytes
+- `recovery.img`: 17,938,720 bytes
+- `bootimg/00_kernel`: 16,820,224 bytes
+- `bootimg/01..04_dtbdump...`: four DTB files
+- `boot/ramdisk/init.wifi.rc`
+- `boot/ramdisk/fstab.samsungexynos7870`
+- `system/lib/modules/qca_cld/qca_cld_wlan.ko`: 6,051,024 bytes
+- `system/etc/firmware/qwlan30.bin`: 599,080 bytes
+- `system/etc/firmware/qwlan30_ibss.bin`: 557,516 bytes
+- `system/etc/firmware/utf30.bin`: 360,612 bytes
+- `system/etc/firmware/otp30.bin`: 24,917 bytes
+- `system/etc/firmware/utfbd30.bin`: 8,124 bytes
+- `system/etc/firmware/bdwlan30.bin`: 8,124 bytes
+- `system/etc/firmware/wlan/qcom_cfg.ini`: 16,086 bytes
+- `system/etc/firmware/wlan/WCNSS_cfg.dat`: 10,234 bytes
+- `system/lib/libkeymaster1.so`, `libsoftkeymasterdevice.so`, and `system/lib/hw/gatekeeper.exynos7870.so` are listed.
+
+The inventory establishes file names and recorded sizes only. It does not provide file hashes, binary content, firmware compatibility with AVG5, or proof that the active device uses every listed file.
+
+## WLAN init behavior found in APF4
+
+The APF4 `boot/ramdisk/init.wifi.rc` shows:
+
+- On boot, it inserts `/lib/modules/cnss_sdio.ko`.
+- It sets `wifi.interface wlan0`.
+- It creates `/efs/wifi` and applies permissions to `/efs/wifi/.mac.info`.
+- It starts a `macloader` service.
+- It defines legacy wpa_supplicant, p2p_supplicant, dhcpcd and hostapd services.
+
+This is stronger evidence that the legacy CNSS SDIO platform module and a separate MAC provisioning path are part of this APF4 software stack. It does not prove the exact module/firmware set is interchangeable with AVG5 or suitable for Android 10. Do not transplant this legacy init file unchanged.
+
+The APF4 fstab uses second-stage/legacy-style mount behavior and lists SYSTEM, CACHE, USERDATA, EFS, HIDDEN, removable SD and USB paths. USERDATA is ext4 with `encryptable=footer`. These APF4 entries are not a source of AVG5 partition capacities and do not resolve Android 10 encryption compatibility.
+
+## DTB observation
+
+APF4 contains four separately named Korean open-market MATISSE10 WIFI DTB candidates (00–03). The rev03 DTS reports:
+- model: Samsung MATISSE10 WIFI rev03 board based on Exynos7870
+- compatible: `samsung,exynos7870`
+- hardware revision: 3
+
+This independently supports the four-candidate DTB family already found in AVG5 research. It does not establish the physical PCB revision in the user's tablet or bootloader DTB selection.
+
+## Comparison with current AVG5 evidence
+
+- AVG5 boot image, DTBH table and four candidate DTBs were independently parsed in the existing project evidence.
+- Existing AVG5 system audit records the 32-bit QCA CLD WLAN module path and its vermagic, but does not include the proprietary firmware payload.
+- APF4 gives a useful list of likely firmware/config filenames and legacy init behavior, but there is no verified byte-for-byte comparison against AVG5.
+- The APF4 stock dump does not list a PIT binary at repository root and its public file inventory is not a partition table.
+
+## Impact on Stage 4/5
+
+This evidence improves the WLAN and boot-reference inventory, but it does not clear the full-ROM build gate. Still missing:
+1. Exact AVG5 AP/BL/CSC extraction or equivalent checksum-verified proprietary payloads.
+2. Exact Korean SM-T536 PIT binary parsed offline; actual partition capacities and offsets.
+3. Active Android 10 product/device files and pinned LineageOS 17.1 source manifest.
+4. Android 10 kernel integration, correct DTB/boot image packaging and verified module dependency closure.
+5. AVG5 WLAN firmware, board data and per-device MAC source verified against the exact AVG5 CLD module.
+6. Keymaster/gatekeeper/TEE and userdata encryption strategy validated for Android 10.
+7. Host-side ROM artifacts before Stage 5 static validation can begin.
+
+No binary from APF4 was imported into the Android 10 tree, no proprietary file was copied, no module was built, and no tablet operation or flashing was performed.
+
+## Decision
+
+Use APF4 only as an exact-model reference source. Do not treat APF4 as AVG5, do not copy its WLAN firmware or init file into the target tree, and do not infer PIT sizes from boot/recovery file sizes.
