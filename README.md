@@ -60,3 +60,7 @@ The repository began with Android 7.1.2 research. The active goal is now a **dir
 
 ## Contribution rule
 Every source, patch, and binary must record its origin, exact device compatibility, license, and verification status. Unverified files must never be presented as flashable.
+
+
+## Firmware source verification boundary
+The Samsung update-history page confirms the exact KOO AVG5 release metadata. A third-party firmware index publishes a matching package identifier and MD5, but the archive has not yet been downloaded and that MD5 has not been independently checked. The firmware is therefore identified but not yet locally verified or approved for extraction. See [build readiness](docs/BUILD_READINESS.md) for the source and verification notes.
