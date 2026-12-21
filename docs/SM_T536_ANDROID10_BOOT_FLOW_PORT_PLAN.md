@@ -856,3 +856,28 @@ A second reference, LineageOS android_hardware_samsung lineage-18.1 dtbhtool/dtb
 Important Samsung legacy header detail: the 32-bit little-endian word at boot-image byte offset 40 is the DTBH byte-size field, not a modern Android header-version field. The exact AVG5 value is 460,800, matching both the DTBH block length and preserved boot-header metadata. The host inspector now parses this field and the integrated inspector requires the DTBH candidate to start at the component-end offset and its structurally derived length to equal the header-declared DTBH size. It separately reports the suffix byte count and prefix.
 
 CI: synthetic parser suite run 50922380138 completed successfully after the header-field and test-fixture updates. This remains host-side structural validation; no signature verification, S-BOOT acceptance, ROM packaging, or device boot is claimed.
+
+
+## Exact AVG5 DTB root selector audit — 2026-12-22
+
+The preserved exact AVG5 boot image was reopened from artifact 17421315347 and its four DTBH payloads were parsed as flattened device trees. This time the FDT root-node properties were read directly from the actual AVG5 DTB bytes, rather than inferred from the APF4 source dump.
+
+All four actual AVG5 DTBs report:
+- root `model_info-chip = 7870` (hex `0x1ebe`)
+- `model_info-platform = "android"`
+- `model_info-subtype = "samsung"`
+- per-entry `model_info-hw_rev` and `model_info-hw_rev_end` exactly match the corresponding DTBH entry
+- root compatible begins with `samsung, MATISSE10 WIFI KOR OPEN NN` and includes `samsung,exynos7870`
+- root model names the corresponding MATISSE10 WIFI KOR revision.
+
+Exact revision results:
+- entry 0: model rev00, range 0..0
+- entry 1: model rev01, range 1..1
+- entry 2: model rev02, range 2..2
+- entry 3: model rev03, range 3..255
+
+The chip number is consistent with the Exynos 7870 DTBH generator's FDT-to-entry conversion: the DTS cell is 0x1ebe, decimal 7870. The platform/subtype text values are mapped by the inspected generator to DTBH numeric codes 0x50a6 and 0x217584da respectively.
+
+This is now direct evidence that the four selector records embedded in the exact AVG5 image agree with the four FDT root selectors. It still does not identify the physical tablet's hardware revision or prove which entry S-BOOT selects at runtime.
+
+The host inspector has been extended to parse the FDT header and root `model_info-*` properties, compare those values against each DTBH entry, and reject a mismatch. Synthetic FDT fixtures and a mismatch-rejection test were added. The latest CI run for these changes is pending; do not mark this parser enhancement as passed until the run completes successfully.
