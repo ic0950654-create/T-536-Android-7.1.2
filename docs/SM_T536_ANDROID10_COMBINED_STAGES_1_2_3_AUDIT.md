@@ -318,3 +318,11 @@ This is a source-defconfig audit, not a complete proof of the compiled kernel co
 - Stage 3 gains a concrete Android kernel feature gap list and an explicit config-artifact evidence limitation.
 - No kernel config was changed and no new kernel image was built in this audit.
 - Stages 1–3 remain open; the missing cgroup options and WLAN source/module mismatch are among the major Stage 3 integration blockers.
+
+
+
+## Follow-up: tracked kernel `.config` provenance check (2026-12-21)
+
+A follow-up check found a root-level `.config` file in the pinned kernel repository. Its Git blob SHA is exactly the same as the device defconfig file's Git blob SHA: `072ddda4289b0c700a6be78a3bbf2e20d9a5af31`. The contents and size also match. Therefore this tracked `.config` is a copy of the source defconfig, not independent evidence of the post-`make defconfig` generated build configuration.
+
+This does not change the feature matrix above. The real build output's `out/.config` remains unverified because it was not included in the previous Actions artifact. To close this evidence gap, a future kernel CI run must explicitly copy the generated file to a non-hidden artifact path (for example `kernel-config.txt`) before artifact upload, and then compare it against the source defconfig. No kernel setting has been changed in this follow-up.
