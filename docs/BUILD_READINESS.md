@@ -558,3 +558,11 @@ Updated blockers:
 4. Sync/pin the full Android 10 source tree, perform a reproducible host ROM build, and validate artifacts before planning supervised device testing.
 
 No tablet-side action or flash occurred. ROM build remains not started and no flashable artifact exists.
+
+
+### CNSS SDIO API cross-check (2026-12-21)
+
+- Exact T536 kernel `include/net/cnss.h` and `drivers/net/wireless/cnss/cnss_sdio.c` expose the CNSS SDIO API family used by the kernel's `CONFIG_CNSS_SDIO` path.
+- Public Exynos7870 qcacld-2.0 candidate explicitly selects SDIO HIF and includes `<net/cnss.h>` in CNSS-enabled code. This improves the candidate's relevance: the source trees share a CNSS SDIO integration model.
+- Still no proof of compatibility: candidate is Linux 3.18.140 / Tab A6, T536 is Samsung 3.18.14. Full symbol/signature/struct/CRC diff and firmware/NVRAM match remain required. No source imported and no module compiled.
+- Latest detailed report commit: `f8cb5c0eba11ecbed0d29f50391938fd11b93cac`.
