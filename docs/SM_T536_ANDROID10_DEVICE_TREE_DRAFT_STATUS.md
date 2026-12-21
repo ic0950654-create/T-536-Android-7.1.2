@@ -268,3 +268,14 @@ target defconfig and board DTS. It is still not runtime proof: exact DTB
 selection, SDIO binding, the previous `ar6k_wlan` / `0271:0701`
 observation, and the matching CLD module/firmware set remain open.
 No DTS, driver, module, firmware or init file was changed.
+
+
+## WLAN and init-fragment follow-up (2026-12-21)
+
+Created docs/SM_T536_ANDROID10_WIFI_AND_INIT_FOLLOWUP.md.
+
+Public examples associate SDIO ID 0271:0701 and ar6k_wlan with Qualcomm Atheros/QCA9377-related systems, but those examples are from unrelated products and do not identify the SM-T536 hardware. The target's exact defconfig, DTS, stock init.wifi.rc and preserved system module evidence continue to make Qualcomm CNSS/CLD the leading intended software path. Runtime module binding, physical chip identity, module aliases/dependencies and firmware pairing remain unresolved.
+
+The preserved AVG5 ramdisk CPIO lacks init.fac.rc and init.remove_recovery.rc even though the main init imports those names. A log from another Exynos7870 device also shows an unresolved init.fac.rc import, but that cannot establish the SM-T536 system-image contents. Search the exact AVG5 system image evidence before deciding whether either import is needed.
+
+No ADB command was run, no device files or partitions were changed, and no Android 10 ROM or boot image was built.
