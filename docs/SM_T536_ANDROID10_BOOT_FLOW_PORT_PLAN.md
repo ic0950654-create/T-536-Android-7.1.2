@@ -272,3 +272,40 @@ This also confirms the current kernel build CI success does not establish
 DTBH or Android boot-image packaging. The build pipeline still has no
 verified T536 Android 10 boot-image generation step. No source was copied,
 no helper was executed and no image was generated.
+
+
+
+## Pinned T536 DTS input audit — 2026-12-22
+
+A complete recursive tree scan of the pinned kernel commit
+`0b788fd1dbe22efd0e6b72cceae503dae53cc92b` found all four exact Korean
+open-market T536 DTS inputs and their shared include files:
+
+- `exynos7870-matisse10wifi_kor_open_00.dts`
+- `exynos7870-matisse10wifi_kor_open_01.dts`
+- `exynos7870-matisse10wifi_kor_open_02.dts`
+- `exynos7870-matisse10wifi_kor_open_03.dts`
+- shared `exynos7870-matisse10wifi_common.dtsi`
+
+Their root metadata declares chip 7870, hardware revision ranges 0–0,
+1–1, 2–2 and 3–255 respectively, and compatible entries naming MATISSE10
+WIFI KOR OPEN revisions 00–03 plus `samsung,exynos7870`. This makes the
+pinned kernel's DTS files a stronger source candidate than importing
+foreign DTBs. The public generator's alphabetical scan of `.dtb` filenames
+would order zero-padded revision filenames 00, 01, 02, 03, but that order
+still must be checked against AVG5's actual entry table.
+
+The shared DTSI contains legacy bootargs including
+`androidboot.selinux=disabled`. It must not be carried into Android 10;
+Android 10 SELinux policy/enforcement must be designed independently.
+The DTSIs also include board-specific memory and reserved-memory
+declarations, which require a separate Android10 kernel/firmware
+compatibility review; no DTB changes are authorized by this audit.
+
+The four DTS inputs are present in the pinned kernel, but the DTBH helper
+is absent. A safe future test can compile these DTS files using the pinned
+kernel's own DTC/build system in an isolated worktree, then feed the output
+DTBs to a separately reviewed DTBH generator. Do not use the public
+reference script unchanged because it assumes a foreign fixed toolchain
+path and deletes files in its output directory. No DTS was compiled and no
+DTB/DTBH/boot image was generated in this step.
