@@ -6,7 +6,7 @@ Last updated: 2026-12-21
 
 ## Current state
 - Documentation: prepared.
-- Kernel candidate: located, source-reviewed at a basic level; not built.
+- Kernel candidate: exact source/config/toolchain baseline successfully built to Image.gz in a kernel-only CI probe; Android 10 integration not built.
 - Device tree: non-buildable templates only.
 - Vendor blobs: none collected or approved.
 - Boot image parameters: unknown.
@@ -22,7 +22,7 @@ Last updated: 2026-12-21
 | Architecture | Stock ABI properties and vendor ELF classes | Pending |
 | Boot format | Header, page size, offsets, DTB arrangement | Pending |
 | Partitions | Exact names, sizes, filesystem types | Pending |
-| Kernel | Source/config/toolchain match and successful host build | Pending |
+| Kernel | Pinned source/config/toolchain successfully produced Image.gz in CI; Android 10 integration/DTB packaging still pending | Partial |
 | Device tree | Complete Android 10 product and board config | Pending |
 | Vendor | Compatible HALs/blobs with provenance and license | Pending |
 | Recovery | Verified stock restore path | Pending |
@@ -395,3 +395,22 @@ The active goal is now a direct Android 10 port for SM-T536 (`matisse10wifikx`),
 - [ ] Verify complete stock restore procedure before any device-side test.
 
 Current release state remains **not flashable**. No Android 10 ROM, recovery or boot image has been built. No tablet partitions or firmware have been changed.
+
+
+## Kernel-only baseline build result — 2026-12-21
+
+The pinned Linux 3.18.14 kernel source commit
+`0b788fd1dbe22efd0e6b72cceae503dae53cc92b` and
+`matisse10wifi_00_defconfig` successfully built `Image.gz` in the
+preserved CI probe artifact `17430943867`. Recorded SHA-256:
+`9b1b8b755ae0a8afdb43ad95aa43cc25a08b06ade47176f00ca3d72b205f9737`.
+The log completed normally and contains no warning/error/fatal/undefined
+reference matches. See
+`docs/SM_T536_ANDROID10_KERNEL_BUILD_BASELINE_STATUS.md`.
+
+This upgrades only the kernel-source build gate to partial/pass for the
+pinned baseline. It does not make the Android 10 product buildable: there
+is still no active device tree, BoardConfig, product makefile, complete
+vendor set, verified PIT/partition geometry, Android 10 init/SELinux,
+DTBH-aware boot-image output or ROM ZIP. The CI artifact preserves the log
+and hash, not the Image.gz binary. Nothing was flashed.
