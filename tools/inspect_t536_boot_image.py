@@ -44,7 +44,9 @@ def derive_dtbh_length(data: bytes, offset: int, page: int) -> int:
     marker = struct.unpack_from("<I", data, table_end)[0]
     if marker != 0:
         raise ValueError("DTBH end marker is not zero")
-    payload_start = ((marker_end + page - 1) // page) * page
+    # DTBH entry offsets are relative to the start of the DTBH block, not
+    # absolute offsets within the enclosing Android boot image.
+    payload_start = ((header.size + count * entry.size + 4 + page - 1) // page) * page
     expected_offset = payload_start
     for index in range(count):
         values = entry.unpack_from(data, offset + header.size + index * entry.size)
