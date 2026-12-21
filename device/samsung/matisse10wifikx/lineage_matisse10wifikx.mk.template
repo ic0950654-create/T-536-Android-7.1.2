@@ -1,0 +1,10 @@
+# TEMPLATE ONLY — NOT A BUILD CONFIGURATION
+# Rename and activate only after the device tree is complete.
+
+PRODUCT_NAME := lineage_matisse10wifikx
+PRODUCT_DEVICE := matisse10wifikx
+PRODUCT_BRAND := samsung
+PRODUCT_MODEL := SM-T536
+
+# PRODUCT_MANUFACTURER, inherited product makefiles,
+# packages, overlays, and vendor dependencies remain unverified.
