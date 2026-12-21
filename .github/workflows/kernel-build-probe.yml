@@ -1,0 +1,83 @@
+name: SM-T536 pinned kernel build probe
+
+on:
+  push:
+    paths:
+      - ".github/workflows/kernel-build-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel-build:
+    runs-on: ubuntu-22.04
+    container:
+      image: ubuntu:18.04
+    timeout-minutes: 90
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            git ca-certificates build-essential bc bison flex \
+            libssl-dev libncurses5-dev python python2.7 perl rsync
+
+      - name: Fetch exact-device kernel source at pinned commit
+        run: |
+          git clone https://github.com/moooonje/matisse10wifikx_kernel.git kernel
+          cd kernel
+          git checkout 0b788fd1dbe22efd0e6b72cceae503dae53cc92b
+          test "$(git rev-parse HEAD)" = "0b788fd1dbe22efd0e6b72cceae503dae53cc92b"
+
+      - name: Fetch pinned-family Android AArch64 GCC 4.9 toolchain
+        run: |
+          git clone --depth=1 --branch lineage-19.1 \
+            https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9.git toolchain
+          test -x toolchain/bin/aarch64-linux-android-gcc
+          toolchain/bin/aarch64-linux-android-gcc --version
+
+      - name: Configure exact-device defconfig
+        run: |
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-"
+          make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" matisse10wifi_00_defconfig
+          test -s out/.config
+          grep -E 'CONFIG_(SOC_EXYNOS7870|CNSS_SDIO|QCOM_WIFI|TOUCHSCREEN_FTS7|SECURITY_SELINUX)=' out/.config || true
+
+      - name: Build baseline kernel only (not Android 10 patched)
+        run: |
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-"
+          make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" -j2 Image.gz 2>&1 | tee kernel-build.log
+          test -s out/arch/arm64/boot/Image.gz
+
+      - name: Record build outputs
+        if: always()
+        run: |
+          {
+            echo "kernel_source_commit=$(git -C kernel rev-parse HEAD 2>/dev/null || echo unavailable)"
+            echo "defconfig=matisse10wifi_00_defconfig"
+            echo "target=Image.gz"
+            if test -f out/arch/arm64/boot/Image.gz; then
+              sha256sum out/arch/arm64/boot/Image.gz
+              file out/arch/arm64/boot/Image.gz
+            else
+              echo "Image.gz not produced"
+            fi
+          } | tee kernel-build-summary.txt
+
+      - name: Upload kernel build logs and summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-t536-kernel-build-probe
+          path: |
+            kernel-build.log
+            kernel-build-summary.txt
+            out/.config
+            out/arch/arm64/boot/Image.gz
+          if-no-files-found: warn
+          retention-days: 14
