@@ -279,3 +279,11 @@ Public examples associate SDIO ID 0271:0701 and ar6k_wlan with Qualcomm Atheros/
 The preserved AVG5 ramdisk CPIO lacks init.fac.rc and init.remove_recovery.rc even though the main init imports those names. A log from another Exynos7870 device also shows an unresolved init.fac.rc import, but that cannot establish the SM-T536 system-image contents. Search the exact AVG5 system image evidence before deciding whether either import is needed.
 
 No ADB command was run, no device files or partitions were changed, and no Android 10 ROM or boot image was built.
+
+## Preserved AVG5 system inventory cross-check (2026-12-21)
+
+Re-downloaded audit artifact 17429540845 and inspected its system file inventory. Exact stock paths include lib/modules/qca_cld/qca_cld_wlan.ko, bdwlan30.bin, bdwlan32.bin, qwlan30.bin, WCNSS_cfg.dat and qcom_cfg.ini. This corroborates a Qualcomm CLD/WLAN software payload in the stock system, alongside the ramdisk's cnss_sdio.ko insertion and the target DTS CNSS node. Exact runtime module binding and firmware requests remain unverified.
+
+The indexed /system path list did not contain init.fac.rc or init.remove_recovery.rc. These files remain unresolved because the audit artifact is a path inventory, not a complete search of every partition or boot-time source. No raw module/firmware binaries were present in this artifact.
+
+No device commands or changes were made; no Android 10 build or flashable image exists.
