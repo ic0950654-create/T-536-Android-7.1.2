@@ -241,3 +241,18 @@ No active BoardConfig, device.mk, product registration, fstab or service configu
 A second-pass download of Actions artifact `17430943867` corrected an earlier artifact inventory assumption: this 5.82 MB artifact does include the actual baseline `Image.gz` (SHA-256 `9b1b8b755ae0a8afdb43ad95aa43cc25a08b06ade47176f00ca3d72b205f9737`), plus build log and summary. The image's embedded release is `3.18.14-g0b788fd1-dirty`; its vermagic string is `3.18.14-g0b788fd1-dirty SMP preempt mod_unload modversions aarch64`.
 
 The stock AVG5 CLD WLAN module's vermagic is `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`. These strings differ, so the stock binary module is **not directly compatible as-is** with this kernel build, despite both being AArch64 and advertising the same listed module flags. The artifact does not include a rebuilt CLD module or full modules tree. A matching module source/build or validated compatibility route is a required Stage 3 task. This is static artifact analysis only; no module load or tablet-side test occurred.
+
+
+## QCA CLD source availability check in the pinned device kernel (2026-12-21)
+
+The pinned kernel repository `moooonje/matisse10wifikx_kernel` at commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` was inspected at its actual `drivers/net/wireless` directory and exact device defconfig.
+
+Findings:
+- The wireless directory contains `cnss/cnss_sdio.c` and `cnss_prealloc.c`, and the defconfig enables `CONFIG_CNSS_SDIO=m` and `CONFIG_WCNSS_MEM_PRE_ALLOC=y`.
+- The defconfig also sets `CONFIG_BT_QCA9377=y`, but this is a Bluetooth-side setting and must not be mistaken for a built Qualcomm WLAN CLD host driver.
+- The pinned kernel tree does **not** contain a `qcacld` / `qca_cld_wlan` driver source directory. The `cnss_sdio.c` component is the CNSS platform/SDIO support layer; by itself it is not the full CLD WLAN host driver.
+- The wireless directory has a Broadcom `bcmdhd` source tree, which is not a substitute for the Qualcomm CLD driver.
+
+Engineering decision: there is currently no in-tree source in this pinned kernel repository from which to rebuild the exact stock `qca_cld_wlan.ko`. The earlier vermagic mismatch therefore cannot be solved merely by changing a version string. A correctly licensed, matching QCA CLD source package (or a different verified WLAN driver path for the actual hardware) is a missing Stage 3 input. Do not attempt to load the stock module against the current kernel, and do not fabricate a replacement module. Qualcomm source/firmware licensing must also be respected.
+
+This inspection is static repository/config analysis. It did not change the tablet, load a driver, or validate Wi-Fi at runtime.
