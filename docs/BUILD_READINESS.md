@@ -682,3 +682,9 @@ References: Samsung `https://doc.samsungmobile.com/SM-T536/000191170327/kor.html
 - Exact-device newer tree packages Keymaster HIDL 3.0 implementation/service and declares the 3.0 interface. Its SELinux tree contains hal_keymaster_default and gatekeeperd policy files.
 - The inspected exact-device proprietary-files.txt has no entries whose filenames mention keymaster, gatekeeper, secure_storage, TrustZone or TEE; this is not proof that no secure-world dependency exists, only that the inspected extraction manifest does not enumerate one under those names.
 - Gatekeeper's hardware implementation and the Keymaster 3.0 backing/TEE chain are not traced. APF4 security binaries remain reference-only; no payload reuse is approved.
+### APF4/newer-tree MobiCore startup comparison — 2026-12-21
+
+- APF4 stock init.rc actively starts `mcDriverDaemon` with Trustonic/MobiCore trusted-application payloads and defines Gatekeeper daemon startup; it creates `/data/app/mcRegistry` and `/efs/TEE`.
+- The newer exact-device SM-T536 reference still lists MobiCore payloads and TEE policy, but its inspected init.samsung.rc comments out both `start mobicore` and the `service mobicore` stanza. Do not copy APF4 startup commands into Android 10 by assumption.
+- The focused AVG5 system audit contains no matching Keymaster/Gatekeeper/MobiCore entries, but it is not a complete secure-world or AP/BL/CSC inventory; absence is not established.
+- Android 10 secure-world startup, Keymaster 3.0 backing, Gatekeeper, trusted-application hashes/provenance and T536 kernel TEE interface remain unresolved. Encryption and hardware-backed lock-screen security are not approved for the target.
