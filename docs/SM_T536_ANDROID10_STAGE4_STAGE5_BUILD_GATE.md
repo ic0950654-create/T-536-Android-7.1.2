@@ -330,3 +330,37 @@ target without version-specific evidence and validation.
 No source files from the newer tree were copied into the project target.
 No active Android10 device configuration was created. No firmware was
 downloaded; no device/ADB/Odin/flash/partition operation was performed.
+
+
+## Android 10 device-template field audit — 2026-12-22
+
+The current repository templates were re-read directly:
+- `BoardConfig.mk.template`
+- `device.mk.template`
+- `lineage_matisse10wifikx.mk.template`
+- `AndroidProducts.mk.template`
+- `fstab.samsungexynos7870.template`
+- `init.matisse10wifikx.rc.template`
+
+### Fields with reliable identity evidence
+- Product identity candidate: `matisse10wifikx`, Samsung SM-T536, Exynos7870.
+- Stock userspace ABI: 32-bit ARM (`armeabi-v7a`, `armeabi`).
+- Kernel architecture: ARM64, with 32-bit compatibility support in the pinned kernel baseline.
+- Stock init uses `ro.zygote=zygote32`.
+- Stock boot image observations already recorded: legacy boot image v0 style, 2048-byte page, base/offset evidence from the preserved boot image audit.
+- Stock block-device by-name root: `/dev/block/platform/13540000.dwmmc0/by-name/`.
+- Stock fstab names SYSTEM, CACHE, USERDATA, EFS and HIDDEN, but its Android 6 mount flags are not accepted as Android 10-ready.
+
+### Do not activate yet
+1. **Userspace architecture:** 32-bit-only product is a candidate, not a final decision. Resolve Android 10 branch support, vendor ABI/dependencies, binder configuration and framework build rules before choosing `TARGET_ARCH`.
+2. **Kernel/boot packaging:** stock offsets and DTB observations are useful evidence, but Android 10 boot image generation, DTB append/placement, cmdline and recovery packaging still need a reproducible parser/build comparison.
+3. **Partitions:** no exact AVG5 PIT has been parsed. Do not set partition sizes, offsets or image-fit limits.
+4. **Fstab:** do not carry over Android 6 `verify` or `encryptable=footer` options without Android 10 fs_mgr, encryption and recovery validation. First-stage mount design is unresolved.
+5. **Init/services:** do not copy stock Wi-Fi supplicant services or bulk sysfs permissions. Reconcile Android 10 Wi-Fi HAL/supplicant ownership, module load path, firmware, device nodes and SELinux labels.
+6. **Packages/vendor:** no verified AVG5 proprietary payload exists in the vendor tree. Keep product package list and vendor makefiles unpopulated.
+7. **SELinux/VINTF:** active policy and manifest must be derived from the chosen Android 10 branch and verified T536 interfaces, not copied from Android 15.
+
+### Current conclusion
+The templates contain a useful inventory of evidence and unknowns, but are correctly still templates. Promoting them to active build files now would require guesses in architecture, boot packaging, partition geometry, mount/encryption, service ownership and vendor dependencies. Stage 2 therefore remains a research/template stage, not an active device configuration. Stage 4 remains blocked before full ROM build; Stage 5 remains not started.
+
+No active product files were created, no vendor blobs copied, and no device-side operation performed.
