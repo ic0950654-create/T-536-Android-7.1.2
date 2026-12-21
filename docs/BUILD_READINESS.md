@@ -700,3 +700,14 @@ The earlier readiness note saying the focused AVG5 system audit had no Keymaster
 ### Run 7 generated kernel config: Trustonic TEE options preserved — 2026-12-21
 
 Downloaded and inspected run-7 artifact ID `17444893501`. Its generated `kernel-config.txt` confirms `CONFIG_TRUSTONIC_TEE=y`, `CONFIG_TRUSTONIC_TEE_LPAE=y`, `CONFIG_TZ_ICCC=y`, and `CONFIG_SECURE_OS_CONTROL=y`; `CONFIG_TRUSTONIC_TRUSTED_UI` remains disabled. Thus the successful kernel compile probe retains the Trustonic TEE/ICCC support required by the AVG5 architecture at config level. Runtime secure-world and Android 10 HAL/encryption compatibility remain untested.
+### Android 10 Exynos7870 Trustonic/Keymaster reference found — 2026-12-22
+
+Inspected `gonicdroid/android_device_samsung_universal7870-common` branch `lineage-17.1`, a Samsung Exynos7870 Android 10-era common tree. It explicitly documents Android 10 MobiCore/Trustonic, Keymaster 3.0 and Gatekeeper 1.0 components.
+
+- Its `init.mobicore.rc` starts `mcDriverDaemon`, creates EFS TEE directories, and loads a selected set of trustlets. Its file contexts label `/dev/mobicore`, `/dev/mobicore-user` and `/dev/s5p-smem`.
+- Its proprietary manifest includes Keymaster 3.0 service/implementation blobs, Samsung Keymaster support libraries, Trustonic libraries/trustlets and `gatekeeper.exynos7870.so`.
+- Its common product config packages Gatekeeper HIDL 1.0 but comments out generic Keymaster service packaging because Keymaster is supplied by vendor prebuilt blobs from `m10lte`.
+- Its VINTF manifest declares both standard Keymaster 3.0 and Samsung `vendor.samsung.security.skeymaster@3.0`; this Samsung extension has its own SELinux hwservice label.
+- Its Gatekeeper SELinux policy allows the HAL to store `gk_context_*` in `/efs/TEE`.
+
+This is a close SoC-family Android 10 reference, not an exact T536 binary source. Do not copy its blobs/trustlets or init policy. It improves the architecture candidate but does not prove compatibility with T536 AVG5 secure-world provisioning. T536 Keymaster3/Gatekeeper runtime and FDE/FBE remain open blockers.
