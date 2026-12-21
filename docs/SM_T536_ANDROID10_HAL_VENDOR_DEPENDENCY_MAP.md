@@ -232,16 +232,22 @@ source has now added stronger evidence; see
 
 - Sensor: `CONFIG_SENSORS_K2HH=y`; driver
   `drivers/sensors/k2hh.c`; rev03 DTS declares `k2hh-i2c@1D` on
-  `i2c@138D0000`. This supports a K2HH accelerometer path, not an
-  assumption that gyro/proximity/light sensors are present.
+  `i2c@138D0000`, with X/Y/Z axes mapped 0/1/2 and all negated. The
+  driver uses `/efs/FactoryApp/accel_calibration_data`. The other
+  optical/proximity/grip/magnetic/heart-rate options in this sensor family
+  are disabled in the target defconfig. This supports the accelerometer
+  path but does not prove the absence of any unrepresented hardware.
 - Audio: common DTS sound card is `samsung,universal7870-rt5659`;
   rev03 declares RT5659 at I2C 0x1b and a COD3026X node at 0x04.
   Defconfig enables the Universal7870 RT5659 machine driver and RT5659
   codec; COD3026X machine-card options are disabled. RT5659 is therefore
   the best-supported machine-driver candidate in this kernel config.
-- Bluetooth: rev03 DTS says `qca,qca6174`, while defconfig enables
-  `CONFIG_BT_QCA9377=y`. This is an unresolved identity/config mismatch.
-  No final controller model or firmware variant is selected.
+- Bluetooth: the apparent QCA6174/QCA9377 mismatch is clarified. The
+  `CONFIG_BT_QCA9377` option builds a legacy RFKILL/power-control driver
+  whose OF table explicitly accepts `qca,qca6174`; the option name alone
+  does not identify the radio. The generic HCI UART driver is disabled in
+  this defconfig, so the complete HCI transport and firmware request path
+  remain unresolved. No firmware variant is selected.
 - Revision: stock boot DTBH rev03 reports hw revision 3, and the kernel tree
   contains a corresponding `kor_open_03.dts`. This pairing is suggestive,
   not proof of the physical PCB revision or bootloader DT selection.
