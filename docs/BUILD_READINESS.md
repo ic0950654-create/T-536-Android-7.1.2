@@ -741,3 +741,15 @@ Require a real build artifact, then verify archive integrity, expected product/d
 Added `.github/workflows/android10-rom-build-gate.yml` (commit `fbfccec78018e4630e29a2e3a15b9050c0310177`). It checks for the required active SM-T536 Android 10 product files and at least one vendor payload file. If prerequisites are missing, it stops before attempting an expensive LineageOS/AOSP sync or compile and writes the blockers to the Actions summary.
 
 This is intentionally a **preflight guard**, not a ROM build workflow. It has been committed and its contents re-read from GitHub, but no Actions execution or ROM compilation is claimed.
+
+
+## ROM preflight execution result — 2026-12-22
+
+The newly added preflight workflow was automatically executed on push:
+- Workflow run: `50829556640`
+- Job: `preflight` (`156872943669`)
+- Checkout: success
+- Prerequisite check: failed as intended
+- No full Android source sync or ROM compile was attempted.
+
+This confirms the guard is active and catches the current missing product/vendor prerequisites. It is not a failed ROM build because the ROM build stage is deliberately not present or entered.
