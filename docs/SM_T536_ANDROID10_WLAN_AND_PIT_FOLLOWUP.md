@@ -54,3 +54,11 @@ No partition capacities, offsets, block counts, or flash instructions are derive
 - Full ROM build and runtime validation: not started.
 
 No tablet operation, unlock, wipe, repartition, recovery change, or flash was performed.
+
+
+## Additional source revision and packaging checks
+
+- The inspected qcacld branch commit is `89a279d8cd8d2a1e6a9bfd984de059a5aa2d8055`; its commit message identifies the imported driver as CodeLinaro `4.0.11.213V`.
+- Its parent kernel Makefile reports Linux `3.18.140`, versus the T536 pinned `3.18.14` Samsung kernel. The qcacld Android.mk supports kernel-version labels 3.18/4.4, but its platform-selection logic lists Qualcomm MSM/APQ platforms; the Exynos SDIO build path in Kbuild is a separate explicit configuration. Therefore an Android product integration file cannot simply be copied as-is.
+- The repository's firmware_bin directory contains `WCNSS_qcom_cfg.ini` and a USB-specific variant. The inspected generic config includes hard-coded example MAC addresses and is not approved for T536. No matching T536 firmware/calibration equivalence has been established.
+- The candidate source provides a real path to begin source-level diff/porting, but its imported revision is newer and kernel APIs/vendor hooks may differ. The complete tree license status still requires review; one file header cannot establish the license of every file.
