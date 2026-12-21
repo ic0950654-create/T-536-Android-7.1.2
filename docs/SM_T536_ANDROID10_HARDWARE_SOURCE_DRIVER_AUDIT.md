@@ -16,7 +16,10 @@ The exact kernel source tree contains:
 The target `matisse10wifi_00_defconfig` enables `CONFIG_SENSORS_K2HH=y`.
 The rev03 device tree `exynos7870-matisse10wifi_kor_open_03.dts` declares
 an I2C device at address `0x1D`, compatible `k2hh-i2c`, on controller
-`i2c@138D0000`. It supplies an interrupt GPIO, regulator and axis mapping.
+`i2c@138D0000`. It supplies an interrupt GPIO, regulator and axis mapping;
+X/Y/Z are mapped 0/1/2 and all three axes are negated. The driver identifies
+itself as vendor STM, model K2HH, and uses the legacy calibration file
+`/efs/FactoryApp/accel_calibration_data` (20 samples for calibration).
 The driver identifies its model as K2HH and exposes an input device.
 
 This is strong source evidence for an accelerometer path. The stock system
@@ -54,23 +57,33 @@ The stock AVG5 image contains `audio.primary.universal7870.so`,
 mixer/policy files have not yet been audited. Do not choose a mixer file or
 port routes until board revision and init/property selection are verified.
 
-## 3. Bluetooth: unresolved QCA model mismatch
+## 3. Bluetooth: power-control path clarified; HCI transport unresolved
 
 The rev03 DTS declares:
 - `compatible = "qca,qca6174"`
 - BT_EN, BT_WAKE and BT_HOST_WAKE GPIOs
-- UART1 pin configuration for the Bluetooth transport.
+- Bluetooth power-control GPIOs and pinctrl state.
 
-However, the target kernel defconfig enables `CONFIG_BT_QCA9377=y`.
-The stock system also contains `bluetooth.default.so`, `libbt-vendor.so`
-and multiple NVM/rampatch TLV firmware candidates.
+The earlier apparent QCA6174/QCA9377 mismatch is **not sufficient evidence
+of two different controller identities**. The defconfig symbol
+`CONFIG_BT_QCA9377=y` builds `drivers/bluetooth/bluetooth-power.c`;
+its Kconfig help describes this as a QCA9377 RFKILL/power driver, while
+the driver's OF match table explicitly accepts both `qca,ar3002` and
+`qca,qca6174`. Thus the option name is a misleading legacy label for
+the power-control component, and the DTS compatible is accepted by that
+driver.
 
-These are conflicting model clues: DTS says QCA6174 while defconfig selects
-a QCA9377-related option. The stock firmware file variants do not resolve
-the identity. Do not select a Bluetooth firmware pair, set a final model
-property, or activate a vendor service until the board DTS, kernel driver
-meaning, stock init, firmware request names and physical controller evidence
-are reconciled.
+Important remaining gap: `CONFIG_BT_HCIUART` is disabled in the target
+defconfig, and the generic `hci_uart` object is therefore not built by
+`drivers/bluetooth/Makefile`. The current source audit has not yet found
+the complete HCI transport/controller driver path. The stock system contains
+`bluetooth.default.so`, `libbt-vendor.so` and multiple NVM/rampatch TLV
+firmware candidates, but filenames alone do not establish the exact radio
+variant, firmware pairing or request mapping.
+
+Do not select a Bluetooth firmware pair or activate a vendor service until
+the HCI transport, stock init, firmware request names and physical controller
+evidence are reconciled.
 
 ## 4. Revision matching caveat
 
@@ -89,7 +102,8 @@ is known.
 - Audio: base the first compatibility investigation on the RT5659 machine
   driver and its mixer routes; treat COD3026X as an additional declared codec
   node, not as the active machine driver.
-- Bluetooth: block final configuration on the QCA6174/QCA9377 discrepancy.
+- Bluetooth: the RFKILL power driver accepts the DTS QCA6174 compatible;
+  the HCI transport and firmware mapping remain unresolved.
 - No active device-tree files, VINTF declarations, init services or SELinux
   rules were created from this audit.
 - No proprietary binaries were copied. No Android 10 build was started.
@@ -98,10 +112,12 @@ is known.
 ## 6. Next evidence needed
 
 1. Inspect stock init and property files for selection of
-   `mixer_paths.xml` versus `mixer_paths_rev03.xml`.
-2. Obtain the actual mixer/policy file contents from the preserved stock
-   system extraction and compare controls to the RT5659 machine driver.
-3. Match the sensors HAL's device-node access to K2HH driver's input node and
-   confirm whether any other sensor drivers are enabled.
-4. Resolve QCA6174 vs QCA9377 with exact module aliases, source driver
-   implementation, firmware request mapping and stock controller evidence.
+   `mixer_paths.xml` versus `mixer_paths_rev03.xml`; current AVG5 artifact
+   is a path/hash/ELF inventory and does not contain configuration contents.
+2. Obtain the actual mixer/policy file contents from a complete stock system
+   extraction and compare controls to the RT5659 machine driver.
+3. Match the sensors HAL's device-node access to K2HH's input node and
+   calibration sysfs interface; the full runtime node name is not proven
+   from the current source snippets.
+4. Trace the Bluetooth HCI transport and firmware requests; do not treat
+   `CONFIG_BT_QCA9377` as proof that the radio is QCA9377.
