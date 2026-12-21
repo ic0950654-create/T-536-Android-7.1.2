@@ -395,3 +395,14 @@ The preserved boot artifact was parsed directly, including its fourth embedded F
 - Thus the mismatch is limited to those MFC heaps; it is not correct to say all Exynos reserved heaps are unmatched. Actual heap registration and whether stock graphics requests the MFC heaps remain unproven.
 
 The detailed report `docs/EXYNOS_ION_RESERVED_MEMORY_AUDIT.md` was corrected to include this exact FDT evidence. No DTB, kernel, or device setting was changed.
+
+
+### ION reserved-memory binding follow-up (source-level, not runtime proof)
+- Rechecked the exact pinned kernel source at `moooonje/matisse10wifikx_kernel` branch `primary`.
+- `matisse10wifi_00_defconfig` sets `CONFIG_SOC_EXYNOS7870=y`, `CONFIG_ION_EXYNOS=y`, and `CONFIG_ION_EXYNOS_OF=y`.
+- The Exynos ION Makefile explicitly selects `exynos_ion.o` for `CONFIG_SOC_EXYNOS7870=y`; `exynos_ion_v2.o` is selected only by the final `else` branch.
+- The common SM-T536 DTSI defines `mfc_fw` and `mfc_nfw` with `compatible = "exynos5433-ion,mfc_fw" / "exynos5433-ion,mfc_nfw"`.
+- The selected `exynos_ion.c` registers only `exynos8890-ion,` reserved-memory compatibles (crypto/vfw/vnfw/vstream/vframe/vscaler/gpu_crc/gpu_buffer); it does not register the DTSI's `exynos5433-ion,mfc_fw/mfc_nfw` names.
+- The unselected `exynos_ion_v2.c` does register `exynos5433-ion,` names including `mfc_fw` and `mfc_nfw`.
+- Therefore the source/config combination contains a concrete ION reserved-memory binding mismatch candidate. Do not call it a proven boot or graphics failure: exact compiled DTB selection, actual stock rev03 FDT, platform-device probe/heap behavior, and whether these MFC heaps are required by the Android 10 target remain to be verified.
+- No kernel source/config was changed. Do not switch Makefile branches or alter DT compatibles until the stock rev03 FDT and runtime dependency evidence are checked.
