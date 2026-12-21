@@ -9,8 +9,8 @@ TARGET_BOARD_PLATFORM := exynos7870
 # ARM64 with 32-bit COMPAT, 32-bit Binder and ashmem enabled.
 # Candidate only (NOT ENABLED):
 # TARGET_ARCH := arm
-# TARGET_ARCH_VARIANT := armv7-a-neon
-# FORCE_32_BIT := true
+# TARGET_ARCH_VARIANT := armv7-a-neon  # Cortex-A53 / ARMv8 DTS evidence
+# FORCE_32_BIT := true                  # Reference pattern; branch consumer TBD
 # Do not uncomment until the exact LineageOS 17.1 build tree is synced and
 # the 32-bit product mechanism, CPU features and vendor ABI are validated.
 # Do not set TARGET_2ND_ARCH to arm64 for this ELF32-only vendor baseline.
