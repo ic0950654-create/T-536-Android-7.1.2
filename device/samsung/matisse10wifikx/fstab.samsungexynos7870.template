@@ -1,29 +1,24 @@
 # RESEARCH DRAFT ONLY — NOT AN ACTIVE ANDROID 10 FSTAB
-# Source: preserved exact SM-T536 T536KXU1AVG5 stock ramdisk.
-# The following stock mount definitions were read from the original file.
+# Source: exact preserved SM-T536 T536KXU1AVG5 stock ramdisk.
 #
-# Stock block-device namespace:
+# Verified stock device path:
 # /dev/block/platform/13540000.dwmmc0/by-name/
 #
-# Stock partition/mount inventory:
-# SYSTEM   -> /system   ext4, ro, errors=panic; fs_mgr: wait,verify
-# CACHE    -> /cache    ext4, nosuid,nodev,noatime,noauto_da_alloc,discard,
-#                       journal_async_commit,errors=panic; wait,check
-# USERDATA -> /data     ext4, nosuid,nodev,noatime,noauto_da_alloc,discard,
-#                       journal_async_commit,errors=panic;
-#                       wait,check,encryptable=footer
-# EFS      -> /efs      ext4, defaults,rw; wait
-# HIDDEN   -> /preload  ext4, defaults; voldmanaged=preload:auto
+# Exact stock Android 6.0.1 entries:
+# /dev/block/platform/13540000.dwmmc0/by-name/SYSTEM   /system   ext4 ro,errors=panic wait,verify
+# /dev/block/platform/13540000.dwmmc0/by-name/CACHE    /cache    ext4 nosuid,nodev,noatime,noauto_da_alloc,discard,journal_async_commit,errors=panic wait,check
+# /dev/block/platform/13540000.dwmmc0/by-name/USERDATA /data     ext4 nosuid,nodev,noatime,noauto_da_alloc,discard,journal_async_commit,errors=panic wait,check,encryptable=footer
+# /dev/block/platform/13540000.dwmmc0/by-name/EFS      /efs      ext4 defaults,rw wait
+# /dev/block/platform/13540000.dwmmc0/by-name/HIDDEN   /preload  ext4 defaults voldmanaged=preload:auto
 #
-# Removable storage rules in stock:
-# SD:  /devices/13560000.dwmmc2/mmc_host/mmc*
-# USB: /devices/13600000.usb/13600000.dwc3/xhci-hcd.2.auto/usb*
+# Removable storage stock rules:
+# /devices/13560000.dwmmc2/mmc_host/mmc* -> vfat, voldmanaged=sdcard:auto
+# /devices/13600000.usb/13600000.dwc3/xhci-hcd.2.auto/usb* -> auto, voldmanaged=usb:auto
 #
-# IMPORTANT: These are Android 6.0.1 stock definitions, NOT Android 10-ready
-# flags. Do not copy verify/encryptable=footer blindly. Android 10 first-stage
-# mount, verified boot/AVB, userdata encryption and recovery design must be
-# decided for this exact legacy boot layout.
+# IMPORTANT: entries above are verified STOCK definitions, not Android 10
+# ready configuration. Do not copy verify/encryptable=footer blindly.
+# Android 10 first-stage mount, verified boot/AVB, userdata encryption,
+# recovery design and filesystem options must be decided for this exact device.
+# PIT sizes/offsets and image-fit limits are still unknown.
 #
-# PIT partition sizes/offsets and image-fit limits are not established here.
-# Do not activate this file until PIT and Android 10 fs_mgr compatibility are
-# independently verified.
+# Keep commented until PIT and Android 10 fs_mgr compatibility are verified.
