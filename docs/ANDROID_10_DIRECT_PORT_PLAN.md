@@ -455,3 +455,14 @@ Next graphics task: inspect Android 10 HIDL allocator/mapper/composer interfaces
 6. Validate images/partitions/boot chain and stock restore route before any controlled tablet test.
 
 No Android 10 kernel or ROM has been built. No boot/recovery/installer has been created and no tablet partitions have been changed.
+
+
+## WLAN exact-device identity resolved — 2026-12-21
+
+Reinspection of the existing AVG5 ELF audit artifact (without re-extracting the system image) found that the exact stock `qca_cld_wlan.ko` is AArch64 and embeds SDIO alias `sdio:c*v0271d0701*`, an exact match for the previously observed `0271:0701` ID. Its vermagic is `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`.
+
+The pinned kernel source is Linux 3.18.14 and its defconfig enables `CONFIG_MODVERSIONS`, `CONFIG_QCOM_WIFI`, and `CONFIG_CNSS_SDIO=m`. This strongly reconciles the prior runtime `ar6k_wlan` / `cnss_ar6k_wlan` naming with the stock Qualcomm CLD stack: the exact modalias, not the driver's displayed name, identifies the matching SDIO device. The source base version matches, but exact release suffix and symbol CRC compatibility remain unproven.
+
+Treat ramdisk `cnss_sdio.ko`, system `qca_cld_wlan.ko`, firmware/board data and Wi-Fi userspace as a coordinated stack. Do not enable ath6kl or replace the stock CLD driver based on the earlier name. Remaining WLAN gates are module symbol CRC/build identity, module load dependencies/order, runtime firmware/board-data selection, Android 10 Wi-Fi HAL/supplicant integration and SELinux/runtime testing.
+
+This is a major source/artifact-level reconciliation, not proof that Wi-Fi works on Android 10. No kernel configuration, proprietary binaries, or tablet contents were changed.
