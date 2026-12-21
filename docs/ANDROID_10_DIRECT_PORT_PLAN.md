@@ -353,3 +353,17 @@ The audit also corrected an earlier summary: the pinned compat source does conta
 Assessment: kernel-side 32-bit ION support is plausible for the stock graphics stack, but partial-sync use, exact call-site mapping, heap masks/reserved-memory layout, Android 10 allocator/mapper integration, and runtime behavior remain unresolved. This is not a runtime test and does not establish graphics compatibility.
 
 No Android 10 ROM, boot image or recovery was built. No tablet-side operation or flashing occurred; the tablet remains unchanged.
+
+
+## Exynos ION reserved-memory source/DTS audit — 2026-12-21
+
+A further read-only source comparison found an unresolved binding inconsistency; details are in `docs/EXYNOS_ION_RESERVED_MEMORY_AUDIT.md`.
+
+- The T536 defconfig selects `CONFIG_SOC_EXYNOS7870=y`, and the ION Makefile therefore selects `exynos_ion.o`, not `exynos_ion_v2.o`.
+- The common DTSI declares `exynos5433-ion,mfc_fw` and `exynos5433-ion,mfc_nfw` reserved-memory nodes.
+- The selected `exynos_ion.c` reserved-memory declarations match `exynos8890-ion,` region names and do not visibly register those `exynos5433-ion` nodes.
+- The alternative `exynos_ion_v2.c` does declare `exynos5433-ion` handlers, but is not selected by the current Exynos7870 Makefile branch.
+
+This is a source-level mismatch, not proof of a runtime fault. It may affect availability of contiguous/carveout ION heaps; the generic system heap may still be available. Before changing anything, compare the exact extracted AVG5 rev03 FDT and map stock graphics allocation heap masks/flags. Do not change reserved-memory compatible strings, heap IDs, or ION source selection without that evidence.
+
+No kernel modification/build, tablet-side test, partition write, or flash occurred.
