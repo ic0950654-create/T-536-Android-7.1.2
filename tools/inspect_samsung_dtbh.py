@@ -55,7 +55,7 @@ def parse_fdt_root_metadata(fdt: bytes) -> dict:
         token = struct.unpack_from(">I", structure, cursor)[0]
         cursor += 4
         if token == 1:  # FDT_BEGIN_NODE
-            end = structure.find(b"\\0", cursor)
+            end = structure.find(bytes([0]), cursor)
             if end < 0:
                 raise ValueError("unterminated FDT node name")
             node_name = structure[cursor:end]
@@ -80,7 +80,7 @@ def parse_fdt_root_metadata(fdt: bytes) -> dict:
             cursor += padded4(length)
             if nameoff >= len(strings):
                 raise ValueError("FDT property name offset is invalid")
-            name_end = strings.find(b"\\0", nameoff)
+            name_end = strings.find(bytes([0]), nameoff)
             if name_end < 0:
                 raise ValueError("unterminated FDT property name")
             if depth == 1:
@@ -108,7 +108,7 @@ def parse_fdt_root_metadata(fdt: bytes) -> dict:
         value = root_props.get(name)
         if value is None:
             return None
-        if not value.endswith(b"\\0"):
+        if not value.endswith(bytes([0])):
             raise ValueError(f"root property {name} is not NUL-terminated")
         return value[:-1].decode("ascii", errors="strict")
 
@@ -116,7 +116,7 @@ def parse_fdt_root_metadata(fdt: bytes) -> dict:
     compatible_list = []
     if compatible is not None:
         compatible_list = [part.decode("ascii", errors="strict")
-                           for part in compatible.rstrip(b"\\0").split(b"\\0")]
+                           for part in compatible.rstrip(bytes([0])).split(bytes([0]))]
 
     return {
         "model_info_chip": u32("model_info-chip"),
