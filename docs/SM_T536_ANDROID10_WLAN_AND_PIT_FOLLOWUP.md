@@ -145,3 +145,14 @@ A source-level comparison of the candidate's SDIO HIF registration path against 
 - First test the candidate open-source/native Linux SDIO path with `CONFIG_CNSS` absent, preserving the existing T536 CNSS platform driver and its board-specific power sequencing. Confirm the MMC enumeration/power-on relationship before considering runtime use.
 - This is a plausible source-build route, not a validated driver port. No source was imported, no module compiled, and no device test performed.
 - Remaining checks: exact SDIO ID macro expansion, T536 MMC/SDIO host configuration and DMA constraints, module Kbuild inclusion and symbol closure, firmware/boarddata/MAC files, and runtime power/suspend behavior.
+
+
+## 10. Exact QCA9377 SDIO ID match confirmed
+
+The candidate's native SDIO ID table has now been resolved against its macro definitions:
+- `MANUFACTURER_CODE = 0x0271`
+- `MANUFACTURER_ID_QCA9377_BASE = 0x0700`
+- The table includes `MANUFACTURER_ID_QCA9377_BASE | 0x1`, which expands to product ID `0x0701`.
+- This exactly matches the previously observed T536 SDIO ID `0271:0701`.
+
+This closes the static SDIO vendor/product-ID matching question for this candidate revision. It does not prove the firmware, board data, power sequence, probe, suspend/resume, or Wi-Fi operation is compatible.
