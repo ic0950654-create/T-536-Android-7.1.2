@@ -73,6 +73,9 @@ connectivity service should be enabled until these gaps are closed.
 ### Audio and sensors
 The AVG5 inventory confirms an ELF32 `audio.primary.universal7870.so`,
 `sensors.universal7870.so` and the accelerometer feature declaration.
+Stock init/file_contexts map the legacy accelerometer path to
+`/dev/accelerometer_sensor` and
+`/sys/class/sensors/accelerometer_sensor/*`.
 Kernel source confirms the Universal7870 RT5659 sound-card path and K2HH
 accelerometer driver. The sound-card codec phandles point to RT5659; the
 COD3026X node is not referenced by that card's codec array. The target
