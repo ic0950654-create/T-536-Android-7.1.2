@@ -95,3 +95,21 @@ Newly confirmed source details:
 The J7 2017 CM-14.1 reference BoardConfig was also read directly. It reports ARM 32-bit userspace with an ARM64 kernel, 2 KiB boot page size, separate DTB, J7-specific partition sizes and permissive SELinux. These are **J7-only reference values** and must not be copied to T536. The permissive SELinux setting must not be adopted.
 
 No boot header, partition geometry, exact device revision, or flashable image is validated by this source inspection.
+
+
+## Defconfig feature inventory from downloaded exact-device source (2026-12-21)
+
+The pinned `matisse10wifi_00_defconfig` was inspected from the downloaded source archive (not inferred from a different Exynos device). Confirmed settings include:
+
+- ARM64 kernel, 4 KiB page configuration (`CONFIG_ARM64_4K_PAGES=y`).
+- Android Binder IPC with 32-bit Binder compatibility enabled.
+- SELinux enabled and selected as the default security module in this defconfig (`CONFIG_DEFAULT_SECURITY_SELINUX=y`). This does not override the separate DTS bootarg that explicitly disables SELinux; both sources must be reconciled before building.
+- QCA9377 Bluetooth support enabled.
+- FTS7 and Atmel mXT1664 touchscreen drivers enabled.
+- Matisse10 camera platform selection enabled; SR544 and SR259 camera CIS objects selected.
+- Mali T83x / R7P0 GPU driver options enabled.
+- Exynos7870 display, media, MFC, camera, and DECON-related options are present.
+
+These are kernel configuration selections, not proof that the corresponding physical components on every T536 revision match. Camera sensor IDs, touch controller, Wi-Fi chipset, Bluetooth firmware, display panel, GPU userspace blobs, and vendor HAL compatibility still require exact stock firmware / device confirmation.
+
+The defconfig is a Samsung vendor kernel configuration. It is not yet a LineageOS 14.1-ready kernel configuration. A port will need a controlled config diff, toolchain compatibility check, SELinux bootarg correction, and successful compile/boot validation.
