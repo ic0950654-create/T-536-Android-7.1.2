@@ -223,3 +223,23 @@ Updated gates:
 | Samsung DTBH selection semantics | Pending |
 | Full dtc/libfdt round-trip and exhaustive source comparison | Pending |
 | Android 7.1.2 DTB/device-tree adaptation | Pending |
+
+
+## Exact AVG5 DTBH table decode — 2026-12-21
+
+The original stock boot image's DTBH container was decoded byte-for-byte:
+- Version 2; 4 records; Exynos chip code 7870; platform 0x50a6; subtype 0x217584da.
+- Record revision ranges: 0..0, 1..1, 2..2, and 3..255.
+- DTB offsets within the DTBH area: 2,048; 116,736; 231,424; 346,112 bytes.
+- Each record allocates 114,688 bytes; the table occupies a 2,048-byte aligned header area.
+- The earlier interpretation of a 288-byte DTBH header was incorrect. The 288 bytes after the boot-header-declared DTBH area are a separate trailing block beginning with SEANDROIDENFORCE.
+
+Status refinement:
+| Gate | Status |
+| --- | --- |
+| DTBH version, count, fields, record offsets and revision ranges | Directly decoded from AVG5 |
+| Intended mapping of record ranges to board DTS revisions | Strong match |
+| Exact S-BOOT matching/selection algorithm | Not independently verified |
+| Physical tablet hardware revision | Pending |
+
+See [DTB_REVISION_COMPARISON.md](DTB_REVISION_COMPARISON.md) and [AVG5_BOOT_ANALYSIS.md](AVG5_BOOT_ANALYSIS.md) for the corrected byte-level record table.
