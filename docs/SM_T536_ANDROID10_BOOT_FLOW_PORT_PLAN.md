@@ -881,3 +881,6 @@ The chip number is consistent with the Exynos 7870 DTBH generator's FDT-to-entry
 This is now direct evidence that the four selector records embedded in the exact AVG5 image agree with the four FDT root selectors. It still does not identify the physical tablet's hardware revision or prove which entry S-BOOT selects at runtime.
 
 The host inspector has been extended to parse the FDT header and root `model_info-*` properties, compare those values against each DTBH entry, and reject a mismatch. Synthetic FDT fixtures and a mismatch-rejection test were added. The latest CI run for these changes is pending; do not mark this parser enhancement as passed until the run completes successfully.
+
+
+The selector-metadata parser CI run `50923083010` subsequently completed successfully. The `unit-tests` job and the `Run synthetic DTBH parser tests` step both passed, including the FDT-root/DTBH selector mismatch rejection test. This is synthetic test coverage; the exact AVG5 root-property values were independently checked from the preserved boot artifact on the host as recorded above.
