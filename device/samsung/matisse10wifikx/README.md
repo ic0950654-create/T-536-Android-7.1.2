@@ -33,6 +33,14 @@ The active project target is Android 10 directly. Do not create intermediate And
 8. Create a complete Android 10 product/device configuration, init, fstab, sepolicy, overlays, and proprietary-files manifest.
 9. Verify a complete stock restore route before any device-side test.
 
+## Additional Android 10 preparation templates
+
+- `init.matisse10wifikx.rc.template`: init migration TODOs; no active services.
+- `fstab.samsungexynos7870.template`: verified partition-label inventory and unresolved mount TODOs; no active block paths.
+- `sepolicy/README.md`: SELinux policy requirements; no permissive policy or guessed allow rules.
+- `overlay/README.md`: resource overlay requirements; no guessed display values.
+- See `docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md` for verified values, unresolved items and build gates.
+
 ## Files in this scaffold
 
 - `BoardConfig.mk.template`: intentionally incomplete board settings.
