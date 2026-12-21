@@ -143,3 +143,16 @@ Reinspection of the existing AVG5 ELF metadata artifact (no system-image re-extr
 - Remaining checks: exact stock kernel build identity and symbol CRC compatibility; module dependencies/load order; selected firmware/board-data filenames; Android 10 Wi-Fi HAL/supplicant integration; SELinux and runtime bring-up.
 
 Do not enable ath6kl or substitute a generic upstream driver based on the earlier runtime name. No proprietary module was copied, no kernel config was changed, and no tablet contents were modified.
+
+## Secure-world, Keymaster, Gatekeeper and secure-storage follow-up — 2026-12-21
+
+The full AVG5 audit artifact path inventory and ELF metadata were rechecked. The exact AVG5 system image contains:
+- Trustonic/MobiCore payloads: `app/FFFFFFFF000000000000000000000001.drbin`, many `app/mcRegistry/*.tlbin`, `bin/mcDriverDaemon`, `etc/srm.bin`.
+- MobiCore libraries `lib/libMcClient.so` and `lib/libMcRegistry.so`.
+- Legacy key management: `lib/hw/keystore.exynos7870.so`, `lib/libkeymaster1.so`, `lib/libkeymaster_messages.so`, `lib/libtlc_tz_keystore.so`, and `lib/libtlc_comm.so`.
+- Gatekeeper: `bin/gatekeeperd`, `lib/hw/gatekeeper.exynos7870.so`, and `lib/libgatekeeper.so`.
+- Samsung secure storage: `bin/secure_storage_daemon`, `bin/secure_storage_pm`, `lib/libsecure_storage.so`, `lib/libsecure_storage_jni.so`, and `etc/secure_storage/**/ss_id` metadata.
+
+ELF metadata reports the inspected hardware keystore, Gatekeeper, MobiCore client and Trustonic bridge libraries as 32-bit ARM/EABI5. The Exynos keystore and Gatekeeper HALs both directly need `libMcClient.so`; `libtlc_tz_keystore.so` needs `libtlc_comm.so`, which itself needs `libMcClient.so`. This maps a concrete userspace dependency chain, but does not reveal the secure-world protocol or validate runtime operation.
+
+See the stage 4/5 build-gate report for exact SHA-256 values and preserved AVG5 ramdisk init service wiring. Never import `ss_id` contents, provisioning secrets, certificates or proprietary TEE payloads without verified provenance and explicit compatibility review. Android 10 Keymaster HIDL 3.0/Gatekeeper and FDE/FBE support remain unproven.
