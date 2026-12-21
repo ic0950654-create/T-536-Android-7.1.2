@@ -19,7 +19,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y cargo python3 e2fsprogs android-sdk-libsparse-utils file binutils kmod
+          sudo apt-get install -y cargo python3 e2fsprogs android-sdk-libsparse-utils file binutils binutils-arm-linux-gnueabi kmod
           cargo install --git https://github.com/topjohnwu/samloader-rs samloader
 
       - name: Download and verify exact KOO AVG5 AP archive
