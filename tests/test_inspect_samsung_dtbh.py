@@ -110,6 +110,22 @@ class InspectorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "selector metadata"):
             self.inspect_bytes(bytes(data))
 
+    def test_unexpected_entry_space_rejected(self):
+        data = bytearray(make_block())
+        values = list(INSPECTOR.ENTRY.unpack_from(data, INSPECTOR.HEADER.size))
+        values[7] = 0
+        INSPECTOR.ENTRY.pack_into(data, INSPECTOR.HEADER.size, *values)
+        with self.assertRaisesRegex(ValueError, "unexpected DTBH entry space"):
+            self.inspect_bytes(bytes(data))
+
+    def test_reversed_hardware_revision_range_rejected(self):
+        data = bytearray(make_block())
+        values = list(INSPECTOR.ENTRY.unpack_from(data, INSPECTOR.HEADER.size))
+        values[3], values[4] = 2, 1
+        INSPECTOR.ENTRY.pack_into(data, INSPECTOR.HEADER.size, *values)
+        with self.assertRaisesRegex(ValueError, "range is reversed"):
+            self.inspect_bytes(bytes(data))
+
     def test_bad_fdt_totalsize_rejected(self):
         data = bytearray(make_block())
         payload_start = INSPECTOR.align(
