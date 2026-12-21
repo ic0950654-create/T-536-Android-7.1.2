@@ -109,3 +109,11 @@ Do not create a placeholder ROM ZIP or label the project build-ready. Do not unl
 | 5. ROM validation/test preparation | Blocked; no ROM exists |
 
 This report consolidates the current evidence without upgrading any unverified assumption into a device setting.
+
+
+## Additional public firmware/PIT source check (2026-12-21)
+
+- Samsung's official update history confirms SM-T536 / T536KXU1AVG5 / Android 6.0.1 / KOO release metadata.
+- A third-party firmware index lists the matching AP, BL and CSC archive names and a package MD5, but this is listing metadata; the archive bytes have not been downloaded and independently verified in this pass.
+- Public PIT indexes list the model-specific filename `MATISSE10WIFI_KOR_OPEN.pit`. The actual PIT binary has not been obtained, parsed or hash-verified. A filename listing is not partition geometry evidence.
+- Therefore this search does not close the PIT gate. Continue to require the exact PIT binary from a trusted matching firmware source and parse it read-only before assigning any partition-size variables.
