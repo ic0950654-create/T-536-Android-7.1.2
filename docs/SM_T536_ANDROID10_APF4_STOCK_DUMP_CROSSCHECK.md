@@ -89,3 +89,21 @@ Use APF4 only as an exact-model reference source. Do not treat APF4 as AVG5, do 
 The APF4 `system/etc/firmware/wlan/qcom_cfg.ini` was fetched as base64 because the GitHub connector could not decode the file response as UTF-8. Its decoded visible text contains static example values for multiple interface MAC addresses and a SoftAP MAC address (for example, `Intf0MacAddress`, `Intf1MacAddress`, `Intf2MacAddress`, `Intf3MacAddress`, and `gAPMacAddr`). These are configuration defaults, not verified per-device MAC identity. Do not reuse them in a T536 Android 10 build. The file also contains numerous WLAN tuning parameters; those must not be copied blindly because the APF4 driver/firmware pairing and target board calibration have not been validated.
 
 The APF4 `WCNSS_cfg.dat` was inventoried but not decoded or validated. No WLAN firmware or boarddata payload has been imported.
+
+## Keymaster, Gatekeeper and secure-storage inventory — follow-up
+
+A targeted scan of the APF4 all_files.txt inventory found the following security-related paths (the inventory records path and byte size, not verified binary contents):
+
+- Keymaster/keystore: system/lib/libkeymaster1.so, system/lib/libsoftkeymasterdevice.so, system/lib/libsoftkeymaster.so, system/lib/hw/keystore.exynos7870.so, system/lib/libkeymaster_messages.so, system/lib/libkeystore_binder.so, system/lib/libkeystore-engine.so, and system/bin/keystore.
+- Gatekeeper: system/lib/hw/gatekeeper.exynos7870.so, system/lib/libgatekeeper.so, and system/bin/gatekeeperd.
+- Samsung secure storage / TEE-facing components: system/lib/libsecure_storage.so, system/lib/libsecure_storage_jni.so, system/lib/libtlc_tz_keystore.so, system/bin/secure_storage_daemon, system/bin/secure_storage_pm, and system/bin/efsks.
+- Boot/recovery ramdisk trust-related files: boot/ramdisk/sbin/firmware_key.cer and recovery/ramdisk/sbin/firmware_key.cer.
+- The inventory also contains many system/etc/secure_storage/**/ss_id entries and a ss_config; these are APF4-specific secure-storage metadata, not generic Android 10 configuration.
+
+### Android 10 implications
+
+This inventory is evidence that the APF4 Samsung Android 6.0.1 stack contains a legacy Keymaster 1-era userspace path, a Gatekeeper implementation, and Samsung TrustZone/secure-storage integration. It is not evidence that those binaries implement the Keymaster/Gatekeeper HAL versions required by the chosen Android 10/LineageOS 17.1 framework, that the corresponding TrustZone trusted applications/firmware are available, or that the AVG5 payload is byte-identical.
+
+Do not copy APF4 security binaries, certificates, ss_id records, secure-storage metadata, or TEE-related files into the Android 10 target. Do not reuse per-device secrets or provisioning data. The next valid comparison requires exact AVG5 payload hashes/ELF metadata and a source-backed mapping of its Keymaster and Gatekeeper interfaces to the Android 10 framework. Separately, FDE/FBE support remains unresolved against the pinned kernel and Android 10 vold/fs_mgr path.
+
+No security payload was imported, no key material was read or changed, and no device-side operation was performed.
