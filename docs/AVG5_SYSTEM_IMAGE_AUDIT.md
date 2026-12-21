@@ -65,7 +65,7 @@ These files establish candidate legacy Bluetooth userspace and firmware assets, 
 2. Reconcile the system-image QCA CLD stack with the stock boot ramdisk CNSS SDIO module and prior `ar6k_wlan` device observation. Do not assume these names refer to a single proven runtime path.
 3. Identify firmware selection logic and the exact board/NVRAM files loaded at runtime.
 4. Compare Android 6.0.1 HAL interfaces with Android 10 HIDL expectations; determine whether a compatibility shim or replacement HAL is required.
-5. Perform a pinned-source, reproducible host kernel build before any Android 10 integration. No kernel build has yet succeeded.
+5. The pinned stock-era kernel baseline build has since succeeded (run `50786826572`); perform a separate Android 10 kernel adaptation/build and validation before integrating it into a ROM.
 6. Resolve the known rev03 STM FTS regulator binding mismatch and SELinux enforcing policy before boot tests.
 
 ## Safety / status
