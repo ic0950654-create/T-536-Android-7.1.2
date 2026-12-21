@@ -501,3 +501,70 @@ nor does it prove that generated T536 DTBs or a boot image will boot.
 Current blocker remains the exact AVG5 boot.img bytes: the working session
 does not currently contain the preserved image, so its recorded SHA-256
 and DTBH offset cannot yet be rechecked against the actual file.
+
+
+## Android 10 standard boot-image format vs T536 AVG5 Samsung DTBH — 2026-12-22
+
+### Confirmed AVG5 layout arithmetic
+
+Recorded AVG5 boot image values:
+- page size: 2048 bytes;
+- kernel size: 14,176,944 bytes;
+- gzip ramdisk size: 2,706,141 bytes;
+- recorded DTBH start: 16,887,808 bytes.
+
+Using the legacy page-aligned v0 layout:
+`2048 + align(14,176,944, 2048) + align(2,706,141, 2048) = 16,887,808`.
+
+This independently reconciles the recorded DTBH offset with the end of the
+page-aligned kernel and ramdisk sections. It is arithmetic based on the
+recorded boot metadata; the actual AVG5 image bytes still need to be
+reopened and hash-verified before extraction.
+
+### Android 10 requirement
+
+AOSP Android 10 boot-image documentation specifies header version 2.
+The v2 header extends v1 with `dtb_size` and 64-bit `dtb_addr`; its image
+layout places a DTB image after the recovery-DTBO area. The AOSP Android 10
+mkbootimg implementation writes the v2 header fields and includes DTB in
+the image ID calculation. AOSP's Android 10 DTB guidance also describes
+`BOARD_PREBUILT_DTBIMAGE_DIR` and `BOARD_INCLUDE_DTB_IN_BOOTIMG := true`;
+multiple `*.dtb` files in that directory are concatenated for the DTB image.
+
+AOSP further states that the bootloader must support the updated image
+format and provide `androidboot.dtb_idx` to report which DTB it selected.
+Therefore, merely producing a v2 image with concatenated DTBs does not
+prove the existing T536 Samsung bootloader can parse it or select a board
+revision correctly.
+
+### T536 compatibility finding
+
+AVG5 is recorded as a legacy v0-style boot image with a Samsung DTBH v2
+block appended after the kernel and ramdisk. Samsung DTBH has its own
+12-byte header, 32-byte metadata entries, zero terminator, page padding,
+and per-entry chip/platform/subtype/hardware-revision metadata. This is
+not the same representation as the standard Android v2 boot header's
+`dtb_size`/`dtb_addr` fields and DTB image section.
+
+Do not append a Samsung DTBH block to a standard Android v2 image and
+assume it is valid. Do not discard DTBH metadata or convert it into a raw
+DTB concatenation until bootloader behavior and DTB selection have been
+proven from exact T536 bootloader evidence or a controlled, recoverable
+engineering test. No bootloader binary analysis or device test has yet
+established v2-header support or `androidboot.dtb_idx` behavior.
+
+### Current boot packaging gate
+
+- Confirm exact AVG5 boot.img bytes and rerun the SHA-256-guarded extractor.
+- Inspect the actual DTBH table and payload boundaries.
+- Identify the bootloader version and analyze its accepted header/DTB formats.
+- Establish whether it understands v2 header fields and the standard DTB
+  image, or whether a vendor-compatible legacy packaging path is required.
+- Verify the four-revision selection mechanism; do not assume
+  `androidboot.dtb_idx` exists on this device.
+- Only then choose the Android 10 `BOARD_BOOTIMG_HEADER_VERSION` and
+  `BOARD_INCLUDE_DTB_IN_BOOTIMG` settings.
+
+Until these gates are satisfied, boot-image packaging is a hard blocker
+for stage 4. No boot image was created, no device was changed, and no
+bootloader compatibility is claimed.
