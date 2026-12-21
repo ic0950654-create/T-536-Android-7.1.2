@@ -168,3 +168,36 @@ Decision: do not treat this host listing as an accepted PIT source. Do not downl
 The strongest public provenance found remains the APD1 KOO archive inventory, which explicitly lists `MATISSE10WIFI_KOR_OPEN.pit`. However, it is an older APD1 package, not AVG5. No PIT bytes have been obtained or parsed, and no partition sizes, offsets or BoardConfig image limits are approved. The AVG5 partition gate remains blocked.
 
 Reference reviewed: https://androiddatahost.com/juefe (listing metadata only; not approved as a source).
+
+
+## New PIT retrieval route from the AVG5 CSC archive — 2026-12-22
+
+A useful distinction emerged from Samsung firmware archive documentation: Samsung PIT data is commonly packaged inside the CSC `.tar.md5` archive, rather than appearing as a separately advertised child download. A public extraction reference describes extracting the CSC archive as a TAR and inspecting its contents for the PIT; a separate postmarketOS engineering note documents reading partition entries from a PIT with Heimdall's read-only `print-pit --file` mode and calculating eMMC partition capacity from block count and block size.
+
+For this target, the exact AVG5 package index lists `CSC_KOO_T536KOO1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip` (29.36 MB). This makes the AVG5 CSC archive the best next candidate to inspect for an embedded PIT, even though the SamFW child-file table does not list a separate PIT member. It is only a candidate: no CSC bytes have been downloaded or opened, and the PIT's presence is not confirmed.
+
+### Safe offline inspection sequence (host files only)
+
+1. Obtain the exact SM-T536 KOO AVG5 CSC archive from a reputable source; preserve the original ZIP unchanged.
+2. Verify the source-published checksum where available and calculate a local SHA-256. Do not infer authenticity from a filename or `.md5` suffix.
+3. Work on a copy. Extract the CSC ZIP, then inspect the `.tar.md5` as an archive without invoking Odin or connecting the tablet.
+4. If a `.pit` member exists, copy it to a separate evidence folder and record its byte length and SHA-256.
+5. Parse it read-only with a trusted Heimdall build (`heimdall print-pit --file <file>`), preserving the complete output. Do not use `flash`, `download-pit` against a device, repartition, or any write command.
+6. Check that the PIT names the expected MATISSE10WIFI KOR layout and record every entry's identifier, block size/offset, block count, and derived capacity according to the PIT version/device type. Cross-check boot/recovery/system/cache/userdata against the preserved AVG5 evidence.
+7. Only if a PIT is actually found and provenance is adequate, compare its hash and entries with the older APD1 `MATISSE10WIFI_KOR_OPEN.pit`. Similar names or equal sizes alone do not prove equivalence.
+
+References:
+- Exact AVG5 package and CSC child archive metadata: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
+- Samsung CSC/PIT extraction background: https://droidwin.com/extract-pit-file-from-samsung-firmware-unbrick-guide/
+- Read-only PIT parsing and eMMC block-capacity example: https://gitlab.com/postmarketOS/pmaports/-/merge_requests/5365
+- PIT field layout background: https://samsung-loki.github.io/samsung-docs/docs/PIT/
+
+### Current evidence status
+
+- Exact AVG5 CSC archive identity/size: publicly indexed.
+- PIT embedded in AVG5 CSC: plausible and now the preferred inspection target, but **not confirmed**.
+- PIT binary hash, partition table and geometry: **not available**.
+- APD1 PIT equivalence to AVG5: **not established**.
+- No partition-size values may be entered in BoardConfig until the actual AVG5 PIT is parsed and independently cross-checked.
+
+No firmware was downloaded or extracted in this investigation. No device connection, ADB, Odin, flashing, or partition operation was performed.
