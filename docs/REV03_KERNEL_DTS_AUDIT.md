@@ -95,3 +95,15 @@ The stock rev03 FDT `/chosen/bootargs` includes `androidboot.selinux=disabled`, 
 ### Limits of this comparison
 
 This is a focused property comparison, not a full semantic comparison of every node/property and not a dtc source round-trip. The FDT was parsed with a small read-only structure parser; no FDT was modified. Some property encodings and vendor binding semantics still require driver-source review. No kernel build, boot test, or flashing was performed.
+
+
+### Follow-up: exact Samsung pinctrl driver handling of the plural property
+
+The pinned kernel source was searched, including `drivers/pinctrl/samsung/pinctrl-samsung.c`. The driver reads **`samsung,pin-function`** (singular) in:
+- `samsung_dt_subnode_to_map()`
+- `samsung_pinctrl_create_function()`
+- the function-node counting logic.
+
+No read of `samsung,pins-function` (plural) was found in the Samsung pinctrl driver source. The rev03 `acc_int` node in the source DTS and stock binary both use the plural spelling. Consequently, the property is present in stock but appears not to be consumed as the function selector by this pinned driver. The node's other properties (such as `samsung,pins`, `samsung,pin-pud`, and `samsung,pin-drv`) are separate and may still be parsed through the config path.
+
+This is now classified as a **stock source/driver binding inconsistency requiring targeted investigation**, not as a confirmed harmless vendor-specific property and not as a confirmed typo. Before changing it, inspect the exact call path and boot-time pinctrl logs, then compare runtime behavior and the stock binary. A future Android 7.1.2 port should preserve the stock baseline until a controlled, source-supported correction is proven. Do not make an isolated DTS spelling change as part of this research stage.
