@@ -127,3 +127,17 @@ Decision: do not rename templates to active files and do not launch a full ROM b
 ## Public PIT-source search — 2026-12-21
 
 GitHub code search was run for the exact identifiers `matisse10wifikx.pit`, `T536KXU1AVG5`, `SM-T536 PIT`, and `matisse10wifikx boot.img recovery.img`. No matching PIT file or exact AVG5 firmware package was returned. This is only a bounded public GitHub search, not proof that no PIT exists elsewhere. No unrelated-model PIT or partition sizes were substituted. The exact T536 PIT remains a Stage 1/4 blocker; obtain it only from a trustworthy exact-model firmware source and parse it offline before using any partition-size values.
+
+## Exact-model firmware and PIT catalogue lead — 2026-12-21
+
+A broader public-web search found two useful references that were not returned by the earlier GitHub-only search:
+
+- Samsung's official SM-T536 update history identifies build `T536KXU1AVG5` as Android 6.0.1, with release date 2022-07-18 and security patch 2017-06-01.
+- SamFw's KOO page lists the full `T536KXU1AVG5` firmware package (1.37 GB), AP/CSC identifiers `T536KXU1AVG5` / `T536KOO1AVG5`, and package MD5 `002ed3d2cb766483ba0105ae48ab2717`. Its child list shows AP, BL and CSC packages; no PIT file is listed as a child.
+- A public PIT catalogue explicitly maps `SM-T536` to `MATISSE10WIFI_KOR_OPEN.pit` under Galaxy Tab 4 10.1. This is a valuable exact-model filename/source lead, but the catalogue page itself does not expose a verified downloadable PIT payload in the inspected section.
+
+Evidence links: Samsung official update history `https://doc.samsungmobile.com/SM-T536/000191170327/kor.html`; SamFw exact AVG5 listing `https://samfw.com/firmware/sm-t536/KOO/T536KXU1AVG5`; PIT catalogue `https://www.full-repair-firmware.com/p/pit-files.html`.
+
+Status correction: the earlier GitHub-only search found no PIT, but the broader web search has now found a catalogue entry for the exact SM-T536 PIT filename. The PIT binary is still **not acquired, hashed, parsed, or verified against AVG5**. Do not infer partition sizes from the filename or use it on-device. Stage 1/4 remains blocked pending payload verification and offline parsing.
+
+The exact AVG5 firmware listing is a promising acquisition lead, not proof that the package has been downloaded or independently validated. No firmware or PIT payload was downloaded/imported in this step, and no device-side action was performed.
