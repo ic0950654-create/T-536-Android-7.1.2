@@ -192,3 +192,19 @@ This is encouraging: the exact-device kernel source and defconfig include the le
 Next gate: inspect the exact Android 10 framework/vendor graphics interface and the kernel's exported ION ioctl/API expectations, then map those against the stock blob imports and Android 10 service configuration. No tablet-side commands are needed for this source inspection.
 
 No ROM was built or flashed. No tablet partitions or firmware were modified.
+
+
+## Android 10 HWC1 compatibility adapter inspection — 2026-12-21
+
+Inspected the LineageOS 17.1 (lineage-17.1) graphics composer HAL sources:
+- graphics/composer/2.1/default/Android.bp builds libhwc2on1adapter into the Composer 2.1 passthrough implementation.
+- HWC2On1Adapter.cpp explicitly wraps an existing hwc_composer_device_1 and translates its callbacks/operations to the HWC2 device interface.
+- HwcLoader.h opens the HWC module. If its major API version is not 2, it attempts the HWC1 adapter. The adapter rejects HWC 1.0 (minor < 1); HWC1.1+ may be adapted, but HWC1.0 is not supported by this path.
+- The Composer 2.1 service uses this loader, so this is a real Android 10-era compatibility path.
+
+Relevance to SM-T536:
+- The AVG5 hwcomposer.exynos5.so symbol audit confirms HWC1-style exported interface names, but does not reveal the exact runtime common.version value. We have not established whether it is HWC1.1+ and eligible for this adapter.
+- Even if the HWC1 version qualifies, the adapter does not solve gralloc buffer allocation/mapper compatibility, ION ABI compatibility, Exynos private display dependencies, Mali EGL/GLES compatibility, or runtime stability.
+- Next safe check: determine the exact HWC version encoded in the stock module (from ELF data or an already available trustworthy read-only report), then inspect Android 10 gralloc/mapper requirements. Do not modify or replace stock graphics blobs based on this adapter alone.
+
+Conclusion: a plausible Android 10 HWC bridge exists, subject to confirming HWC1.1+. This does not prove the SM-T536 graphics stack works on Android 10. No ROM was built; no tablet-side commands, partition changes, or flashing occurred.
