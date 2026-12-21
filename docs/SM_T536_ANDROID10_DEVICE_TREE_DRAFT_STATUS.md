@@ -85,3 +85,16 @@ exists; no tablet partition, bootloader, recovery or firmware was modified.
 3. Verify Android 10 32-bit build architecture and vendor/HAL ABI.
 4. Port necessary init actions and build enforcing SELinux policy.
 5. Complete vendor/HAL compatibility, then attempt a clean host build.
+
+
+## PIT evidence availability check (2026-12-21)
+
+The repository's currently retained GitHub Actions artifact inventory was
+checked (27 artifacts). It contains the preserved boot/ramdisk, system audits,
+graphics/ION audits, kernel build probes and reference-source collections, but
+no PIT file or complete stock AP firmware package. Therefore partition sizes,
+PIT identifiers/offsets and boot/recovery capacity cannot be derived from the
+available preserved artifacts. Do not infer them from fstab labels or from
+another Galaxy Tab model. A matching SM-T536 stock firmware/PIT source is still
+required before finalizing BoardConfig partition-size variables or image-fit
+checks.
