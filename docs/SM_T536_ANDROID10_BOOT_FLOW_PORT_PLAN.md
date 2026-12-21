@@ -729,3 +729,31 @@ An independent firmware index confirms the T536KXU1AVG5 build, Android 6.0.1, KO
 Searches for the exact BL filename and T536 AVG5 S-BOOT member names did not return a verifiable extracted file manifest or an S-BOOT version string. Thus the archive is discoverable as a catalogue entry, but the actual BL archive contents remain unavailable from the public page data inspected here. Do not infer that it contains a particular filename or assign an S-BOOT version from the firmware build string.
 
 Next safe step remains obtaining the exact BL child archive itself, checking its own checksum from a trustworthy source, and listing TAR members offline before identifying any bootloader payload. The full-package MD5 must not be applied to the BL child archive. No archive was downloaded, no binary was extracted or analyzed, no image was generated, and no device was changed.
+
+
+## Read-only legacy boot image inspector added — 2026-12-22
+
+Added `tools/inspect_android_boot_image.py` to read the 40-byte common legacy
+Android boot header prefix, calculate page-aligned kernel/ramdisk/optional
+second-stage ranges, and report `DTBH` magic candidates only in the trailing
+region. It reports the image SHA-256 and does not extract, rewrite, sign,
+package, or flash an image. A `DTBH` byte sequence is only a candidate marker;
+the tool does not prove Samsung signature validity or S-BOOT acceptance.
+
+Added synthetic tests in `tests/test_inspect_android_boot_image.py` covering
+component offsets, trailing DTBH candidate discovery, bad magic, invalid page
+size, and truncation. The existing `dtbh-tools-tests.yml` workflow now runs
+these tests alongside the Samsung DTBH parser tests.
+
+AOSP documents boot header v2 as adding `dtb_size` and `dtb_addr` to the
+v1 layout, while v1 adds recovery DTBO/ACPIO metadata. This Android format
+specification does not establish that the T536 AVG5 S-BOOT accepts v1/v2.
+The T536 stock image is currently documented as a legacy v0-style image with
+2,048-byte pages and an appended Samsung DTBH block; exact S-BOOT parsing
+behavior remains unverified. Therefore no v2 boot image is selected or
+produced by this change.
+
+Validation status: source and synthetic tests committed; GitHub Actions result
+must be checked separately. No real AVG5 image was passed through this new
+tool in this change because the stock boot image is not present in the active
+runtime. No ROM boot image was generated and no device was changed.
