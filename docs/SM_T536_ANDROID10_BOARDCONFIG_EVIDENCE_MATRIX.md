@@ -124,3 +124,30 @@ The downloaded stock audit's ELF metadata now supplies direct dependency lists f
 The stock 64-bit `qca_cld_wlan.ko` reports vermagic `3.18.14-11698733 SMP preempt mod_unload modversions aarch64` and contains SDIO alias `sdio:c*v0271d0701*`. Thus the previously recorded `0271:0701` observation matches an alias explicitly supported by the stock CLD module. This narrows the source-level WLAN discrepancy but does not prove which driver is active on the physical tablet or that the module matches the Android 10 kernel build.
 
 ABI decision remains unchanged: 32-bit primary Android userspace is the first strategy worth testing, not a final selection. The exact stock ELF dependency closure and Android 10 linker/VNDK/HAL compatibility still need to be tested against a pinned LineageOS 17.1 source tree. Do not activate architecture or vendor variables yet.
+
+
+## Android 10 reference-tree comparison update — 2026-12-21
+
+Inspected the LineageOS 17.1 SM-T580 (gtaxlwifi) BoardConfig/product files as a same-SoC Android 10-era comparison. The source is useful for platform conventions but not a drop-in target.
+
+### Transferable platform patterns (comparison only)
+
+- Exynos7870 platform is named `exynos5` in that tree, with `TARGET_SOC := exynos7870` and `universal7870` bootloader board name. Keep the SM-T536 target's existing verified exact-device naming under review; don't copy product identity fields.
+- It uses ARM64 primary userspace plus ARM32 secondary userspace, with 64-bit Binder. That differs from the SM-T536 AVG5 stock evidence, which shows 32-bit-only userspace HAL binaries. Our current candidate remains ARM32 primary, no secondary ABI until the full Android 10 product/vendor dependency graph proves otherwise.
+- It uses a legacy Samsung boot flow with 2048-byte pages, separated DT and `dtbhtoolExynos`. This corroborates the family-level DTBH tooling direction, but SM-T536 boot offsets/base and packaging must come from its own preserved boot image and bootloader evidence.
+- It uses legacy HWC1-era Samsung graphics and Samsung audio/HAL packaging patterns. The package names and HIDL versions are not automatically portable to SM-T536 AVG5.
+- It has a large proprietary inventory (129 non-comment entries in the inspected manifest). This reinforces that copying a few HAL .so files is insufficient; the exact T536 blob closure must be extracted and hashed from its own stock firmware.
+
+### Explicitly rejected as SM-T536 values
+
+Do NOT copy the T580 partition sizes (boot 32 MiB, recovery ~38 MiB, system ~3.07 GB, userdata 10 GiB, cache 200 MiB), filesystem support, Wi-Fi module path/name, Bluetooth Qualcomm settings, HIDL package list, vendor copy-out arrangement, or product fingerprint. They are specific to the T580 tree and are not verified for the T536.
+
+### PIT lead found — not yet verified
+
+Public file indexes list a model-specific PIT filename for SM-T536:
+`MATISSE10WIFI_KOR_OPEN.pit`.
+This is a search lead only. No binary was downloaded, parsed, or authenticated in this step. It must not be treated as a verified PIT or used to set partition sizes until the file's PIT header/device identity, partition table, source provenance, and consistency with the exact AVG5 stock firmware are independently checked. Do not use a PIT from SM-T530/T535 or another region/model as a substitute.
+
+### Outcome
+
+The Android 10 comparison matrix is now clearer, but no active BoardConfig or product file has been enabled. The Android 10 device tree remains a non-buildable research scaffold.
