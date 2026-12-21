@@ -9,23 +9,23 @@ Last updated: 2026-12-21
 - Kernel candidate: exact source/config/toolchain baseline successfully built to Image.gz in a kernel-only CI probe; Android 10 integration not built.
 - Device tree: non-buildable templates only.
 - Vendor blobs: none collected or approved.
-- Boot image parameters: unknown.
-- Partition map: unknown.
+- Boot image: legacy header, page size, kernel/ramdisk addresses and four-DTB Samsung DTBH structure analyzed; exact bootloader selection and repacking recipe remain unknown.
+- Partition map: stock by-name labels, mount points and filesystem types known; PIT geometry and partition capacities remain unknown.
 - Stock restore package: not verified in this repository.
 - ROM ZIP / boot image: not built.
 
 ## Build gates
 | Gate | Required evidence | Status |
 | --- | --- | --- |
-| Exact identity | SM-T536 and matisse10wifikx confirmed on device | Pending |
-| Stock baseline | Exact firmware build and fingerprint | Pending |
-| Architecture | Stock ABI properties and vendor ELF classes | Pending |
-| Boot format | Header, page size, offsets, DTB arrangement | Pending |
-| Partitions | Exact names, sizes, filesystem types | Pending |
+| Exact identity | SM-T536 / matisse10wifikx / Exynos7870 established by exact-device project and stock evidence | Pass (research) |
+| Stock baseline | T536KXU1AVG5 / KOO / Android 6.0.1 and preserved boot/system evidence | Pass (baseline) |
+| Architecture | 32-bit ARM stock userspace, zygote32 and ELF32 HALs; full vendor closure and final Android 10 ABI choice still open | Partial |
+| Boot format | Legacy header, 2048-byte page, addresses and four DTBH FDT candidates analyzed; packager/bootloader selection unresolved | Partial |
+| Partitions | Names/mounts/filesystems known from stock fstab; PIT sizes/offsets/capacities unavailable | Partial |
 | Kernel | Pinned source/config/toolchain successfully produced Image.gz in CI; Android 10 integration/DTB packaging still pending | Partial |
-| Device tree | Complete Android 10 product and board config | Pending |
-| Vendor | Compatible HALs/blobs with provenance and license | Pending |
-| Recovery | Verified stock restore path | Pending |
+| Device tree | Only research templates; no active BoardConfig/product/Android 10 DTS package | Blocked |
+| Vendor | Path/hash/ELF inventory and selected HAL dependencies known; actual approved blob set and Android 10 interface compatibility incomplete | Blocked |
+| Recovery | Exact trusted stock AP/PIT restore package not verified or preserved as a complete archive | Blocked |
 | ROM | Reproducible host build and artifact validation | Blocked |
 
 ## Release rule
@@ -414,3 +414,29 @@ is still no active device tree, BoardConfig, product makefile, complete
 vendor set, verified PIT/partition geometry, Android 10 init/SELinux,
 DTBH-aware boot-image output or ROM ZIP. The CI artifact preserves the log
 and hash, not the Image.gz binary. Nothing was flashed.
+
+
+## Readiness matrix correction — 2026-12-21
+
+The initial table above has been refined as more exact-device evidence was
+audited. Identity and AVG5 baseline are research-confirmed. Boot format,
+architecture and the stock fstab namespace are only partial because several
+critical parameters remain unknown. The kernel-only build gate has a
+successful baseline compile, but no Android 10 integration. Active device
+configuration, complete vendor set, trusted restore package and ROM build
+remain blocked.
+
+The main blockers that cannot be responsibly completed from the retained
+evidence are:
+1. PIT and exact partition capacities/offsets.
+2. Complete, approved AVG5 proprietary blob set and Android 10 HAL interface
+   compatibility; the audit artifact contains only paths, hashes and ELF
+   metadata, not proprietary file bytes or mixer/policy contents.
+3. Verified physical PCB revision and exact Samsung bootloader DTB selection.
+4. Bluetooth HCI transport and firmware request mapping; WLAN identity
+   conflict also remains open.
+5. Android 10 first-stage mount, AVB/encryption and boot-image repacking.
+6. Active device/product configuration, SELinux and full reproducible ROM
+   build.
+
+No flashable artifact exists. Do not flash the successful kernel probe.
