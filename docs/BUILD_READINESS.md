@@ -344,7 +344,7 @@ Updated gates:
 - Added `docs/REV03_DRIVER_SOURCE_CROSSCHECK.md`.
 - Confirmed FTS7 Kconfig and Makefile linkage plus source file presence; Kconfig requires I2C. Rev03 DTB points to STM FTS at I2C 0x49.
 - Confirmed K2HH sensor Kconfig and source file presence; exact DT match and Android sensor HAL still need verification.
-- Confirmed QCOM_WIFI/CNSS_SDIO/WCNSS_MEM_PRE_ALLOC Kconfig options. This does not yet prove the QCA6174 CLD driver, firmware/NVRAM, module ABI or Android Wi-Fi HAL are complete. CNSS_SDIO is modular.
+- Confirmed QCOM_WIFI/CNSS_SDIO/WCNSS_MEM_PRE_ALLOC Kconfig options. This does not yet prove the stock QCA CLD driver, firmware/NVRAM, module ABI or Android Wi-Fi HAL are complete; the earlier QCA6174 label is unverified. CNSS_SDIO is modular.
 - Confirmed Exynos FIMC-IS2 and DECON 7870 Kconfig linkage. Panel, camera tuning and proprietary userspace compatibility remain unverified.
 - No kernel build, ROM build, boot test or flash performed; tablet remains unchanged.
 
@@ -356,7 +356,7 @@ Updated gates:
 - Stock CNSS module vermagic: `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`; OF alias includes `qcom,cnss_sdio`.
 - Stock `init.wifi.rc` loads `/lib/modules/cnss_sdio.ko` during boot and configures wlan0, supplicant/P2P services and Wi-Fi data/EFS permissions.
 - Exact-device pinned kernel source contains `drivers/net/wireless/cnss/cnss_sdio.c`; candidate defconfig selects `CONFIG_CNSS_SDIO=m`. This is source-level alignment, not binary compatibility proof.
-- Limitation: preserved artifact is a boot/ramdisk artifact, not the complete AP package or `system.img`. QCA6174 CLD driver, firmware/NVRAM, Wi-Fi HAL and other system-side assets remain uninspected.
+- Limitation: preserved artifact is a boot/ramdisk artifact, not the complete AP package or `system.img`. QCA CLD driver, firmware/NVRAM, Wi-Fi HAL and other system-side assets remain uninspected.
 - No build, boot test or flash performed; tablet unchanged.
 
 
@@ -604,3 +604,13 @@ A follow-up call-site and preprocessor-path audit refines the earlier WLAN block
 
 - **Positive WLAN finding:** candidate qcacld native SDIO table resolves to vendor `0x0271`, QCA9377 product `0x0701` (`0x0700 | 0x1`), exactly matching the T536-observed `0271:0701` ID. Static ID match is confirmed; firmware/boarddata/power/runtime compatibility remains open.
 - WLAN detailed report update: `b3b20cded83ae2a4458a0983819127892e1d1e81`.
+
+
+### WLAN firmware/configuration and identity follow-up (2026-12-21)
+
+- Candidate qcacld `WCNSS_qcom_cfg.ini` contains fixed example interface/AP MAC addresses; the exact-device newer tree's `qcom_cfg.ini` has the same example values. Neither file is safe to reuse unchanged as a per-tablet MAC source.
+- Candidate Android.mk references a `/persist/wlan_mac.bin` symlink; Android10 integration must prove the real T536 MAC provisioning path and directory availability/permissions.
+- Exact-device newer tree's proprietary manifest identifies `qca_cld_wlan.ko` and Qualcomm firmware/data assets (`bdwlan30/32.bin`, `nvm_tlv*.bin`, `otp30.bin`, `qwlan30.bin`, `rampatch_tlv*.tlv`, `utf*.bin`, `WCNSS_cfg.dat`, `qcom_cfg.ini`). These Android15 reference assets do not prove binary compatibility with AVG5 or the candidate qcacld branch.
+- Preserved AVG5 boot artifact confirms `cnss_sdio.ko`, but does not contain the full system.img; stock AVG5 CLD/firmware/NVRAM inventory remains open.
+- Observed SDIO ID `0271:0701` maps to QCA9377 in independent ID references and exactly matches candidate qcacld's QCA9377 table. Earlier “QCA6174” wording in this readiness document is unverified and should not be treated as established.
+- WLAN detailed report commit: `657ba98eaf13386252c94c0dba453a401d2779ea`.
