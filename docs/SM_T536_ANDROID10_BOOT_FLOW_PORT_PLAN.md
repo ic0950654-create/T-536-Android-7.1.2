@@ -211,3 +211,45 @@ or AVB/signature requirements. Do not adopt it wholesale.
 Status: DTBH v2 layout and 2 KiB packing algorithm are now source-backed.
 A safe host-only reproduction/comparison remains unperformed. No boot
 image was generated and no device was touched.
+
+
+## DTBH generator execution-path and safety audit — 2026-12-22
+
+The public Exynos7870 source at commit
+`jcadduono/android_kernel_samsung_exynos7870@6a08243a47caf497bf07d34baacbf7e822344b24`
+was inspected directly:
+
+- `dtbgen.sh` selects the four T536 Korean-open DTBs for variant
+  `kor|ktt|lgt|skt`, sets DTBH platform `0x50a6`, subtype
+  `0x217584da`, page size 2048 and `DTB_PADDING=0`.
+- It preprocesses each DTS with the kernel include directory, compiles it
+  with the kernel-built DTC, then invokes the separate `scripts/dtbTool/dtbTool`
+  executable to create `arch/arm64/boot/dtb.img`.
+- The script assumes a specific Linaro 4.9 toolchain path under
+  `$HOME/build/toolchain`; it is not a portable standalone tool.
+- It executes `rm -f ./*` after changing into its generated DTB output
+  directory. Never run it with an unexpected/current directory or a path
+  containing user data. Any reproduction must use a disposable, isolated
+  worktree and a newly created empty output directory.
+- The script creates a DTBH block only. It does not build the Android boot
+  image, recompute the boot image ID, add the Samsung trailer, sign the image,
+  or prove S-BOOT acceptance.
+
+The C implementation confirms that the DTBH header is 12 bytes, each entry
+is 32 bytes, and an end marker plus page padding precedes page-aligned DTB
+payloads. Entry fields are copied from host-endian 32-bit values; the source
+also obtains chip and revision range from DTB root properties. This is
+source-level format evidence, not yet a byte-for-byte match to AVG5.
+
+Important boundary: this script/tool commit is a public Exynos7870 reference,
+not the pinned T536 kernel commit. The pinned kernel repository has not yet
+been shown to contain this exact script/tool revision or identical DTS
+inputs. Do not copy the script or its generated DTBs into the Android 10
+product until source lineage and DTB hashes are reconciled.
+
+Next host-only test design: use copies of the four exact T536 DTBs in a
+fresh temporary directory; build only the DTBH block; parse it back; compare
+entry order, chip/platform/subtype/revision values, padded sizes, offsets,
+FDT payload hashes and total length against the preserved AVG5 DTBH. Keep
+boot-image header, image-ID, Samsung trailer and S-BOOT checks as separate
+unresolved gates. No tool was executed and no image was generated.
