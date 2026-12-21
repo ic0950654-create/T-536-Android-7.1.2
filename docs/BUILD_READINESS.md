@@ -541,3 +541,20 @@ made. Do not flash either kernel probe artifact.
 - Kernel display path remains legacy DECON/framebuffer with DRM disabled; ION/IOMMU enabled. HWC-to-kernel runtime compatibility is not proven.
 - New detailed audit: `docs/SM_T536_ANDROID10_WIFI_AND_GRAPHICS_COMPATIBILITY_AUDIT.md` (commit `ad3311c40707bb5a41c759daab27b2366ab5015b`).
 - No source config changed, no ROM build, and no tablet operation.
+
+
+### WLAN CLD source lead and PIT retrieval check (2026-12-21)
+
+- Located public Exynos7870 Tab A6 kernel repository `MrR0b0X/Nethunter_kernel_samsung_exynos7870`, branch `oneui`, with `drivers/net/wireless/qcacld-2.0`, SDIO-specific Kbuild, Kconfig, Android.mk and firmware_bin.
+- Its kernel Makefile is Linux 3.18.140 and its qcacld build selects `CONFIG_QCA_CLD_WLAN=m`, `CONFIG_CNSS_SDIO=y`, and `CONFIG_CLD_HL_SDIO_CORE=y`. This is a credible Exynos7870 SDIO source-port lead, but it targets Tab A6/gtaxllte and is not a drop-in match for the pinned SM-T536 Samsung 3.18.14 kernel. No source was imported and no module was built.
+- A single source file contains an ISC-style header but also notes prior proprietary distribution; the full qcacld tree's licensing has not been audited. Do not assume the entire driver is freely redistributable based on one file.
+- Reconfirmed PIT filename `MATISSE10WIFI_KOR_OPEN.pit`. Service GSM lists a 1.1 KB dedicated ZIP containing that file, but requires paid account access. The APD1 archive listing also names the PIT. The actual bytes were not retrievable here, so no binary parsing or partition geometry is available. APD1-to-AVG5 PIT equivalence remains unverified.
+- Detailed evidence: `docs/SM_T536_ANDROID10_WLAN_AND_PIT_FOLLOWUP.md`.
+
+Updated blockers:
+1. Port and license-review qcacld source against the exact pinned T536 kernel, including SDIO/CNSS, firmware, board configuration and module ABI.
+2. Obtain and hash the exact KOO PIT from a trusted source; parse it offline and compare to AVG5 images/by-name paths.
+3. Complete active Android 10 device tree, vendor/HAL closure, boot/fstab/AVB/encryption strategy and enforcing SELinux.
+4. Sync/pin the full Android 10 source tree, perform a reproducible host ROM build, and validate artifacts before planning supervised device testing.
+
+No tablet-side action or flash occurred. ROM build remains not started and no flashable artifact exists.
