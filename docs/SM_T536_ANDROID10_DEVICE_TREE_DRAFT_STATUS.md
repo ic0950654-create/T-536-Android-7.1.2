@@ -98,3 +98,36 @@ available preserved artifacts. Do not infer them from fstab labels or from
 another Galaxy Tab model. A matching SM-T536 stock firmware/PIT source is still
 required before finalizing BoardConfig partition-size variables or image-fit
 checks.
+
+
+## Android 10 product architecture preparation update (2026-12-21)
+
+Additional exact-source checks completed:
+- LineageOS 17.1 manifest default branch and AOSP baseline inspected.
+- LineageOS 17.1 build core inspected for primary/secondary architecture handling.
+- A 32-bit-only product reference (`FORCE_32_BIT := true`) found in a
+  separate WT88047 device tree; its applicability to SM-T536 is not proven.
+- Exact Exynos7870 DTS identifies Cortex-A53 / ARMv8 CPU nodes.
+- Exact kernel defconfig is ARM64 with 32-bit ELF COMPAT, Android Binder
+  32-bit configuration, and ashmem enabled.
+
+Current candidate only:
+- 32-bit ARM Android userspace, likely ARMv7-A NEON.
+- Existing ARM64 kernel retained with existing 32-bit compatibility.
+- No 64-bit secondary userspace ABI planned initially because the preserved
+  AVG5 proprietary HAL baseline is ELF32.
+
+Still blocked from declaring a buildable product:
+- The complete LineageOS 17.1 source tree has not been synced and pinned to
+  resolved project SHAs.
+- The selected branch's actual consumer/semantics of `FORCE_32_BIT` have
+  not been fully traced.
+- CPU feature/toolchain validation and product configuration resolution
+  have not been run.
+- No active `BoardConfig.mk`, `device.mk`, `AndroidProducts.mk`, or
+  product makefile has been created; only research templates exist.
+- Vendor/HAL, graphics, Wi-Fi, PIT/partition, init/fstab and SELinux gates
+  remain open.
+
+No Android 10 build was started, no flashable image exists, and the tablet
+has not been modified.
