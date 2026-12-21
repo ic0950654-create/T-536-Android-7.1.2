@@ -425,3 +425,14 @@ This does not establish a display failure. Remaining work is to map actual stock
 - WLAN: pinned kernel defconfig enables QCOM Wi-Fi and CNSS SDIO module, while disabling the ATH card family. AVG5 inventory contains QCA CLD and CNSS module artifacts. The prior `ar6k_wlan` / `0271:0701` observation remains unresolved and must not be overwritten by inference. The later public Android 15 device tree uses `qcwcn` and `wlan.ko`, but its Wi-Fi insmod line is commented in its init script. Treat that tree as reference only.
 - Graphics: the later public device tree explicitly wires HIDL allocator 2.0, composer 2.1, mapper 2.1, HWC2-on-HWC1 adapter, legacy Exynos gralloc v1 configuration, `libion`, and device-specific gralloc/Mali packages. This is a concrete architecture reference, not proof of Android 10 compatibility. Its custom gralloc/Mali implementations are not present in the public device-tree source.
 - Immediate next gate: establish actual stock AVG5 WLAN device/module identity from already-preserved runtime evidence; then design Android 10 Wi-Fi HAL and module integration. In parallel, map the Android 10 graphics HIDL services against the stock HWC1/gralloc1 + ION interfaces and determine which adapter/shim pieces need source implementation.
+
+
+## CNSS SDIO source binding resolved — 2026-12-21
+
+The rev03 board DTS contains a `wlan` node compatible with `qcom,cnss_sdio`, with WLAN enable GPIO GPD3-6, host-wake GPIO GPA2-2, and fixed-regulator supply `cnss_dcdc_en` on GPA0-6. The in-tree CNSS SDIO driver registers this exact OF compatible. The defconfig enables `CONFIG_CNSS_SDIO=m` and `CONFIG_QCOM_WIFI=y`, while disabling `CONFIG_ATH_CARDS`.
+
+The prior device-side `cnss_ar6k_wlan` / SDIO ID `0271:0701` observation is therefore consistent with the Qualcomm CNSS SDIO route and not the in-tree ath6kl driver (whose USB IDs are 0cf3:9375 and 0cf3:9374, and whose family is disabled in the defconfig). Public Linux configuration evidence associates 0271:0701 with QCA9377; treat that as chipset-family evidence, not a substitute for exact tablet silicon/runtime verification.
+
+This resolves the DTS-to-CNSS source binding at source level. Remaining WLAN gates are the exact AVG5 module build/version relationship, runtime firmware selection, board data, QCA CLD userspace/HAL interface compatibility, and successful Android 10 Wi-Fi service operation. The rev03 DTS Bluetooth compatible label `qca,qca6174` and defconfig `CONFIG_BT_QCA9377=y` remain a separate naming/configuration question.
+
+Next graphics task: inspect Android 10 HIDL allocator/mapper/composer interfaces and define the minimal bridge around the legacy HWC1.5 and gralloc1 stack. Do not copy the Android 15 proprietary graphics binaries blindly.
