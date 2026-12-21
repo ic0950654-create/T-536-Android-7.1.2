@@ -253,3 +253,22 @@ entry order, chip/platform/subtype/revision values, padded sizes, offsets,
 FDT payload hashes and total length against the preserved AVG5 DTBH. Keep
 boot-image header, image-ID, Samsung trailer and S-BOOT checks as separate
 unresolved gates. No tool was executed and no image was generated.
+
+
+## Pinned-kernel provenance check — 2026-12-22
+
+The full recursive Git tree for the project's pinned kernel commit
+`moooonje/matisse10wifikx_kernel@0b788fd1dbe22efd0e6b72cceae503dae53cc92b`
+was inspected (55,793 tree entries; GitHub reports the tree as complete).
+No path matching `dtbgen`, `dtbTool`, `mkbootimg` or `bootimg` exists
+in that pinned tree. Therefore the public `jcadduono/android_kernel_samsung_exynos7870`
+script/tool audited above is not present in the pinned source snapshot and
+its source lineage cannot be treated as identical. It is a format/reference
+lead only. A future port would need an explicit, reviewed import or a clean
+reimplementation, with license notices preserved and input/output paths
+hardened; do not silently assume this helper is already part of the kernel.
+
+This also confirms the current kernel build CI success does not establish
+DTBH or Android boot-image packaging. The build pipeline still has no
+verified T536 Android 10 boot-image generation step. No source was copied,
+no helper was executed and no image was generated.
