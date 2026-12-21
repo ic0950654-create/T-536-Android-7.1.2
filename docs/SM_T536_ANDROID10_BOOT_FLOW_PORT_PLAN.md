@@ -402,3 +402,36 @@ electrical configuration, reserved-memory safety, DTBH entry layout,
 bootloader selection, Samsung boot-image wrapping, or Android 10 runtime.
 The script has been source-reviewed and its regex escaping corrected, but
 has not been run against generated DTBs because no DTBs have been compiled.
+
+
+## Read-only Samsung DTBH v2 inspector added — 2026-12-22
+
+Added `tools/inspect_samsung_dtbh.py` based on the inspected public
+`dtbtool.c` layout. It accepts an extracted DTBH block (not a whole boot
+image) and validates:
+- `DTBH` magic, version 2, plausible nonzero entry count;
+- 8 little-endian 32-bit fields per 32-byte entry;
+- zero end-of-table marker and 2 KiB (configurable power-of-two) header padding;
+- page-aligned, in-bounds, contiguous payload offsets in table order;
+- page-multiple padded payload sizes and FDT magic/totalsize;
+- full block length and SHA-256, plus per-FDT payload hashes.
+
+Important format details from the reference implementation:
+- 12-byte header; each entry is 32 bytes; 4-byte end marker;
+- header and payload regions are padded to the selected page size;
+- DTB directory entries are consumed in alphanumeric filename order;
+- each entry carries chip, platform, subtype, hw_rev, hw_rev_end, offset,
+  padded size, and the `0x20` space delimiter;
+- the Samsung DTBH block is separate from the trailing
+  `SEANDROIDENFORCE` marker in the stock boot image.
+
+Example after extracting the exact DTBH byte range from a preserved AVG5
+boot image:
+
+`python3 tools/inspect_samsung_dtbh.py <extracted-dtbh.bin> --page-size 2048`
+
+The inspector intentionally does not guess or extract the DTBH offset from
+a complete boot image. Use the already recorded AVG5 offset only when the
+input is confirmed to be that exact stock image and its hash matches the
+preserved reference. Do not treat this reference tool's format as proof of
+bootloader acceptance. No DTBH has been extracted or inspected in this step.
