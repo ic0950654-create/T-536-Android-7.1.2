@@ -804,3 +804,8 @@ This is public package-index metadata only. No archive was downloaded, no checks
 ## PIT acquisition lead triage — 2026-12-22
 
 A public host advertises an SM-T536 PIT ZIP of about 1.30 KB, but supplies no verified hash, firmware-build provenance or parsed PIT entry table in the inspected listing. It is not accepted as a source. The best-provenance public lead remains the older APD1 KOO archive inventory naming `MATISSE10WIFI_KOR_OPEN.pit`; APD1-to-AVG5 partition equivalence is unproven. No PIT binary has been acquired or parsed, and no partition values may be entered into BoardConfig. See `docs/SM_T536_ANDROID10_PARTITION_LAYOUT_CHECKLIST.md`.
+
+
+## Preferred AVG5 PIT inspection target — 2026-12-22
+
+Samsung PIT data is commonly found inside the CSC TAR archive. The exact AVG5 KOO CSC child archive is publicly indexed at 29.36 MB, so it is now the preferred host-side candidate for read-only PIT inspection. Its contents have not been obtained or inspected; PIT presence is unconfirmed. If obtained, preserve and hash the original, inspect the CSC TAR offline, and parse any PIT with Heimdall `print-pit --file` only. No Odin, device connection, or write operation is part of this process. Until an actual PIT is parsed, partition geometry remains unknown and BoardConfig size variables stay unset. See `docs/SM_T536_ANDROID10_PARTITION_LAYOUT_CHECKLIST.md`.
