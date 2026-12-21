@@ -176,3 +176,29 @@ These are candidate values for a future active BoardConfig, not enabled
 settings. Confirm CPU features, the branch's 32-bit product mechanism,
 vendor linker namespaces, binder device setup and kernel/userspace boot
 compatibility before activation.
+
+
+## CPU architecture evidence from exact-device kernel DTS (2026-12-21)
+
+Fetched exact pinned kernel source:
+`moooonje/matisse10wifikx_kernel`, file
+`arch/arm64/boot/dts/exynos7870.dtsi`, blob
+`c95e18209480aa990471854a4825ba322910a4f6`.
+
+The CPU nodes identify eight logical CPU entries (cpu@0..cpu@3 and
+cpu@100..cpu@103), each with compatible strings
+`arm,cortex-a53` and `arm,armv8`. This is direct source evidence for
+the Cortex-A53 / ARMv8 CPU family on the exact Exynos7870 kernel baseline.
+
+Architecture implication:
+- A 32-bit ARMv7-A + NEON userspace is a reasonable candidate for this
+  ARMv8 Cortex-A53 CPU, while the kernel remains ARM64.
+- This is still a candidate build setting, not runtime proof. Validate
+  supported instruction features and toolchain flags in the selected
+  LineageOS 17.1 build environment before activating
+  `TARGET_ARCH_VARIANT := armv7-a-neon`.
+- Do not set the kernel architecture to ARMv7; keep the existing ARM64
+  kernel and its 32-bit compatibility support.
+
+No active product makefiles were created or enabled as a result of this
+CPU-source inspection.
