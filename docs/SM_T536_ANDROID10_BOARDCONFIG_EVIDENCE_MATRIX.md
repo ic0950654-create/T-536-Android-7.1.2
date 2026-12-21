@@ -38,10 +38,43 @@ A separate LineageOS 17.1 32-bit product example uses FORCE_32_BIT true,
 but it is an unrelated Qualcomm device. This proves a 32-bit-only product
 pattern existed, not that it is correct for SM-T536.
 
+## Android 10 32-bit userspace assessment (2026-12-21)
+
+The exact AVG5 system audit identifies the shipped Android userspace and
+proprietary graphics modules as 32-bit ARM. The kernel is ARM64 and its
+defconfig already contains 32-bit compatibility/Binder support. These facts
+are compatible: a 64-bit kernel can run a 32-bit Android userspace.
+
+The LineageOS 17.1 kernel integration logic contains a specific case for
+KERNEL_ARCH=arm64 with TARGET_ARCH=arm: it adds
+CONFIG_ANDROID_BINDER_IPC_32BIT=y to the kernel config. This is useful
+framework evidence for a 32-bit userspace on a 64-bit kernel, not proof that
+the exact SM-T536 kernel build will take this path unchanged.
+
+Two architecture strategies remain distinct:
+
+1. 32-bit primary userspace (TARGET_ARCH=arm) with the ARM64 kernel. This
+   most closely matches the stock userspace and known 32-bit vendor blobs,
+   and the LOS 17.1 kernel integration has an explicit 32-bit Binder path.
+   It may limit 64-bit-only Android apps and requires validation of the
+   complete Android 10 product configuration and all vendor executables.
+2. ARM64 primary plus ARM32 secondary userspace. This can support both app
+   ABIs, but it does not automatically make 32-bit-only vendor services,
+   graphics HALs, or proprietary dependencies compatible. Binder mode,
+   service bitness and every required library/executable must be reconciled.
+
+Provisional engineering preference: test strategy 1 first because the
+verified stock proprietary baseline is 32-bit. Do not activate it yet.
+Do not add FORCE_32_BIT or final ABI variables until the full proprietary
+ELF inventory, Android 10 build-system behavior, and Binder configuration
+are checked together. The CPU's Cortex-A53 capability alone does not decide
+the Android userspace ABI.
+
 ## Candidate settings: deliberately unresolved
 
 Keep these unset/commented until proven:
 - TARGET_ARCH, TARGET_ARCH_VARIANT, TARGET_CPU_ABI, TARGET_CPU_ABI2, FORCE_32_BIT
+- TARGET_2ND_ARCH and all secondary ABI variables
 - TARGET_BOARD_PLATFORM, TARGET_BOOTLOADER_BOARD_NAME, TARGET_BOARD_SUFFIX
 - TARGET_USES_64_BIT_BINDER
 - BOARD_KERNEL_BASE, kernel/ramdisk/tags offsets, cmdline
