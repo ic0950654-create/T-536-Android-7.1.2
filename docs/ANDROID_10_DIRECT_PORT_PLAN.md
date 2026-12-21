@@ -303,3 +303,12 @@ Added a focused read-only audit workflow:
 The workflow re-downloads and verifies the exact KOO AVG5 AP archive, extracts and mounts the system image read-only, records ELF class/architecture/NEEDED/undefined-symbol data for the exact gralloc, libion, Mali and HWC binaries, and inspects ION ioctl definitions/dispatch and device-tree binding in the pinned exact-device kernel source commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`. Only text reports and hashes are uploaded; proprietary binaries are not redistributed.
 
 This is a static compatibility investigation, not a runtime test or ROM build. The result must be checked before drawing conclusions. No tablet-side operation or flashing is part of this workflow.
+
+
+## Android 10 template consistency cleanup — 2026-12-21
+
+Updated the device-tree templates so their comments match the selected direct Android 10 target rather than the superseded Android 7.1.2 plan:
+- `device/samsung/matisse10wifikx/BoardConfig.mk.template`: records the confirmed 32-bit ARM AVG5 system userspace, keeps final ABI settings gated on vendor/kernel/framework checks, and distinguishes the successful stock-era kernel baseline compile from the still-unverified Android 10 kernel adaptation.
+- `device/samsung/matisse10wifikx/device.mk.template`: now refers to Android 10 framework/HAL interfaces and the exact SM-T536 AVG5 vendor baseline.
+
+These remain templates, not active build files. No architecture flags, partition values, proprietary blobs or flash settings were guessed or enabled. No ROM was built or flashed.
