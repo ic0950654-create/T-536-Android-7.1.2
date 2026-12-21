@@ -1,0 +1,66 @@
+name: Collect exact SM-T536 kernel source
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/collect-t536-kernel.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Download and validate pinned SM-T536 kernel source
+        shell: bash
+        run: |
+          set -euo pipefail
+          COMMIT="0b788fd1dbe22efd0e6b72cceae503dae53cc92b"
+          REPO="moooonje/matisse10wifikx_kernel"
+          URL="https://codeload.github.com/${REPO}/zip/${COMMIT}"
+          mkdir -p out/unpacked
+          curl --fail --location --retry 4 --retry-delay 3 "${URL}" -o /tmp/kernel.zip
+          unzip -q /tmp/kernel.zip -d out/unpacked
+          ROOT="$(find out/unpacked -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -n "${ROOT}"
+          test -f "${ROOT}/COPYING"
+          test -f "${ROOT}/arch/arm64/configs/matisse10wifi_00_defconfig"
+          test -f "${ROOT}/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dts"
+          mkdir -p out/files
+          cp "${ROOT}/COPYING" out/files/
+          cp "${ROOT}/arch/arm64/configs/matisse10wifi_00_defconfig" out/files/
+          cp "${ROOT}"/arch/arm64/boot/dts/*matisse10wifi* out/files/
+          cp "${ROOT}/arch/arm64/boot/dts/modem-ss315ap-pdata.dtsi" out/files/
+          {
+            echo "Repository: https://github.com/${REPO}"
+            echo "Commit: ${COMMIT}"
+            echo "Archive: ${URL}"
+            echo "Target source tree: Samsung SM-T536 / matisse10wifikx"
+            echo
+            echo "All MATISSE10WIFI DTS and defconfig files:"
+            find "${ROOT}/arch/arm64" -type f -iname '*matisse10wifi*' -print | sort
+            echo
+            echo "Top-level DTS includes:"
+            grep -E '^#include' "${ROOT}/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dts"
+            echo
+            echo "Source archive checksum:"
+            sha256sum /tmp/kernel.zip
+          } > out/files/SOURCE_INVENTORY.txt
+          tar -czf out/matisse10wifikx_kernel-${COMMIT}.tar.gz -C out/unpacked "$(basename "${ROOT}")"
+          sha256sum out/matisse10wifikx_kernel-${COMMIT}.tar.gz > out/SHA256SUMS
+          rm -rf out/unpacked
+          rm -f /tmp/kernel.zip
+          test -s out/matisse10wifikx_kernel-${COMMIT}.tar.gz
+          test -s out/files/SOURCE_INVENTORY.txt
+
+      - name: Upload exact-device kernel source collection
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-t536-exact-kernel-source
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
