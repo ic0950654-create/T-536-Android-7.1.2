@@ -190,3 +190,17 @@ The remaining blockers require artifacts or physical runtime observations, not a
 5. A pinned LineageOS 17.1 source manifest and reproducible build host/environment.
 
 Until those inputs exist, stages 1–3 cannot honestly be marked complete and stage 4 cannot start. No tablet-side command was run and no device state was changed during this audit.
+
+
+## Retrieved AVG5 system-audit artifact and local verification (2026-12-21)
+
+The previously recorded GitHub Actions artifact `sm-t536-avg5-system-audit` (artifact ID `17438534170`) was downloaded and its ZIP contents inspected locally during this pass.
+
+Verified from the artifact:
+- Firmware identity: `T536KXU1AVG5/T536KOO1AVG5/T536KXU1AVG5/T536KXU1AVG5`.
+- The audited system image is Android sparse format; the report records it as mounted read-only.
+- Recorded system image SHA-256: `ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0`.
+- The extracted inventory contains 2,358 path entries, with ELF metadata, candidate dependency paths and hashes, graphics/HWC static-analysis reports, and gralloc metadata.
+- The artifact explicitly contains paths and hashes only; proprietary binary files are not included. This does not provide a usable vendor-blob directory or prove Android 10 HAL compatibility.
+
+This improves the reproducible stock inventory evidence for Stage 1 and the dependency map for Stages 2–3, but does not close the remaining gates. In particular, the artifact contains no PIT binary, no partition geometry, and no complete proprietary binary set. No active product configuration or Android 10 boot image is approved by this inspection.
