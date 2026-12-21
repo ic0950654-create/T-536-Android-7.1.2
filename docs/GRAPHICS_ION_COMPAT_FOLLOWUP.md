@@ -144,3 +144,19 @@ A read-only review of `ancalina/android_device_samsung_matisse10wifikx` main bra
 This is useful as a **later-generation architectural reference only**. It does not establish Android 10 compatibility or supply the missing implementation source for the custom gralloc/Mali libraries. Its BoardConfig also declares 64-bit primary plus 32-bit secondary userspace, unlike the AVG5 stock system audit which found 32-bit ARM userspace only. Do not copy its kernel, partition, ABI, proprietary blob, or graphics settings into the Android 10 target without independent validation.
 
 No kernel source/configuration was changed, no ROM was built, and no tablet partition or boot image was modified.
+
+
+## Android 10 (LineageOS 17.1) graphics HIDL contract audit — 2026-12-21
+
+Read-only review of the LineageOS 17.1 `android_hardware_interfaces` branch:
+
+- Composer 2.1 passthrough implementation links `libhwc2on1adapter` and mapper 2.0/3.0 libraries. The Android 10 Composer 2.1 service is a separate HIDL service binary.
+- The adapter itself is a vendor shared library that uses Android's `libhardware` HWC interface; it is not a replacement for the underlying HWC1 device implementation.
+- Allocator 2.0 passthrough implementation is a separate library/service path. Mapper 2.0 passthrough is also separate; Mapper 2.1 implementation wraps the 2.0 interface while exposing the 2.1 extension.
+- Mapper 2.0 descriptors carry width, height, layer count, pixel format and usage. Allocator receives descriptors and allocates native buffer handles. Mapper 2.1 adds buffer-size validation and uses the newer common 1.1 format/usage definitions. Therefore service names alone do not guarantee that legacy gralloc buffers, metadata, stride, format, usage flags, locking, and fences match Android 10 framework expectations.
+- Stock AVG5 audit established a legacy Exynos gralloc1/HWC1.5 stack and legacy ION userspace calls. The HWC1.5 version is above the adapter's HWC1.1 minimum in principle, but no runtime test has established that this particular HWC exports all required function pointers/semantics or that Exynos private display controls work through the adapter.
+- The Android 15 device tree's declared allocator/mapper/composer packages are therefore useful wiring references only. Its custom `t536_gralloc_exynos5` and Mali implementation sources are absent from that public device-tree repository; no safe binary-copy or source-port conclusion follows.
+- Android 10 implementation decision: preserve the stock gralloc/Mali/HWC binaries initially; bring up the HWC1.5-to-HWC2 adapter as a candidate only after checking the actual stock gralloc module's HAL version and buffer-handle ABI. Keep allocator/mapper integration as a separate gate; do not assume the generic passthrough services automatically translate Samsung's private gralloc1 contract.
+- Required next checks: exact stock `gralloc.exynos5.so` HAL module version and function table; native_handle layout/private metadata; buffer format/usage/stride alignment; ION allocation/import/sync semantics; HWC validate/present and fence behavior; composer service registration; then SurfaceFlinger smoke tests. None of these runtime checks has yet been performed.
+
+No source code, kernel configuration, proprietary binaries, or tablet contents were changed by this audit.
