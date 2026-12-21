@@ -121,3 +121,39 @@ A model-specific PIT filename is now corroborated by multiple public listings:
    matching AVG5 PIT or stronger device evidence is found.
 
 No device-side operation was performed. The project remains non-flashable.
+
+
+## Latest public firmware-index cross-check — AVG5 versus APD1
+
+Checked public package listings for the exact Korean SM-T536 target:
+
+- APD1 KOO archive listing explicitly enumerates four members, including
+  `MATISSE10WIFI_KOR_OPEN.pit`:
+  https://www.service-gsm.net/Samsung/T536/T536KXU1APD1_KOO1APD1.zip/
+- A second archive listing independently describes the APD1 KOO repair
+  package as containing the firmware tar and the same PIT:
+  https://www.gem-flash.com/vb/threads/527273
+- The AVG5 KOO full-firmware listing identifies AP, CSC, Android 6.0.1,
+  build/changelist and firmware MD5. Its visible child-file inventory lists
+  AP, BL and CSC downloads, but does not list a PIT as a child file:
+  https://samfw.com/firmware/sm-t536/KOO/T536KXU1AVG5
+- Another AVG5 package listing identifies the package filename,
+  size and date:
+  https://samfrew.com/download/Galaxy__Tab__4__Advanced__/42qs/KOO/T536KXU1AVG5/T536KOO1AVG5
+- A model-index page independently maps SM-T536 to
+  `MATISSE10WIFI_KOR_OPEN.pit`, while listing distinct PIT names for
+  T530/T535/T537 variants:
+  https://www.full-repair-firmware.com/p/pit-files.html
+
+Interpretation:
+- APD1 PIT archive membership is explicitly documented.
+- The visible AVG5 package inventory does not advertise a PIT download.
+  This is not proof that no PIT exists elsewhere or that the archive
+  contents are complete.
+- No PIT binary was downloaded or parsed. The APD1 PIT is still only a
+  candidate for read-only comparison, not an accepted AVG5 partition map.
+- Do not set any partition-size variables or flash/repartition based on
+  these package listings.
+
+This update changes documentation only; no firmware download, tablet
+connection, or device-side operation was performed.
