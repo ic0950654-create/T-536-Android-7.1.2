@@ -688,3 +688,12 @@ References: Samsung `https://doc.samsungmobile.com/SM-T536/000191170327/kor.html
 - The newer exact-device SM-T536 reference still lists MobiCore payloads and TEE policy, but its inspected init.samsung.rc comments out both `start mobicore` and the `service mobicore` stanza. Do not copy APF4 startup commands into Android 10 by assumption.
 - The focused AVG5 system audit contains no matching Keymaster/Gatekeeper/MobiCore entries, but it is not a complete secure-world or AP/BL/CSC inventory; absence is not established.
 - Android 10 secure-world startup, Keymaster 3.0 backing, Gatekeeper, trusted-application hashes/provenance and T536 kernel TEE interface remain unresolved. Encryption and hardware-backed lock-screen security are not approved for the target.
+### Correction: exact AVG5 secure-world files are present — 2026-12-21
+
+The earlier readiness note saying the focused AVG5 system audit had no Keymaster/Gatekeeper/MobiCore matches is superseded and incorrect. The audit ZIP was downloaded again and its full path inventory, SHA-256 list and ELF metadata were inspected.
+
+- AVG5 contains `mcDriverDaemon`, a `.drbin`, numerous `.tlbin` trusted-application payloads, `libMcClient.so`, `libMcRegistry.so`, `etc/srm.bin`, Keymaster 1 libraries, Exynos7870 keystore and Gatekeeper HALs, Trustonic `libtlc_tz_keystore.so`, and Samsung secure-storage daemons/libraries.
+- ELF metadata confirms the Exynos keystore and Gatekeeper HALs depend on `libMcClient.so`; `libtlc_tz_keystore.so` depends on `libtlc_comm.so`, which depends on `libMcClient.so`.
+- The exact AVG5 preserved boot ramdisk actively defines MobiCore and Gatekeeper services. Its Samsung init fragment conditionally starts `secure_storage_daemon` when `ro.securestorage.knox=true` or `ro.securestorage.support=true`.
+- Exact hashes and init details are recorded in `SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md`. This confirms the legacy Android 6.0.1 security stack is present; it does not prove Android 10 Keymaster 3.0, Gatekeeper HIDL, TEE driver ABI, or FDE/FBE compatibility.
+- Do not copy per-device `ss_id` metadata, certificates, or TEE payloads into the Android 10 target. Preserve them only as evidence; compatibility/provenance review is required before any payload selection.
