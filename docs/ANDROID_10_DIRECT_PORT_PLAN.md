@@ -436,3 +436,22 @@ The prior device-side `cnss_ar6k_wlan` / SDIO ID `0271:0701` observation is ther
 This resolves the DTS-to-CNSS source binding at source level. Remaining WLAN gates are the exact AVG5 module build/version relationship, runtime firmware selection, board data, QCA CLD userspace/HAL interface compatibility, and successful Android 10 Wi-Fi service operation. The rev03 DTS Bluetooth compatible label `qca,qca6174` and defconfig `CONFIG_BT_QCA9377=y` remain a separate naming/configuration question.
 
 Next graphics task: inspect Android 10 HIDL allocator/mapper/composer interfaces and define the minimal bridge around the legacy HWC1.5 and gralloc1 stack. Do not copy the Android 15 proprietary graphics binaries blindly.
+
+
+## Current checkpoint — 2026-12-21 (parallel research)
+
+### Confirmed in this pass
+- Rev03 WLAN DTS-to-driver binding is explicit: `qcom,cnss_sdio` node matches the in-tree CNSS SDIO platform driver; enable/host-wake GPIOs and regulator supply are identified. This closes the source-level board binding question.
+- The in-tree kernel repository contains CNSS support but does not contain the proprietary QCA CLD WLAN implementation matching the stock `qca_cld_wlan.ko`. The exact stock module/kernel ABI and firmware-to-driver relationship still require verification. Do not treat the in-tree CNSS glue driver as a replacement for the stock WLAN core.
+- Android 10 graphics HIDL contract audit completed: Composer 2.1 can wrap HWC1 through `libhwc2on1adapter`; allocator 2.0, mapper 2.0 and mapper 2.1 remain separate buffer-handle/descriptor integration gates. The stock HWC1.5 version is promising but not runtime-validated.
+- Documentation updated in commit `ae5b79fe80d31601d5ae52ff06fd533e79117620` (`GRAPHICS_ION_COMPAT_FOLLOWUP.md`).
+
+### Remaining gates (not yet completed)
+1. Resolve stock QCA CLD module provenance, vermagic/symbol dependencies, firmware names and Wi-Fi HAL/userspace contract.
+2. Verify gralloc1 module version, native handle/private metadata, buffer formats/usage/stride, ION behavior and HWC1.5 adapter runtime compatibility.
+3. Complete Android 10 device tree, init/fstab, sepolicy, vendor integration and proprietary manifest.
+4. Adapt kernel source/config and produce a reproducible Android 10 kernel build.
+5. Produce a reproducible LineageOS 17.1 / Android 10 ROM build.
+6. Validate images/partitions/boot chain and stock restore route before any controlled tablet test.
+
+No Android 10 kernel or ROM has been built. No boot/recovery/installer has been created and no tablet partitions have been changed.
