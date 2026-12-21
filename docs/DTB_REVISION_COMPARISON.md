@@ -95,3 +95,27 @@ This directly verifies that the stock image packages the four revision ranges in
 ## Corrected DTB offsets
 
 The FDT offsets within the DTBH area are `2,048`, `116,736`, `231,424`, and `346,112`. Earlier provisional offsets in this document (1,760 / 116,448 / 231,136 / 345,824) were incorrect and are superseded by the table above.
+
+
+## User-device selected-DTB property result — 2026-12-21
+
+The running SM-T536 was queried through its already-authorized ADB shell:
+
+- `/proc/device-tree/model_info-hw_rev` exists.
+- `wc -c` reports 4 bytes.
+- `toybox od -An -t u4` reports decimal `50331648`.
+- On the device's little-endian ARM64 CPU, this corresponds to the raw big-endian device-tree cell `00 00 00 03`.
+
+Therefore, the **currently selected DTB reports `model_info-hw_rev = 3` (rev03)**. This supersedes the earlier statement in this document that the user's tablet revision had not been read.
+
+Qualification: this is the revision encoded in the selected running DTB, not an independent physical PCB measurement. It is strong evidence for using the AVG5 rev03 FDT as the working candidate, but physical board revision should still be cross-checked if independent service/PCB evidence becomes available.
+
+The pinned rev03 source DTS directly includes `exynos7870-matisse10wifi_kor_open_gpio_02.dtsi` and `exynos7870-matisse10wifi_kor_open_battery_00.dtsi`. This is intentional source evidence; do not assume rev03 must include files ending in `_03`. See [REV03_KERNEL_DTS_AUDIT.md](REV03_KERNEL_DTS_AUDIT.md) for the source-level audit and unresolved checks.
+
+Updated conclusion:
+- Running selected-DTB property: rev03.
+- Working DTB candidate: AVG5 rev03.
+- Physical PCB revision independent confirmation: pending.
+- S-BOOT matching algorithm: not independently verified.
+- Full source-to-binary comparison and DTB build validation: pending.
+- No kernel build or flashing has been performed.
