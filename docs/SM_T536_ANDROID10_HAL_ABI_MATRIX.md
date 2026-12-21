@@ -72,3 +72,56 @@ Obtain the exact Android 10 source tree/manifest and run build-system checks
 for 32-bit-only product support, then complete per-blob ELF dependency mapping.
 Only after these checks should real product packages, service rc files and
 vendor manifests be enabled.
+
+
+## Kernel / userspace bitness clarification (verified 2026-12-21)
+
+The exact pinned kernel defconfig was fetched directly from
+`moooonje/matisse10wifikx_kernel` at the project baseline. It identifies
+Linux/arm64 3.18.14 and contains:
+
+- `CONFIG_ARM64=y` and `CONFIG_64BIT=y`: the kernel is 64-bit ARM.
+- `CONFIG_COMPAT=y` and `CONFIG_COMPAT_BINFMT_ELF=y`: 32-bit userspace
+  compatibility support is enabled in this defconfig.
+- `CONFIG_ANDROID_BINDER_IPC=y` and
+  `CONFIG_ANDROID_BINDER_IPC_32BIT=y`: Android binder IPC is enabled with
+  the 32-bit binder configuration selected.
+- `CONFIG_ASHMEM=y`: the legacy Android ashmem driver is enabled.
+
+This corrects a possible ambiguity in the phrase “32-bit device”: the stock
+Android userspace is 32-bit, but the pinned kernel is **64-bit ARM with
+32-bit compatibility support**, not a 32-bit kernel.
+
+### Architecture direction (still provisional)
+
+- Keep investigating a 32-bit ARM Android 10 userspace to match the exact
+  AVG5 proprietary ELF32 HALs and stock ABI.
+- Keep the existing 64-bit ARM kernel architecture; do not rebuild it as
+  32-bit.
+- Preserve the currently enabled COMPAT, 32-bit binder and ashmem settings
+  during initial bring-up unless Android 10 source integration proves a
+  specific change is required.
+- The LineageOS 17.1 reference device tree for Wingtech WT88047 uses
+  `FORCE_32_BIT := true`, demonstrating that a 32-bit-only product
+  configuration existed in the LineageOS 17.1 ecosystem. This is a reference
+  pattern only, not proof that the SM-T536 product will compile unchanged.
+- The exact Android 10 / LineageOS 17.1 manifest and build tree have not yet
+  been synced or tested against this device. Therefore no final
+  `TARGET_ARCH`, binder, or product makefile settings are declared.
+
+### Build-tree gate still required
+
+1. Pin the exact LineageOS 17.1 manifest revision and confirm the relevant
+   build/make source.
+2. Verify the 32-bit-only product mechanism (including whether
+   `FORCE_32_BIT` is consumed by the selected branch).
+3. Create a minimal product/BoardConfig pair with ARM userspace and ARM64
+   kernel architecture kept distinct.
+4. Run make configuration / product package resolution before attempting a
+   full build.
+5. Check that the generated system contains the required 32-bit linker,
+   zygote, binder and vendor-HAL runtime paths.
+
+The defconfig values are source-level evidence only; they do not establish
+that the running tablet currently uses this exact kernel build or that
+Android 10 boots with it.
