@@ -31,3 +31,19 @@
 # 5. Revalidate sysfs/proc/dev nodes and remove obsolete stock actions.
 #
 # No active service/action is intentionally defined in this template.
+
+#
+# Later reference cross-check (not a port recipe):
+# - Exact-codename SM-T536 LineageOS 22.1 init uses vendor USB/RIL/Wi-Fi/
+#   Samsung imports, retains extensive Samsung sysfs actions, and starts
+#   Bluetooth HIDL early. Its init.wifi.rc creates /data/vendor/wifi,
+#   uses a vendor macloader service, and does not actively insmod the QCA
+#   CLD module in the reviewed fragment.
+# - SM-T580 LineageOS 17.1 uses vendor init imports and second-stage
+#   mount_all in an on fs action. Its paths and fstab flags are T580-only.
+# - Neither reference proves the correct SM-T536 Android 10 services,
+#   module paths, mount stage, encryption, USB configfs support or sysfs
+#   nodes. See docs/SM_T536_ANDROID10_STOCK_INIT_PORT_AUDIT.md.
+#
+# Keep this file non-active until each action is tied to a verified T536
+# kernel node, vendor service, firmware/module dependency and SELinux label.
