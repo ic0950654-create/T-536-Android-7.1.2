@@ -114,3 +114,33 @@ This is now a **direct kernel-internal consumer dependency**, not merely a specu
 The secure MFC FW heap ID 8 is used in the content-protection/DRM firmware path for older MFC variants; the defconfig enables content-path protection. The ordinary firmware allocation context is explicitly MFC NFW ID 12. The two missing heaps therefore are not safe to dismiss as irrelevant media-only reservations. They are **not shown to be display/gralloc/Mali heap dependencies**; keep graphics and MFC assessments separate.
 
 Do not change the Makefile, DTS compatible strings, or heap definitions yet. Next inspect the exact ION allocator heap-mask resolution and allocation error path, and compare the MFC device's runtime variant / firmware-loading conditions. No kernel source or config was changed; no ROM or device image was built or flashed.
+
+
+## ION heap-mask failure path confirmed; Android 15 graphics reference cross-check — 2026-12-21
+
+### MFC NFW allocation failure path
+
+Pinned kernel source: `moooonje/matisse10wifikx_kernel`, commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+
+The exact allocator path now confirms the missing-heap risk:
+- `exynos_ion.c` initializes `nr_heaps = 1`, with index 0 reserved for the default system heap. Its heap-population loop creates only entries `0 .. nr_heaps-1`; with no matching reserved-memory callbacks, only the system heap is added.
+- MFC's context flags include `EXYNOS_ION_HEAP_EXYNOS_CONTIG_MASK` plus `ION_EXYNOS_MFC_NFW_MASK` (region ID 12).
+- `ion_alloc()` calls `ion_parse_heap_id()`. In the selected `exynos_ion.c`, that function searches `plat_heaps[1 .. nr_heaps-1]` for ID 12. With `nr_heaps == 1`, it finds no entry and returns `-EINVAL`.
+- The caller stores that return value in an **unsigned** `heap_id_mask`, then iterates registered heaps and tests `((1 << heap->id) & heap_id_mask)`. The only registered heap is ID 0; the converted `-EINVAL` mask has bit 0 clear, so the system heap is skipped. No buffer is selected and `ion_alloc()` returns `ERR_PTR(-ENODEV)`.
+- `videobuf2-ion.c`'s private allocation wrapper maps an `ion_alloc()` error to `-ENOMEM`.
+
+This proves the selected source configuration cannot satisfy the MFC NFW contiguous-heap allocation request through the registered ION heaps. It does **not** prove that MFC device probe itself fails: the private firmware buffer is allocated later in the MFC operation path, so the expected impact is on the firmware/open/use path that requests this buffer. Runtime behavior on the tablet has not been tested.
+
+### Android 15 device-tree graphics reference (not an Android 10 port recipe)
+
+A read-only review of `ancalina/android_device_samsung_matisse10wifikx` main branch shows a later Android 15 device configuration that declares:
+- graphics allocator HIDL 2.0,
+- graphics composer HIDL 2.1,
+- graphics mapper HIDL 2.1 (passthrough),
+- `libhwc2on1adapter`,
+- device-specific `t536_gralloc_exynos5` and `t536_libGLES_mali`,
+- legacy Exynos gralloc version 1 settings and `libion`.
+
+This is useful as a **later-generation architectural reference only**. It does not establish Android 10 compatibility or supply the missing implementation source for the custom gralloc/Mali libraries. Its BoardConfig also declares 64-bit primary plus 32-bit secondary userspace, unlike the AVG5 stock system audit which found 32-bit ARM userspace only. Do not copy its kernel, partition, ABI, proprietary blob, or graphics settings into the Android 10 target without independent validation.
+
+No kernel source/configuration was changed, no ROM was built, and no tablet partition or boot image was modified.
