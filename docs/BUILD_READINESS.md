@@ -711,3 +711,26 @@ Inspected `gonicdroid/android_device_samsung_universal7870-common` branch `linea
 - Its Gatekeeper SELinux policy allows the HAL to store `gk_context_*` in `/efs/TEE`.
 
 This is a close SoC-family Android 10 reference, not an exact T536 binary source. Do not copy its blobs/trustlets or init policy. It improves the architecture candidate but does not prove compatibility with T536 AVG5 secure-world provisioning. T536 Keymaster3/Gatekeeper runtime and FDE/FBE remain open blockers.
+
+## Rapid Stage 4–5 gate recheck — 2026-12-22
+
+A direct repository-tree inspection was performed to determine whether a full Android 10 build can be launched safely.
+
+- `device/samsung/matisse10wifikx/` contains only `.template` scaffold files (BoardConfig, product registration, device.mk, fstab, init and proprietary-files manifest), plus documentation/overlay/sepolicy folders. There is no active `BoardConfig.mk`, `device.mk`, product makefile or verified complete Android 10 product configuration.
+- `vendor/samsung/matisse10wifikx/` contains only its README; no approved proprietary vendor payload set is present.
+- The latest Actions history still shows the successful run-7 **kernel-only compile probe**. It is not a LineageOS/Android 10 ROM build and produced no ROM zip, boot image, recovery image or target-files package.
+- Consequently Stage 4 cannot honestly be marked started or successful, and Stage 5 has no ROM artifact to inspect. Launching a full ROM build against templates and an empty vendor tree would fail early or produce no valid device ROM.
+
+The vendor README was corrected to state the actual Android 10 target and the empty/unapproved vendor status. No guessed active product files, partition values, foreign blobs or device-side operations were introduced.
+
+### Fastest safe route to Stage 4
+1. Complete exact AVG5 vendor extraction and per-file hash/ELF/dependency audit.
+2. Resolve exact PIT/partition geometry and boot image packaging.
+3. Turn the device scaffold into an active Android 10 product using only verified values.
+4. Resolve WLAN CLD, graphics/ION/Mali and audio/sensor HAL integration.
+5. Add a reproducible full-ROM build workflow; only then run the ROM build.
+
+### Stage 5 acceptance gate
+Require a real build artifact, then verify archive integrity, expected product/device identity, boot/recovery image headers and sizes against verified partition limits, included kernel/DTB/ramdisk contents, SELinux policy state, VINTF/HAL manifests, and checksums. Hardware boot/runtime tests remain separate and must not be claimed from static artifact checks.
+
+**Current result:** Stage 4 = blocked before full ROM build; Stage 5 = not started. The successful kernel compile remains a useful prerequisite, not a ROM release.
