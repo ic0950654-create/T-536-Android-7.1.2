@@ -62,3 +62,17 @@ No tablet operation, unlock, wipe, repartition, recovery change, or flash was pe
 - Its parent kernel Makefile reports Linux `3.18.140`, versus the T536 pinned `3.18.14` Samsung kernel. The qcacld Android.mk supports kernel-version labels 3.18/4.4, but its platform-selection logic lists Qualcomm MSM/APQ platforms; the Exynos SDIO build path in Kbuild is a separate explicit configuration. Therefore an Android product integration file cannot simply be copied as-is.
 - The repository's firmware_bin directory contains `WCNSS_qcom_cfg.ini` and a USB-specific variant. The inspected generic config includes hard-coded example MAC addresses and is not approved for T536. No matching T536 firmware/calibration equivalence has been established.
 - The candidate source provides a real path to begin source-level diff/porting, but its imported revision is newer and kernel APIs/vendor hooks may differ. The complete tree license status still requires review; one file header cannot establish the license of every file.
+
+
+## 6. Direct CNSS interface comparison against pinned SM-T536 kernel
+
+Additional read-only inspection of the exact pinned T536 kernel established:
+
+- `include/net/cnss.h` declares the Samsung/Qualcomm CNSS interface, including `cnss_wlan_register_driver`, `cnss_wlan_unregister_driver`, `cnss_set_driver_status`, OOB IRQ registration/unregistration, pending IRQ/status queries, boarddata cache/update and monotonic boot-time helper.
+- The pinned T536 `drivers/net/wireless/cnss/cnss_sdio.c` includes this header and implements/exports corresponding CNSS operations; the wireless Makefile builds it through `CONFIG_CNSS_SDIO`.
+- The external qcacld source Kbuild explicitly selects the SDIO HIF path (`CONFIG_CLD_HL_SDIO_CORE=y`, `CONFIG_QCA_WIFI_SDIO=1`, `CONFIG_ROME_IF=sdio`). Its HDD code includes `<net/cnss.h>` in the relevant CNSS-enabled path.
+- This is a useful compatibility signal: both trees use a CNSS SDIO integration concept and the same header/API family, so the external qcacld source is more promising than an unrelated generic WLAN driver.
+
+However, this is not yet proof of ABI/source compatibility. The exact candidate qcacld commit is built for a 3.18.140 Tab A6 tree; T536 is 3.18.14 with Samsung modifications. The complete set of referenced CNSS symbols, signatures, struct layouts, conditional compilation paths and exported symbol CRCs has not yet been diffed. The candidate Kbuild/Makefile has not been integrated into the T536 wireless build system, and no module compile was attempted.
+
+Decision remains: source-port candidate only. Before a build probe, diff every CNSS reference and header, verify all symbols against T536 exports, inspect cfg80211/wext and MMC/SDIO API changes, review the full source license notices, and identify exact T536 firmware/NVRAM/calibration. Do not copy candidate firmware configuration (it contains hard-coded example MAC addresses) or firmware blobs.
