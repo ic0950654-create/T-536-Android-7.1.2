@@ -1,38 +1,41 @@
-# Samsung Galaxy Tab 4 Advanced (SM-T536) — Android 7.1.2 Port
+# Samsung Galaxy Tab 4 Advanced (SM-T536) — Direct Android 10 Port
 
-> **Status: non-flashable preparation scaffold. No installable ROM, recovery, or boot image exists.**
+> **Active target: Android 10 (LineageOS 17.1 candidate). Status: research/preparation only; no flashable ROM exists.**
 
-This repository investigates a device-specific Android 7.1.2 Nougat port for the Samsung Galaxy Tab 4 Advanced **SM-T536**. It is separate from the LCH OS project.
+This repository investigates a device-specific Android 10 port for the Samsung Galaxy Tab 4 Advanced **SM-T536**. It is separate from the LCH OS project.
 
 ## Target device
 - Model: Samsung Galaxy Tab 4 Advanced (SM-T536)
 - Device codename: `matisse10wifikx`
-- Known stock firmware previously recorded: `T536KXU1AVG5` (reconfirmation required)
-- Stock Android version: Android 6.0.1
-- Target Android version: Android 7.1.2 Nougat
-- Candidate base: LineageOS 14.1 (not yet validated for this exact device)
+- Stock baseline: Android 6.0.1, firmware `T536KXU1AVG5` / KOO
+- SoC: Exynos 7870
+- Target Android version: **Android 10**
+- Candidate base: LineageOS 17.1 (not yet validated for this exact device)
 
 ## Current work
-- [x] Separate Android-upgrade repository
-- [x] Source audit and kernel candidate review
-- [x] Non-flashable device-tree scaffolding
-- [x] Exact-device baseline checklist
-- [ ] Verify stock boot image, partition layout, architecture, and hardware revision
-- [ ] Validate kernel source and Android 7.1.2 toolchain compatibility
-- [ ] Identify compatible vendor components and licensing
-- [ ] Convert templates into a complete device tree
-- [ ] Build and test on a development computer
-- [ ] Validate stock restore path before controlled device testing
+- [x] Exact-device stock AVG5 boot image preserved and inspected
+- [x] Four stock DTB revisions extracted and compared
+- [x] Exact-device kernel source candidate pinned and reviewed
+- [x] Initial touchscreen, sensor, SM5703 power and CNSS source checks
+- [x] Direct Android 10 port plan recorded
+- [ ] Complete exact AVG5 system/vendor/firmware inventory
+- [ ] Reconcile older ADB hardware observations with AVG5 DTB and kernel
+- [ ] Resolve rev03 touchscreen regulator binding mismatch
+- [ ] Establish Android 10 kernel/toolchain feasibility and successful host kernel build
+- [ ] Complete Android 10 device tree, vendor mapping, init/fstab and SELinux policy
+- [ ] Build and audit Android 10 ROM on a development computer
+- [ ] Verify complete stock restore route before any device-side test
 
 ## Important documents
+- [Direct Android 10 port plan](docs/ANDROID_10_DIRECT_PORT_PLAN.md)
+- [Build readiness tracker](docs/BUILD_READINESS.md)
 - [Source audit](docs/SOURCE_AUDIT.md)
 - [Kernel audit](docs/KERNEL_AUDIT.md)
 - [Additional driver source audit](docs/ADDITIONAL_DRIVER_SOURCE_AUDIT.md)
+- [AVG5 boot and DTB analysis](docs/AVG5_BOOT_ANALYSIS.md)
+- [DTB revision comparison](docs/DTB_REVISION_COMPARISON.md)
 - [AVG5 system dependency audit workflow](.github/workflows/audit-avg5-system.yml)
-- [Android 7 port plan](docs/ANDROID_7_PORT_PLAN.md)
-- [Android 7.1.2 → 8.1 → 9 → 10 roadmap](docs/ANDROID_7_TO_10_ROADMAP.md)
-- [Required stock-device baseline](docs/DEVICE_BASELINE_REQUIRED.md)
-- [Device-tree scaffold notes](device/samsung/matisse10wifikx/README.md)
+- [Exact-device baseline checklist](docs/DEVICE_BASELINE_REQUIRED.md)
 
 ## Important safety notice
 - SM-T530, SM-T531, SM-T535, and other Galaxy Tab 4 builds are **not interchangeable** with SM-T536.
@@ -44,6 +47,9 @@ This repository investigates a device-specific Android 7.1.2 Nougat port for the
 
 ## Device-tree scaffold
 The directory `device/samsung/matisse10wifikx/` contains template files only. Unknown boot-image values, partition sizes, filesystem types, and userspace architecture are deliberately not guessed. No proprietary binaries are included.
+
+## Repository history
+The repository was initially created for Android 7.1.2 research. The active target has since been changed to a **direct Android 10 port**. Earlier Android 7/8/9 research is reference material only and is not a required stepping stone.
 
 ## Contribution rule
 Every source, patch, and binary must record its origin, exact device compatibility, license, and verification status. Unverified files must never be presented as flashable.
