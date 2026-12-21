@@ -169,3 +169,22 @@ until exact SM-T536 partition evidence is obtained.
 Android 10 fstab remains a research draft: first-stage mount, system-as-root,
 AVB, userdata encryption and recovery design are not yet established.
 No active fstab or partition-size settings were added.
+
+
+## Android 10 boot-flow analysis added (2026-12-21)
+
+Created `docs/SM_T536_ANDROID10_BOOT_FLOW_PORT_PLAN.md` after inspecting
+LineageOS 17.1 init sources (`init/README.md`, `first_stage_init.cpp`,
+`first_stage_mount.cpp`, and `init.cpp`).
+
+The Android 10 init flow has first-stage init, SELinux setup and second-stage
+init. The first stage may mount early partitions and switch root; the exact
+path depends on system-as-root/ramdisk/fstab configuration. The init source
+also documents a legacy path, but its existence alone does not prove this
+SM-T536 layout can boot Android 10 without adaptation.
+
+Port policy: retain AVG5 boot/ramdisk as immutable evidence, create a separate
+Android 10 ramdisk design, and port only verified Samsung hardware actions.
+System-as-root, first-stage fstab source, vendor split, AVB, encryption,
+bootloader header compatibility, and SELinux remain unresolved. No boot image
+or ROM was built and no device was modified.
