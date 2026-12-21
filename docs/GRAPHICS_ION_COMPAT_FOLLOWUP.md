@@ -38,7 +38,7 @@ The exact AVG5 gralloc, HWC, Mali and libion objects are ELF32 ARM EABI5. The gr
 
 The disassembly report includes ARM ioctl call sites in gralloc and libion, but the present report does not yet map every call site to a named ION command and every helper to its caller. Do not infer that partial sync is definitely used merely from the imported symbol, nor infer it is unused because call sites are not yet mapped.
 
-The generic kernel ION ABI defines the usual allocation/free/map/share/import/sync commands and a separate partial-sync command. The compat implementation explicitly translates or forwards the former set listed above, but not partial sync.
+The generic kernel ION ABI defines the usual allocation/free/map/share/import/sync commands and a separate partial-sync command. The compat implementation explicitly translates or forwards the supported commands listed above, including PRELOAD_ALLOC, but not partial sync.
 
 ## Current assessment
 
@@ -58,3 +58,12 @@ Open:
 ## Safety status
 
 No proprietary binaries were redistributed; only text reports and hashes are retained. No tablet partition, bootloader, recovery, or firmware was modified. The project remains research/preparation only and is not flashable.
+
+
+## Heap-mask / ioctl call-site review — 2026-12-21
+
+The saved text-only follow-up artifact was re-opened rather than repeating the stock image extraction. Its ARM disassembly around the gralloc ioctl PLT shows two calls inside `init_fb()` with request constants `0x4602` and `0x4600`. These are framebuffer/display ioctls in this function, not evidence of ION allocation commands. The disassembly excerpt does not expose the call graph or arguments for `ion_alloc_fd` / `ion_sync_fd` wrappers.
+
+The HWC object imports `ion_sync_fd_partial`, but that dynamic import alone still does not prove invocation. The current text report does not establish the heap_id_mask or allocation flags passed by gralloc/Mali, nor whether the two unmatched MFC reserved-memory heaps are requested by any display-critical path.
+
+Conclusion: exact rev03 FDT comparison is already complete; heap-mask and proprietary allocation call-path mapping remain open. No kernel or device change was made.
