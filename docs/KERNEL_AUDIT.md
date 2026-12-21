@@ -45,3 +45,28 @@ Do not copy the repository's root `.config` into a build. Do not flash a kernel 
 - Inspect the complete target defconfig and all MATISSE10 WIFI DTS includes.
 - Check the source license and any Samsung proprietary dependencies.
 - Only then create an Android 7.1.2-specific kernel build configuration and test build in a host environment.
+
+
+## 7. Defconfig and device-tree inspection — 2026-12-21
+
+Files inspected from `moooonje/matisse10wifikx_kernel` branch `primary`:
+- `arch/arm64/configs/matisse10wifi_00_defconfig`
+- `arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dts`
+- `arch/arm64/boot/dts/exynos7870-matisse10wifi_common.dtsi`
+- top-level `Makefile`
+
+### Confirmed source facts
+- Defconfig explicitly sets `CONFIG_ARM64=y`, `CONFIG_64BIT=y`, `CONFIG_ARCH_EXYNOS=y`, and `CONFIG_SOC_EXYNOS7870=y`.
+- Korean board DTS describes a Samsung MATISSE10 WIFI KOR rev00 board based on Exynos7870.
+- The board DTS sets `model_info-hw_rev = <0>` and `model_info-hw_rev_end = <0>`; this must be checked against the actual tablet revision.
+- The common DTSI touchscreen node labels the project `matisse`, `T536` and declares maximum coordinates 1280x800. This is a useful exact-device clue, not proof every touch-panel revision is identical.
+- The common DTSI top-level model string says `Samsung J7XELTE board based on Exynos7870`, which is inconsistent with the tablet-specific Korean board DTS. The final DT should resolve the inherited model/compatible metadata explicitly after comparing stock DTB data.
+- The common DTSI bootargs contain `androidboot.selinux=disabled`. Do not carry this into an Android 7.1.2 port. SELinux should remain enforcing; required policy issues must be fixed rather than disabling the security layer.
+- The top-level Makefile hardcodes a developer-local cross compiler path under `/home/sunny/`. This is not portable and must be overridden or patched in a reproducible build environment.
+- The device DTS includes additional GPIO and battery DTSI files; those and all transitive includes still need full validation.
+
+### Architecture interpretation
+The kernel defconfig is 64-bit ARM64. The previously reviewed stock dump README lists 32-bit userspace ABIs (`armeabi-v7a,armeabi`). These facts can coexist: ARM64 kernels can support 32-bit userspace. Do not switch the Android userspace to 64-bit just because the kernel is ARM64. Confirm the exact stock framework/vendor ELF classes and boot image first.
+
+### Engineering decision
+The kernel is a stronger device-specific source candidate, but still unbuilt and unverified. Do not turn this defconfig or DTS into a flashable image. Remaining blockers include hardware revision confirmation, full DTS include audit, stock DTB/boot image comparison, compiler/toolchain validation, and a reproducible host build.
