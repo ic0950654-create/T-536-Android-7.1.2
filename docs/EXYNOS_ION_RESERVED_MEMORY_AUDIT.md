@@ -20,17 +20,30 @@ The device defconfig sets:
 
 The ION Exynos Makefile selects exynos_ion.o when CONFIG_SOC_EXYNOS7870=y. It selects exynos_ion_v2.o only in the other SoC branch.
 
-## Binding mismatch requiring investigation
+## Exact rev03 FDT comparison and remaining mismatch
 
-The common DTSI declares reserved-memory children:
-- mfc_fw: compatible = "exynos5433-ion,mfc_fw"; secure; id = <8>
-- mfc_nfw: compatible = "exynos5433-ion,mfc_nfw"; id = <12>
+The preserved AVG5 boot image was re-opened and the fourth embedded FDT (revision 03) was parsed directly:
+- FDT offset in boot.img: 17,233,920
+- FDT size: 113,418 bytes
+- FDT SHA-256: ef9002289f84f88653be7ba25ecf2828013d97b9ceec18347bdf38832e836c50
 
-However, the selected exynos_ion.c source registers reserved-memory match handlers using the prefix "exynos8890-ion," for crypto, vfw, vnfw, vstream, vframe, vscaler, gpu_crc and gpu_buffer. It does not declare exynos5433-ion,mfc_fw or exynos5433-ion,mfc_nfw handlers.
+The exact rev03 FDT contains six reserved-memory nodes whose compatible strings match declarations in the selected exynos_ion.c source:
+- crypto: exynos8890-ion,crypto (id 1)
+- video_fw: exynos8890-ion,vfw (id 2)
+- video_nfw: exynos8890-ion,vnfw (id 7)
+- video_stream: exynos8890-ion,vstream (id 3)
+- video_frame: exynos8890-ion,vframe (id 5)
+- video_scaler: exynos8890-ion,vscaler (id 6)
 
-The alternative exynos_ion_v2.c contains exynos5433-ion handlers for common, mfc_sh, g2d_wfd, video, video_ext, sectbl, mfc_fw, mfc_nfw and secdma, but the Makefile does not select this v2 file for CONFIG_SOC_EXYNOS7870=y.
+This corrects the earlier impression that the Exynos8890-prefixed handlers were wholly unrelated to the T536 FDT: the six nodes above do match and are recognized at the source-binding level.
 
-This means the two reserved-memory nodes in the common DTSI are not visibly matched by the reserved-memory setup declarations in the selected exynos_ion.c path. Do not assume those ION carveout heaps are registered merely because the DTS nodes exist. The generic/system heap may still be available; the precise runtime heap inventory is not proven by this source comparison.
+Two additional nodes in the exact rev03 FDT remain unmatched by the selected exynos_ion.c reserved-memory declarations:
+- mfc_fw: exynos5433-ion,mfc_fw; secure; id 8
+- mfc_nfw: exynos5433-ion,mfc_nfw; id 12
+
+The alternative exynos_ion_v2.c contains exynos5433-ion handlers for MFC and other regions, but the Makefile does not select this v2 file for CONFIG_SOC_EXYNOS7870=y.
+
+Therefore the precise finding is limited: the six Exynos8890-compatible carveout nodes have matching handlers, while the two MFC nodes do not have matching declarations in the selected ION source. Do not assume the MFC ION heaps are registered merely because the FDT nodes exist. The generic/system heap and six matching reserved heaps may be available, but actual registration/probe success and userspace heap requests are not runtime-proven.
 
 ## Implications and next checks
 
