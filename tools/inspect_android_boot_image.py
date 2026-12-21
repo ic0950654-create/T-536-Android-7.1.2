@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 MAGIC = b"ANDROID!"
-HEADER_PREFIX = struct.Struct("<8s8I")
+HEADER_PREFIX = struct.Struct("<8s10I")
 DTBH_MAGIC = b"DTBH"
 
 
@@ -40,7 +40,7 @@ def inspect(path: Path) -> dict:
         raise ValueError("file is shorter than the 40-byte legacy header prefix")
 
     (magic, kernel_size, kernel_addr, ramdisk_size, ramdisk_addr,
-     second_size, second_addr, tags_addr, page_size) = HEADER_PREFIX.unpack_from(data)
+     second_size, second_addr, tags_addr, page_size, dt_size, unused) = HEADER_PREFIX.unpack_from(data)
 
     if magic != MAGIC:
         raise ValueError(f"bad Android boot magic {magic!r}")
@@ -60,6 +60,8 @@ def inspect(path: Path) -> dict:
         raise ValueError("ramdisk range exceeds file length")
     if component_end > len(data):
         raise ValueError("component ranges exceed file length")
+    if dt_size and component_end + dt_size > len(data):
+        raise ValueError("DTBH size field extends beyond file length")
 
     tail = data[component_end:]
     candidates = [component_end + x for x in find_all(tail, DTBH_MAGIC, 0)]
@@ -71,6 +73,8 @@ def inspect(path: Path) -> dict:
         "header_magic": magic.decode("ascii"),
         "legacy_header_prefix_bytes": HEADER_PREFIX.size,
         "page_size": page_size,
+        "dtbh_size_header_field": dt_size,
+        "unused_header_field": unused,
         "kernel": {
             "offset": kernel_offset, "size": kernel_size,
             "load_address": f"0x{kernel_addr:08x}",
@@ -89,7 +93,11 @@ def inspect(path: Path) -> dict:
         },
         "tags_address": f"0x{tags_addr:08x}",
         "component_end_offset": component_end,
-        "trailing_bytes": len(data) - component_end,
+        "dtbh_header_offset": component_end if dt_size else None,
+        "dtbh_header_size": dt_size,
+        "post_dtbh_trailer_offset": component_end + dt_size if dt_size else None,
+        "post_dtbh_trailer_bytes": len(data) - component_end - dt_size if dt_size else None,
+        "trailing_bytes_after_components": len(data) - component_end,
         "dtbh_magic_candidates": candidates,
         "checks": "PASS",
         "warning": (
