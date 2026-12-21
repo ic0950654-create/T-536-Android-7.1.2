@@ -34,6 +34,10 @@ The active project target is Android 10 directly. Do not create intermediate And
 8. Create a complete Android 10 product/device configuration, init, fstab, sepolicy, overlays, and proprietary-files manifest.
 9. Verify a complete stock restore route before any device-side test.
 
+## BoardConfig evidence matrix
+
+See `docs/SM_T536_ANDROID10_BOARDCONFIG_EVIDENCE_MATRIX.md` for the exact-device evidence, reference-only Exynos7870 comparisons, and unresolved BoardConfig values. No active BoardConfig has been enabled.
+
 ## Additional Android 10 preparation templates
 
 - `init.matisse10wifikx.rc.template`: init migration TODOs; no active services.
