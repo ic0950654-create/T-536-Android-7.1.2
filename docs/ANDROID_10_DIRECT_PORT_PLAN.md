@@ -418,3 +418,10 @@ Read-only inspection of the pinned kernel's `drivers/of/of_reserved_mem.c` and `
 - The ION platform probe creates and populates the system + matching heaps, but successful runtime probe is not established by static source inspection.
 
 This does not establish a display failure. Remaining work is to map actual stock/Android 10 allocation heap IDs/masks and determine whether MFC heaps are requested by required media or display paths. No source code or tablet setting was modified.
+
+
+## Parallel compatibility follow-up — WLAN and graphics reference — 2026-12-21
+
+- WLAN: pinned kernel defconfig enables QCOM Wi-Fi and CNSS SDIO module, while disabling the ATH card family. AVG5 inventory contains QCA CLD and CNSS module artifacts. The prior `ar6k_wlan` / `0271:0701` observation remains unresolved and must not be overwritten by inference. The later public Android 15 device tree uses `qcwcn` and `wlan.ko`, but its Wi-Fi insmod line is commented in its init script. Treat that tree as reference only.
+- Graphics: the later public device tree explicitly wires HIDL allocator 2.0, composer 2.1, mapper 2.1, HWC2-on-HWC1 adapter, legacy Exynos gralloc v1 configuration, `libion`, and device-specific gralloc/Mali packages. This is a concrete architecture reference, not proof of Android 10 compatibility. Its custom gralloc/Mali implementations are not present in the public device-tree source.
+- Immediate next gate: establish actual stock AVG5 WLAN device/module identity from already-preserved runtime evidence; then design Android 10 Wi-Fi HAL and module integration. In parallel, map the Android 10 graphics HIDL services against the stock HWC1/gralloc1 + ION interfaces and determine which adapter/shim pieces need source implementation.
