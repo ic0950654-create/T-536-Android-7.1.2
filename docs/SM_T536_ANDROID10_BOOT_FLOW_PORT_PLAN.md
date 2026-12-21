@@ -813,3 +813,22 @@ new workflow run completes successfully.
 The corrected workflow run `50921640135` subsequently completed with
 `success`; the `unit-tests` job and its test step both passed. This validates
 the synthetic integration tests, not a real AVG5 image or hardware boot.
+
+
+## Exact AVG5 boot image revalidation from preserved artifact — 2026-12-22
+
+The preserved workflow artifact sm-t536-avg5-boot-preserved (artifact ID 17421315347) was downloaded again and the original boot.img was checked on the host. Its SHA-256 matches the previously recorded value: d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762. The archive's boot-header.json independently records the same digest, image length 17,348,896 bytes, legacy v0-style header, 2,048-byte page size, kernel size 14,176,944, ramdisk size 2,706,141, and DT size field 460,800.
+
+A fresh parse of the exact image confirms:
+- Kernel offset 2,048; ramdisk offset 14,180,352.
+- End of page-aligned kernel + ramdisk component area / DTBH start: 16,887,808.
+- DTBH header: magic DTBH, version 2, four entries.
+- DTBH block length derived from the table and payloads: 460,800 bytes.
+- DTBH payloads begin at block-relative offset 2,048 and are each padded to 114,688 bytes. Their block-relative offsets are 2,048, 116,736, 231,424 and 346,112.
+- All four entries use chip 7870, platform 0x50a6, subtype 0x217584da; hardware revision ranges are 0..0, 1..1, 2..2 and 3..255.
+- All four payloads begin with FDT magic; parsed FDT totalsizes are 113,508; 113,538; 113,366; and 113,418 bytes respectively.
+- The DTBH block ends at byte 17,348,608, leaving 288 bytes after it. Those bytes begin with ASCII SEANDROIDENFORCE, followed by additional binary data. This records the exact trailer boundary but does not identify or validate the trailing binary's cryptographic meaning.
+
+The exact 460,800-byte DTBH length also matches the dt_size_header_field recorded in the preserved boot-header metadata. This is a strong internal consistency check across the image, header metadata and DTBH entry table.
+
+Validation scope: host-side read-only structural parsing of the preserved AVG5 image. This does not verify the Samsung signature, trailer semantics, S-BOOT acceptance, physical board revision, selected FDT at runtime, or successful device boot. No image was changed, repacked or flashed.
