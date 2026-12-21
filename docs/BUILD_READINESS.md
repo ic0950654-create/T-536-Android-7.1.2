@@ -809,3 +809,16 @@ A public host advertises an SM-T536 PIT ZIP of about 1.30 KB, but supplies no ve
 ## Preferred AVG5 PIT inspection target — 2026-12-22
 
 Samsung PIT data is commonly found inside the CSC TAR archive. The exact AVG5 KOO CSC child archive is publicly indexed at 29.36 MB, so it is now the preferred host-side candidate for read-only PIT inspection. Its contents have not been obtained or inspected; PIT presence is unconfirmed. If obtained, preserve and hash the original, inspect the CSC TAR offline, and parse any PIT with Heimdall `print-pit --file` only. No Odin, device connection, or write operation is part of this process. Until an actual PIT is parsed, partition geometry remains unknown and BoardConfig size variables stay unset. See `docs/SM_T536_ANDROID10_PARTITION_LAYOUT_CHECKLIST.md`.
+
+
+## CSC/PIT evidence correction — 2026-12-22
+
+A fresh exact-package lookup confirms that the 29.36 MB AVG5 KOO CSC child
+archive is listed publicly, but the listing does not reveal its internal TAR
+members. General knowledge that PIT data can occur in Samsung CSC packages
+does not establish that this specific AVG5 CSC contains a PIT. PIT presence
+and partition geometry remain unverified. No archive was downloaded and no
+PIT was parsed. Keep all partition-size and offset values unset; Stage 4
+remains blocked before a full ROM build and Stage 5 remains not started.
+
+Source: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
