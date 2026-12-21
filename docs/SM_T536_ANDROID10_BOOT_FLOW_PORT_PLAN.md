@@ -435,3 +435,28 @@ a complete boot image. Use the already recorded AVG5 offset only when the
 input is confirmed to be that exact stock image and its hash matches the
 preserved reference. Do not treat this reference tool's format as proof of
 bootloader acceptance. No DTBH has been extracted or inspected in this step.
+
+
+## Combined DTB ↔ DTBH cross-check tool added — 2026-12-22
+
+Added `tools/verify_t536_dtb_dtbh_pair.py`. It composes the read-only
+DTBH structural inspector with the pinned kernel DTC decoder and checks:
+- exactly four DTBH entries, in expected lexical revision order 00, 01, 02, 03;
+- chip ID 7870 and revision ranges 0–0, 1–1, 2–2, and 3–255;
+- each DTBH entry's metadata against the corresponding decoded DTB metadata;
+- Korean-open T536 compatible string and `0x20` space delimiter;
+- candidate platform/subtype values `0x50a6` / `0x217584da`;
+- exact DTB payload bytes and FDT totalsize against the corresponding DTBH payload.
+
+Usage with an already-built DTB directory and a separately extracted DTBH:
+
+`python3 tools/verify_t536_dtb_dtbh_pair.py <dtb-dir> <dtbh-block> --dtc <pinned-host-dtc>`
+
+Important limitation: platform/subtype values are currently derived from the
+public reference helper's T536 build script. They remain provisional until
+compared with the preserved AVG5 DTBH entry table. The tool does not extract
+DTBH from boot.img, and does not establish bootloader acceptance.
+
+No DTBs were compiled and no DTBH block was available for a real run. The
+tool was source-reviewed and its regular-expression escaping corrected;
+execution against actual artifacts remains pending.
