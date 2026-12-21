@@ -276,3 +276,45 @@ Important caveats:
 - These are static kernel source/configuration findings only. No Android 10 HAL was built, no runtime test was performed, and no tablet was modified.
 
 Assessment: the pinned kernel contains device-specific touch, accelerometer, RT5659 audio, Exynos display, storage and ION/IOMMU support. Main integration risks are (1) WLAN CLD source/module compatibility, (2) Android 10 userspace HAL and graphics/allocator compatibility, (3) partition/boot packaging evidence, and (4) runtime validation. This advances the kernel evidence audit but does not complete Stage 3.
+
+
+
+## Android 10 kernel feature baseline audit (2026-12-21)
+
+Inspected the exact target defconfig `arch/arm64/configs/matisse10wifi_00_defconfig` at pinned kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+
+### Enabled in the source defconfig
+
+- Android core: `CONFIG_ANDROID=y`, `CONFIG_ANDROID_BINDER_IPC=y`, `CONFIG_ANDROID_BINDER_IPC_32BIT=y`, `CONFIG_ASHMEM=y`.
+- Security: `CONFIG_SECCOMP=y`, `CONFIG_SECCOMP_FILTER=y`, `CONFIG_AUDIT=y`, `CONFIG_SECURITY_SELINUX=y`, default security is SELinux.
+- Namespaces: `CONFIG_NAMESPACES=y`, UTS, IPC, PID and NET namespaces enabled.
+- Core filesystem/mount support: EXT4, FUSE, TMPFS, CONFIGFS, DEVTMPFS and loop block device enabled.
+- Device encryption / verified block support: device-mapper crypt and verity are enabled; crypto core and AES/SHA support are present.
+- USB: Samsung Android gadget support is enabled (`CONFIG_USB_G_ANDROID=y`), with Samsung composite and MTP functions.
+
+### Missing or disabled in the source defconfig
+
+- `CONFIG_CGROUP_DEVICE` disabled.
+- `CONFIG_CPUSETS` disabled.
+- `CONFIG_MEMCG` disabled.
+- `CONFIG_BLK_CGROUP` disabled.
+- `CONFIG_USER_NS` disabled.
+- `CONFIG_OVERLAY_FS` disabled.
+- `CONFIG_F2FS_FS` disabled.
+- `CONFIG_USB_CONFIGFS` and `CONFIG_USB_FUNCTIONFS` disabled.
+- `CONFIG_PSTORE` disabled.
+- `CONFIG_CRYPTO_XTS` disabled.
+
+### Interpretation
+
+The baseline already has the Android Binder/ashmem, seccomp, SELinux, core namespaces, EXT4/FUSE/TMPFS and Android USB gadget foundations. However, the cgroup gaps (especially device, cpuset and memory cgroups) are important Android 10 bring-up questions and must be checked against the exact LineageOS 17.1 init/service and resource-control expectations before deciding the required config changes. The missing USER_NS, overlayfs, F2FS, configfs USB functions, pstore and XTS options are not automatically fatal for every Android 10 device configuration; their necessity depends on the selected build, filesystem, recovery and debugging design. Do not enable options blindly.
+
+### Evidence limitation
+
+This is a source-defconfig audit, not a complete proof of the compiled kernel configuration. The previous kernel CI artifact contains `Image.gz`, build log and summary, but the hidden `out/.config` was excluded from the uploaded artifact because hidden files were not included. Therefore the actual generated `.config` has not yet been independently inspected. The kernel-only build did complete successfully, but this report records the feature matrix as **defconfig intent** until a visible config artifact is captured and compared.
+
+### Stage impact
+
+- Stage 3 gains a concrete Android kernel feature gap list and an explicit config-artifact evidence limitation.
+- No kernel config was changed and no new kernel image was built in this audit.
+- Stages 1–3 remain open; the missing cgroup options and WLAN source/module mismatch are among the major Stage 3 integration blockers.
