@@ -113,3 +113,18 @@ Read-only comparison against the pinned Exynos7870 kernel defconfig and the late
 - Do not select/copy `wlan.ko`, `qca_cld_wlan.ko`, `cnss_sdio.ko`, firmware, or board data based on naming alone. Need the exact AVG5 runtime module list/device bus enumeration and matching module vermagic/device IDs before choosing the Android 10 WLAN path.
 
 No device commands were repeated and no tablet-side changes were made.
+
+
+## Exact-device CNSS SDIO binding cross-check — 2026-12-21
+
+The rev03 board DTS now resolves the earlier missing-node question:
+
+- `exynos7870-matisse10wifi_kor_open_03.dts` declares a `wlan` node with `compatible = "qcom,cnss_sdio"`, `wlan-en-gpio = <&gpd3 6 0x1>`, `wlan-host-wake = <&gpa2 2 0>`, and `vdd-wlan-supply = <&cnss_dcdc_en>`.
+- The same rev03 DTS defines `cnss_dcdc_en` as a fixed regulator on `gpa0 6`; the common DTSI supplies the `cnss_wlanen` pinctrl state on `gpd3-6`.
+- The kernel's `drivers/net/wireless/cnss/cnss_sdio.c` registers the exact `qcom,cnss_sdio` OF compatible. This establishes a direct DTS-to-CNSS-driver binding in source.
+- The defconfig enables `CONFIG_CNSS_SDIO=m` and `CONFIG_QCOM_WIFI=y`; it disables `CONFIG_ATH_CARDS`. The in-tree ath6kl USB table contains IDs 0cf3:9375 and 0cf3:9374, not the observed 0271:0701; its SDIO implementation is also not selected by the defconfig.
+- The previous device-side observation `DRIVER=cnss_ar6k_wlan`, `SDIO_ID=0271:0701` is therefore consistent with a Qualcomm CNSS SDIO radio path and not the in-tree ath6kl driver. Public Linux device configuration evidence associates SDIO 0271:0701 with QCA9377, but this is not by itself proof of the exact silicon marking on this tablet.
+- AVG5 still separately contains `qca_cld_wlan.ko` and ramdisk `cnss_sdio.ko`. The source-level CNSS node/driver match strongly supports this family of integration, but exact module name/version, runtime binding, firmware selection, and QCA CLD userspace/HAL compatibility remain to be verified.
+- Rev03 DTS also labels its Bluetooth node `compatible = "qca,qca6174"` while the kernel defconfig has `CONFIG_BT_QCA9377=y`; preserve this as an unresolved naming/configuration detail rather than assuming the WLAN and Bluetooth parts share a single exact model identifier.
+
+No kernel config, DTS, module, or tablet contents were changed.
