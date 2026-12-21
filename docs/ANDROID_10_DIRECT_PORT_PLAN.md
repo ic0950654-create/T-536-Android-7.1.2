@@ -392,6 +392,7 @@ This is source/config evidence only. No kernel source was changed, no Android 10
 The preserved boot artifact was parsed directly, including its fourth embedded FDT (rev03; 113,418 bytes; SHA-256 `ef9002289f84f88653be7ba25ecf2828013d97b9ceec18347bdf38832e836c50`). This refines the source/DTS issue above:
 - Six reserved-memory nodes in rev03 use Exynos8890-compatible strings that match handlers in the selected `exynos_ion.c`: crypto, vfw, vnfw, vstream, vframe and vscaler.
 - Two further nodes, `exynos5433-ion,mfc_fw` and `exynos5433-ion,mfc_nfw`, do not have matching handlers in the selected source file.
+- The preserved AVG5 rev03 FDT comparison is already complete (FDT SHA-256 `ef9002289f84f88653be7ba25ecf2828013d97b9ceec18347bdf38832e836c50`); this is not a pending extraction task.
 - Thus the mismatch is limited to those MFC heaps; it is not correct to say all Exynos reserved heaps are unmatched. Actual heap registration and whether stock graphics requests the MFC heaps remain unproven.
 
 The detailed report `docs/EXYNOS_ION_RESERVED_MEMORY_AUDIT.md` was corrected to include this exact FDT evidence. No DTB, kernel, or device setting was changed.
@@ -404,5 +405,5 @@ The detailed report `docs/EXYNOS_ION_RESERVED_MEMORY_AUDIT.md` was corrected to 
 - The common SM-T536 DTSI defines `mfc_fw` and `mfc_nfw` with `compatible = "exynos5433-ion,mfc_fw" / "exynos5433-ion,mfc_nfw"`.
 - The selected `exynos_ion.c` registers only `exynos8890-ion,` reserved-memory compatibles (crypto/vfw/vnfw/vstream/vframe/vscaler/gpu_crc/gpu_buffer); it does not register the DTSI's `exynos5433-ion,mfc_fw/mfc_nfw` names.
 - The unselected `exynos_ion_v2.c` does register `exynos5433-ion,` names including `mfc_fw` and `mfc_nfw`.
-- Therefore the source/config combination contains a concrete ION reserved-memory binding mismatch candidate. Do not call it a proven boot or graphics failure: exact compiled DTB selection, actual stock rev03 FDT, platform-device probe/heap behavior, and whether these MFC heaps are required by the Android 10 target remain to be verified.
-- No kernel source/config was changed. Do not switch Makefile branches or alter DT compatibles until the stock rev03 FDT and runtime dependency evidence are checked.
+- Therefore the source/config combination contains a concrete ION reserved-memory binding mismatch candidate. The exact stock rev03 FDT has already been parsed and confirms the two unmatched MFC nodes; what remains unknown is whether stock/Android 10 userspace requests these heaps and whether probe/heap behavior creates a functional dependency.
+- No kernel source/config was changed. Do not switch Makefile branches or alter DT compatibles until userspace heap masks/call paths and the relevant MFC dependencies are understood.
