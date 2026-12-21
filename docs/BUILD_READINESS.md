@@ -335,3 +335,13 @@ Updated gates:
 - Kernel config selects SELinux as default, but the board DTS bootargs say `androidboot.selinux=disabled`; the Android 7.1.2 port must reconcile this and use enforcing policy.
 - This is a vendor defconfig candidate, not an Android 7.1.2-ready config. No build, boot test, or flashable output exists. No tablet-side changes were made.
 - Current gate: kernel driver source/Kconfig dependency audit and exact stock firmware module/firmware comparison remain pending.
+
+
+## rev03 driver source cross-check — 2026-12-21
+
+- Added `docs/REV03_DRIVER_SOURCE_CROSSCHECK.md`.
+- Confirmed FTS7 Kconfig and Makefile linkage plus source file presence; Kconfig requires I2C. Rev03 DTB points to STM FTS at I2C 0x49.
+- Confirmed K2HH sensor Kconfig and source file presence; exact DT match and Android sensor HAL still need verification.
+- Confirmed QCOM_WIFI/CNSS_SDIO/WCNSS_MEM_PRE_ALLOC Kconfig options. This does not yet prove the QCA6174 CLD driver, firmware/NVRAM, module ABI or Android Wi-Fi HAL are complete. CNSS_SDIO is modular.
+- Confirmed Exynos FIMC-IS2 and DECON 7870 Kconfig linkage. Panel, camera tuning and proprietary userspace compatibility remain unverified.
+- No kernel build, ROM build, boot test or flash performed; tablet remains unchanged.
