@@ -287,3 +287,37 @@ Re-downloaded audit artifact 17429540845 and inspected its system file inventory
 The indexed /system path list did not contain init.fac.rc or init.remove_recovery.rc. These files remain unresolved because the audit artifact is a path inventory, not a complete search of every partition or boot-time source. No raw module/firmware binaries were present in this artifact.
 
 No device commands or changes were made; no Android 10 build or flashable image exists.
+
+## Exact-codename external device-package cross-check (2026-12-21)
+
+Inspected the public postmarketOS package for exact codename
+`samsung-matisse10wifikx`:
+`Roynas-Android-Playground/pmaports-matisse10wifikx`,
+`device/testing/device-samsung-matisse10wifikx/deviceinfo`.
+
+Useful independent cross-checks:
+- Device package identifies Samsung Galaxy Tab Advanced 4, codename
+  `samsung-matisse10wifikx`, ARM64, tablet, and 1280x800 display.
+- It names an Exynos7870 device tree path
+  `exynos/exynos7870-matisse10wifikx`.
+- Its comments explicitly warn that the stock Samsung boot image requires
+  preserving the four-entry DTBH revision table; its generic single-DTB
+  packaging route is disabled and it relies on a device-specific external
+  packager.
+- Its declared boot offsets/page size align with the preserved stock
+  boot-image header values already audited, but these are postmarketOS
+  deployment settings, not an Android 10/LineageOS boot recipe.
+
+Important limitations:
+- This package builds postmarketOS with a separate close-to-mainline Linux
+  6.15 kernel and its own initramfs. It is not an Android device tree, Android
+  vendor configuration, or a ready-made LineageOS 17.1 port.
+- Its deviceinfo flash method and USERDATA rootfs target must not be copied
+  into Android flashing instructions.
+- The package's existence does not validate a safe Android 10 boot image or
+  resolve PIT partition sizes, Android first-stage mount, AVB, or recovery.
+
+Conclusion: retain this repository only as an exact-codename hardware/boot
+metadata cross-reference. Android 10 configuration must still be authored
+for LineageOS 17.1 and validated against the SM-T536 AVG5 bootloader and
+partition map. No Android build, boot image, or device modification occurred.
