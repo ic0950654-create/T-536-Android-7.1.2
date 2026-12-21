@@ -83,3 +83,15 @@ This is web listing metadata only. The archives have not been downloaded, their 
 - Samsung's public update-history page confirms only the software release metadata; it does not expose the firmware archive for direct inspection.
 - Result: boot.img, recovery.img, DTB, PIT, and partition capacities remain unverified. Do not create device configuration values from archive filenames or package sizes.
 - To continue binary inspection, the actual package must be downloaded locally from a trusted source and supplied as an uploaded file. Until then, work is limited to source/document research; no tablet-side action or flashing is needed.
+
+
+## Existing public stock-dump asset discovery — 2026-12-21
+
+A previously recorded public exact-model stock dump repository was re-opened and its root contents inspected:
+- Repository: https://github.com/Exynos7870-labs/samsung_matisse10wifikx_dump
+- Branch: `matisse10wifikx-user-6.0.1-MMB29K-T536KXU1APF4-release-keys`
+- README identifies Samsung, codename `matisse10wifikx`, Android 6.0.1, build `T536KXU1APF4`, fingerprint `samsung/matisse10wifikx/matisse10wifikx:6.0.1/MMB29K/T536KXU1APF4:user/release-keys`, and userspace ABI `armeabi-v7a,armeabi`.
+- Root listing contains `boot.img` (17,279,264 bytes), `recovery.img` (17,938,720 bytes), plus extracted `boot/`, `recovery/`, `bootimg/`, `bootdts/`, and `system/` directories and `all_files.txt`.
+- The inventory lists `boot/kernel` and `recovery/kernel` at 14,169,904 bytes, and `bootimg/00_kernel` at 16,820,224 bytes.
+
+This is valuable existing reference material and means the user does NOT need to upload the large SamFW archive just to begin preliminary boot/recovery research. However, this dump is APF4, not AVG5. Its boot/recovery images and proprietary files are reference-only until their build compatibility with AVG5 is checked. The dump is not the original SamFW firmware package, does not establish the AVG5 PIT/partition map, and must not be flashed. Binary image header/DTB inspection and partition geometry remain pending; repository file listing alone is not a binary validation.
