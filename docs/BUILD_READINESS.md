@@ -734,3 +734,10 @@ The vendor README was corrected to state the actual Android 10 target and the em
 Require a real build artifact, then verify archive integrity, expected product/device identity, boot/recovery image headers and sizes against verified partition limits, included kernel/DTB/ramdisk contents, SELinux policy state, VINTF/HAL manifests, and checksums. Hardware boot/runtime tests remain separate and must not be claimed from static artifact checks.
 
 **Current result:** Stage 4 = blocked before full ROM build; Stage 5 = not started. The successful kernel compile remains a useful prerequisite, not a ROM release.
+
+
+## Automated ROM prerequisite gate added — 2026-12-22
+
+Added `.github/workflows/android10-rom-build-gate.yml` (commit `fbfccec78018e4630e29a2e3a15b9050c0310177`). It checks for the required active SM-T536 Android 10 product files and at least one vendor payload file. If prerequisites are missing, it stops before attempting an expensive LineageOS/AOSP sync or compile and writes the blockers to the Actions summary.
+
+This is intentionally a **preflight guard**, not a ROM build workflow. It has been committed and its contents re-read from GitHub, but no Actions execution or ROM compilation is claimed.
