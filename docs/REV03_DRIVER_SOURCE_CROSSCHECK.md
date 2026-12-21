@@ -35,7 +35,7 @@ Remaining: map CNSS and CLD driver source paths, Kconfig/Makefile linkage, firmw
 - The defconfig enables `CONFIG_SENSORS_K2HH=y`.
 - This is consistent with the K2HH sensor clue in the board DTS audit.
 
-Remaining: verify the exact I2C compatible/device ID match, GPIO interrupt property spelling, sensor HAL expectations, and any other sensors in the DTB.
+The rev03 DTS match is now verified: compatible `k2hh-i2c`, I2C address 0x1D on `i2c@138D0000`, IRQ on GPA2.3, LDO3 supply, axis map 0/1/2 with all axes negated. The driver input name is `accelerometer_sensor` and its calibration file is `/efs/FactoryApp/accel_calibration_data`. The target defconfig disables the other optical/proximity/grip/magnetic/heart-rate options in this driver family. Remaining: verify Android 10 sensors HAL event-node mapping, runtime permissions and EFS calibration access.
 
 ### Exynos multimedia and display — Kconfig linkage exists
 
@@ -49,12 +49,14 @@ Remaining: confirm the actual panel driver and panel timing match the SM-T536 di
 ### Audio
 
 - The codec Kconfig includes `SND_SOC_RT5659`; the defconfig selects the Samsung Exynos7870 RT5659 machine driver and RT5659 codec.
-- This is promising source/config evidence only. Mixer routing, codec firmware (if any), and Android audio HAL configuration remain to be checked.
+- The common DTS sound card is `samsung,universal7870-rt5659`; its codec phandle array references RT5659 (`&audio_codec`) and dummy entries, not the separate COD3026X node. The rev03 DTS defines RT5659 at I2C 0x1b and the extra COD3026X node at 0x04. The target defconfig enables the RT5659 machine driver and codec; COD3026X machine-card options are disabled.
+- Mixer routing and stock Android audio HAL configuration remain to be checked because the retained AVG5 audit artifact contains only paths/hashes/ELF metadata, not mixer/policy file contents.
 
 ## Corrections to the earlier readiness interpretation
 
 - A Kconfig symbol being enabled does not prove that its driver is built, loaded, matched to the DTB, or usable by Android.
-- `QCOM_WIFI` is a configuration selector; it is not itself proof that the QCA6174 driver and firmware package are complete.
+- `QCOM_WIFI` is a configuration selector; it is not itself proof that the WLAN driver and firmware package are complete.
+- `CONFIG_BT_QCA9377` is not a Wi-Fi or definitive Bluetooth-controller identity clue: it builds the legacy `bluetooth-power.c` RFKILL/power component, whose OF match table accepts `qca,qca6174`. The generic HCI UART driver is disabled in this defconfig; the HCI transport and firmware mapping still need tracing.
 - `CNSS_SDIO=m` specifically means a separately built module is expected. Its build output and dependency chain must be packaged correctly.
 - Driver source presence is not proof of Android 7.1.2 compatibility.
 
@@ -66,7 +68,8 @@ Remaining: confirm the actual panel driver and panel timing match the SM-T536 di
 - Exynos FIMC-IS2 and DECON Kconfig linkage: confirmed.
 - Full driver-to-DTB compatible audit: not complete.
 - Firmware and proprietary userspace mapping: not complete.
-- Kernel compile / boot / ROM build: not performed.
+- Kernel-only baseline compile: successful in preserved CI artifact 17430943867 (Image.gz hash recorded in `docs/SM_T536_ANDROID10_KERNEL_BUILD_BASELINE_STATUS.md`).
+- Android 10 kernel integration / DTB packaging / device boot / ROM build: not performed.
 - Tablet unchanged; nothing flashed.
 
 ## Next steps
@@ -75,4 +78,4 @@ Remaining: confirm the actual panel driver and panel timing match the SM-T536 di
 2. Inspect FTS7 OF match table and firmware request path.
 3. Finish DTB compatible-to-driver registration mapping, especially sensors and SM5703.
 4. Compare required firmware requests with extracted AVG5 system/ramdisk assets.
-5. Only then create a documented Android 7.1.2 kernel config delta and run a reproducible CI kernel build.
+5. Keep Android 10 as the direct target; resolve remaining Android 10 kernel integration requirements before creating active product files or attempting a full ROM build.
