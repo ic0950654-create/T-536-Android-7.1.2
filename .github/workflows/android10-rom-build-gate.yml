@@ -1,0 +1,70 @@
+name: SM-T536 Android 10 ROM build gate
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "device/samsung/matisse10wifikx/**"
+      - "vendor/samsung/matisse10wifikx/**"
+      - ".github/workflows/android10-rom-build-gate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Check Android 10 product prerequisites
+        shell: bash
+        run: |
+          set -uo pipefail
+          missing=0
+          required=(
+            "device/samsung/matisse10wifikx/AndroidProducts.mk"
+            "device/samsung/matisse10wifikx/BoardConfig.mk"
+            "device/samsung/matisse10wifikx/device.mk"
+            "device/samsung/matisse10wifikx/lineage_matisse10wifikx.mk"
+            "device/samsung/matisse10wifikx/fstab.samsungexynos7870"
+            "device/samsung/matisse10wifikx/init.matisse10wifikx.rc"
+            "device/samsung/matisse10wifikx/proprietary-files.txt"
+          )
+          echo "SM-T536 Android 10 ROM build preflight"
+          for file in "${required[@]}"; do
+            if [[ -s "$file" ]]; then
+              echo "FOUND   $file"
+            else
+              echo "MISSING $file"
+              missing=1
+            fi
+          done
+
+          if [[ -d vendor/samsung/matisse10wifikx ]]; then
+            blob_count=$(find vendor/samsung/matisse10wifikx -type f ! -name README.md | wc -l)
+          else
+            blob_count=0
+          fi
+          echo "Vendor payload files (excluding README): $blob_count"
+          if [[ "$blob_count" -eq 0 ]]; then
+            echo "BLOCKED: no vendor payloads are present."
+            missing=1
+          fi
+
+          if [[ "$missing" -ne 0 ]]; then
+            {
+              echo "## Android 10 ROM build blocked"
+              echo "The exact-device product configuration and/or approved vendor payloads are incomplete."
+              echo "This job intentionally does not sync or compile AOSP/LineageOS while prerequisites are missing."
+              echo "Do not treat a kernel-only build as a ROM build."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          {
+            echo "## Android 10 ROM preflight passed"
+            echo "Required active product files and vendor payload files exist."
+            echo "This is only a prerequisite check; it does not claim a successful ROM build."
+          } >> "$GITHUB_STEP_SUMMARY"
