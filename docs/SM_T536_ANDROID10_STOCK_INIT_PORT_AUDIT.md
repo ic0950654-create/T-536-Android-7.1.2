@@ -34,9 +34,15 @@ Previously inventoried stock artifacts:
 - System module: `/lib/modules/qca_cld/qca_cld_wlan.ko`.
 - Firmware/config candidates include bdwlan30.bin, bdwlan32.bin,
   qwlan30.bin, otp30.bin, WCNSS_cfg.dat and qcom_cfg.ini.
-- Kernel defconfig has CONFIG_BT_QCA9377=y and source DTS contains CNSS
-  SDIO-related power controls.
-- Earlier device-side observation reported `ar6k_wlan` and ID `0271:0701`.
+- Kernel defconfig has `CONFIG_QCOM_WIFI=y`, `CONFIG_CNSS_SDIO=m` and
+  `CONFIG_WCNSS_MEM_PRE_ALLOC=y`; source DTS contains CNSS SDIO-related
+  WLAN power controls.
+- The earlier device-side observation reported `ar6k_wlan` and ID
+  `0271:0701`; this remains unreconciled with the CNSS/CLD source path.
+- Correction: `CONFIG_BT_QCA9377=y` is a separate Bluetooth RFKILL/power
+  control option, not evidence about the Wi-Fi chipset. Its driver matches
+  `qca,qca6174` in the Bluetooth DTS node. The actual Bluetooth HCI
+  transport and firmware mapping remain unresolved.
 
 The actual active Wi-Fi chipset/driver/firmware path is not conclusively
 reconciled. Therefore the stock Wi-Fi rc fragment must not be copied or
