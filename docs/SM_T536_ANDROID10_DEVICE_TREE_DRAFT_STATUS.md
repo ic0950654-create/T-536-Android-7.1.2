@@ -131,3 +131,22 @@ Still blocked from declaring a buildable product:
 
 No Android 10 build was started, no flashable image exists, and the tablet
 has not been modified.
+
+
+## 32-bit primary architecture selection clarified (2026-12-21)
+
+The LineageOS 17.1 `core/board_config.mk` confirms that the primary
+`TARGET_ARCH` selects the architecture/toolchain combo and that a primary
+architecture ending in `64` sets `TARGET_IS_64_BIT`. The generic ARM
+BoardConfig in this branch provides a reference combination:
+`arm`, `armv7-a-neon`, `generic`, `armeabi-v7a`, `armeabi`.
+
+The inspected core build files did not establish `FORCE_32_BIT` as a
+supported mechanism. The SM-T536 template was corrected to remove that
+candidate and instead record the explicit 32-bit ARM primary architecture
+and ABI candidates. No secondary ARM64 userspace is proposed for the initial
+ELF32-only vendor baseline.
+
+Still not build-ready: template values remain commented; no synced/pinned
+full source tree, resolved product config, lunch target, or actual build
+validation exists. No device changes or flashable outputs.
