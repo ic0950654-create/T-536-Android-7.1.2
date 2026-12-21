@@ -365,3 +365,13 @@ Updated gates:
 - Confirmed CNSS SDIO source and Makefile integration; defconfig builds it as a module (`CONFIG_CNSS_SDIO=m`). Stock ramdisk also contains and loads `cnss_sdio.ko`.
 - These findings improve source-level confidence but do not prove a working Android port. Exact rev03 DTS property/value comparison, full system/vendor/firmware inventory, PIT/partition map, kernel build, and device tests remain blockers.
 - No ROM/recovery/boot image has been built and the tablet remains unchanged.
+
+
+## Rev03 device-tree binding cross-check — 2026-12-21
+
+- Confirmed rev03 DTS-to-driver binding for K2HH: `k2hh-i2c`, I²C address `0x1D`, and `k2hh,irq_gpio` match the K2HH driver property name.
+- Confirmed rev03 DTS SM5703 MFD compatible `siliconmitus,sm5703mfd` matches the MFD core; charger/regulator child compatible family is present.
+- Confirmed rev03 DTS CNSS GPIO names `wlan-en-gpio` and `wlan-host-wake` match the CNSS SDIO driver.
+- **New high-priority FTS blocker:** the common STM FTS driver requires `stm,regulator_dvdd` and `stm,regulator_avdd` in DT, but the inspected common touchscreen node does not declare them; it declares `stm,regulator_en`. This must be resolved against the stock rev03 FDT and regulator wiring before the touchscreen driver can be considered probe-ready. Do not guess rail names.
+- Corrected the AVG5 DTBH analysis: the table occupies 2,048 bytes, not 288; four revision entries point to DTB allocations at offsets 2,048 / 116,736 / 231,424 / 346,112 within the 460,800-byte area.
+- No compile, ROM build, boot test, or flash has occurred. These remain research findings only.
