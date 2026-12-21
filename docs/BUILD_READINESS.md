@@ -753,3 +753,14 @@ The newly added preflight workflow was automatically executed on push:
 - No full Android source sync or ROM compile was attempted.
 
 This confirms the guard is active and catches the current missing product/vendor prerequisites. It is not a failed ROM build because the ROM build stage is deliberately not present or entered.
+
+
+## Vendor extraction investigation — 2026-12-22
+
+Added `docs/SM_T536_ANDROID10_VENDOR_EXTRACTION_PLAN.md`.
+An exact-codename public proprietary-files inventory is available as a
+reference, but its extraction script hardcodes the unrelated device name
+`gtaxlwifi` and begins by deleting the target proprietary directory.
+It was not run. No proprietary payload was copied or committed.
+The vendor payload gate remains blocked pending offline extraction and
+hash/ABI/interface audit of exact T536 AVG5 firmware.
