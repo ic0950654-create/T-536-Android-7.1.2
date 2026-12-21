@@ -7,19 +7,28 @@ TARGET_BOARD_PLATFORM := exynos7870
 
 # The exact AVG5 system image is 32-bit ARM userspace. The pinned kernel is
 # ARM64 with 32-bit COMPAT, 32-bit Binder and ashmem enabled.
-# Candidate only (NOT ENABLED):
-# TARGET_ARCH := arm
-# TARGET_ARCH_VARIANT := armv7-a-neon  # Cortex-A53 / ARMv8 DTS evidence
-# TARGET_CPU_VARIANT := generic
-# TARGET_CPU_ABI := armeabi-v7a
-# TARGET_CPU_ABI2 := armeabi
-# TARGET_SUPPORTS_64_BIT_APPS := false
-# No TARGET_2ND_ARCH: keep the first product 32-bit-only.
-# Do not use FORCE_32_BIT here: it was not found in the inspected
-# LineageOS 17.1 core board-config files; primary TARGET_ARCH=arm is the
-# documented architecture selection mechanism in this branch.
-# Keep all candidates commented until a synced source tree resolves the
-# product config and the vendor ABI/runtime dependencies are validated.
+# Current Android 10 architecture hypothesis (NOT ENABLED):
+# TARGET_ARCH := arm64
+# TARGET_ARCH_VARIANT := armv8-a
+# TARGET_CPU_ABI := arm64-v8a
+# TARGET_2ND_ARCH := arm
+# TARGET_2ND_ARCH_VARIANT := armv8-a
+# TARGET_2ND_CPU_ABI := armeabi-v7a
+# TARGET_2ND_CPU_ABI2 := armeabi
+# Rationale: Android 10-era Exynos7870 SM-T580 LineageOS 17.1 and the newer
+# exact-codename T536 reference both inherit core_64_bit.mk; T536 stock AVG5
+# has 32-bit Samsung HALs, so retain 32-bit compatibility.
+# This is a stronger candidate than a 32-bit-only product, but not final:
+# resolve LOS17.1 build rules, all vendor ELF dependencies, binder ABI,
+# linker namespaces and HAL service multilib before activation.
+# Do not set FORCE_32_BIT or TARGET_SUPPORTS_64_BIT_APPS as a shortcut.
+# Keep all values commented until a synced Android 10 source tree validates
+# the complete system/vendor ABI arrangement.
+
+
+# Architecture audit update (2026-12-22):
+# The earlier 32-bit-only candidate is superseded by a 64-bit system +
+# 32-bit secondary-ABI working hypothesis. This template remains inactive.
 
 # Boot image header, page size, base, offsets, cmdline, DTB handling,
 # partition sizes, filesystem types, and recovery properties are UNKNOWN.
