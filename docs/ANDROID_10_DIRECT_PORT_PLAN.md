@@ -466,3 +466,16 @@ The pinned kernel source is Linux 3.18.14 and its defconfig enables `CONFIG_MODV
 Treat ramdisk `cnss_sdio.ko`, system `qca_cld_wlan.ko`, firmware/board data and Wi-Fi userspace as a coordinated stack. Do not enable ath6kl or replace the stock CLD driver based on the earlier name. Remaining WLAN gates are module symbol CRC/build identity, module load dependencies/order, runtime firmware/board-data selection, Android 10 Wi-Fi HAL/supplicant integration and SELinux/runtime testing.
 
 This is a major source/artifact-level reconciliation, not proof that Wi-Fi works on Android 10. No kernel configuration, proprietary binaries, or tablet contents were changed.
+
+
+## Android 10 Wi-Fi HAL contract review — 2026-12-21
+
+Read-only review of LineageOS 17.1 `android_hardware_interfaces` HIDL definitions:
+
+- Android 10's Wi-Fi HAL root interface is `android.hardware.wifi@1.0::IWifi`; it manages HAL start/stop, chip discovery and event callbacks. Its chip/STA interfaces define the operations the framework expects independently of the kernel module's name.
+- The supplicant service exposes `android.hardware.wifi.supplicant@1.0::ISupplicant` and interface objects (for example STA interface `wlan0`). This is a separate contract from the vendor Wi-Fi HAL and from the kernel CNSS/QCA CLD driver.
+- The stock AVG5 inventory contains `libwifi-service.so`, QCA CLD module and firmware candidates, but the inventory alone does not establish an Android 10-compatible `IWifi` HIDL service implementation or a valid supplicant integration.
+- Therefore keep four layers distinct in the port plan: CNSS SDIO platform glue; proprietary QCA CLD WLAN core and firmware; vendor Wi-Fi HAL implementation/service; Android 10 supplicant HIDL service and framework configuration.
+- The source-level driver/modalias match is strong evidence for hardware identity, but does not satisfy any of the Android 10 HIDL/service, SELinux, firmware-loading, or runtime gates.
+
+No Wi-Fi service, init script, HAL package, or kernel setting was changed.
