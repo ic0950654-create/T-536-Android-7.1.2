@@ -4,7 +4,9 @@ on:
   push:
     paths:
       - "tools/inspect_samsung_dtbh.py"
+      - "tools/inspect_android_boot_image.py"
       - "tests/test_inspect_samsung_dtbh.py"
+      - "tests/test_inspect_android_boot_image.py"
       - ".github/workflows/dtbh-tools-tests.yml"
   pull_request:
     paths:
