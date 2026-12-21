@@ -10,10 +10,16 @@ TARGET_BOARD_PLATFORM := exynos7870
 # Candidate only (NOT ENABLED):
 # TARGET_ARCH := arm
 # TARGET_ARCH_VARIANT := armv7-a-neon  # Cortex-A53 / ARMv8 DTS evidence
-# FORCE_32_BIT := true                  # Reference pattern; branch consumer TBD
-# Do not uncomment until the exact LineageOS 17.1 build tree is synced and
-# the 32-bit product mechanism, CPU features and vendor ABI are validated.
-# Do not set TARGET_2ND_ARCH to arm64 for this ELF32-only vendor baseline.
+# TARGET_CPU_VARIANT := generic
+# TARGET_CPU_ABI := armeabi-v7a
+# TARGET_CPU_ABI2 := armeabi
+# TARGET_SUPPORTS_64_BIT_APPS := false
+# No TARGET_2ND_ARCH: keep the first product 32-bit-only.
+# Do not use FORCE_32_BIT here: it was not found in the inspected
+# LineageOS 17.1 core board-config files; primary TARGET_ARCH=arm is the
+# documented architecture selection mechanism in this branch.
+# Keep all candidates commented until a synced source tree resolves the
+# product config and the vendor ABI/runtime dependencies are validated.
 
 # Boot image header, page size, base, offsets, cmdline, DTB handling,
 # partition sizes, filesystem types, and recovery properties are UNKNOWN.
