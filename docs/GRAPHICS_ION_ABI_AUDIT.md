@@ -90,4 +90,4 @@ After the first audit, workflow coverage was improved in commit `3b808d0603a90d5
 - Search the full `arch/arm64/boot/dts` tree (the first report's narrower `.../dts/exynos` path missed the common DTSI).
 - Include defined dynamic symbols and ARM disassembly around `ioctl` call sites in the exact AVG5 `libion.so` and `gralloc.exynos5.so`.
 
-Follow-up run: `50800696713` (run 2; in progress at the time of this update). Its artifact must be reviewed before claiming the proprietary ioctl command usage is known.
+Follow-up run: `50800696713` completed successfully. Its artifact was reviewed and is documented in `docs/GRAPHICS_ION_COMPAT_FOLLOWUP.md`. Exact proprietary call paths are still not fully mapped, so actual command use must not be inferred from imports alone.
