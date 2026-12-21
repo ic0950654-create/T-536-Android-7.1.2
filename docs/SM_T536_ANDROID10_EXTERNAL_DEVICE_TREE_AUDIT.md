@@ -42,3 +42,15 @@ The device-tree README explicitly describes the tree as LineageOS 22.1 for SM-T5
 ## Build status
 
 This discovery does not constitute an Android 10 build. No ROM ZIP, boot image, or recovery image was generated. No tablet-side operation was performed.
+
+
+## Additional file-level audit
+
+Inspected the candidate's ramdisk fstab, TWRP fstab, and SELinux file_contexts.
+
+- Android fstab uses the same by-name base path already seen in the AVG5 audit and lists BOOT, RECOVERY, SYSTEM, CACHE, USERDATA, EFS and HIDDEN. This is useful corroboration for naming/path conventions only; it does not establish partition sizes or prove the Android 10 first-stage-mount setup.
+- Candidate TWRP fstab additionally references RADIO, CDMA-RADIO, CPEFS and m9kefs1/2/3. Those entries are not in the verified stock fstab evidence. Treat them as unverified until checked against the exact SM-T536 PIT and stock block-device map; do not use them for backup/restore or flashing.
+- Candidate SELinux file_contexts contains paths and labels that can inform a future comparison, but it is written in a newer tree context and is not a validated Android 10 policy.
+- The candidate's fstab uses both ext4 and f2fs alternatives for CACHE and USERDATA. The stock AVG5 evidence currently supports ext4; f2fs must not be enabled without proof of actual filesystem support and a tested format/mount plan.
+
+These findings are research inputs only. They do not clear any of the integration blockers above.
