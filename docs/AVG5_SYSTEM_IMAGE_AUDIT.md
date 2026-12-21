@@ -128,3 +128,18 @@ The rev03 board DTS now resolves the earlier missing-node question:
 - Rev03 DTS also labels its Bluetooth node `compatible = "qca,qca6174"` while the kernel defconfig has `CONFIG_BT_QCA9377=y`; preserve this as an unresolved naming/configuration detail rather than assuming the WLAN and Bluetooth parts share a single exact model identifier.
 
 No kernel config, DTS, module, or tablet contents were changed.
+
+
+## WLAN identity reconciliation — exact module alias evidence — 2026-12-21
+
+Reinspection of the existing AVG5 ELF metadata artifact (no system-image re-extraction) resolves the earlier apparent mismatch:
+
+- Exact AVG5 `/lib/modules/qca_cld/qca_cld_wlan.ko` is ELF64 AArch64.
+- Embedded vermagic: `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`.
+- Its SDIO modalias list explicitly includes `sdio:c*v0271d0701*`, an exact match for the previously observed SDIO ID `0271:0701`. It also lists adjacent Qualcomm IDs `0271:0700` through `0271:070F`.
+- The previous `ar6k_wlan` / `cnss_ar6k_wlan` runtime naming is therefore compatible with the AVG5 QCA CLD stack; the exact modalias is stronger evidence than the displayed driver name.
+- The pinned kernel source is Linux 3.18.14 and its defconfig enables `CONFIG_MODULES=y`, `CONFIG_MODVERSIONS=y`, `CONFIG_QCOM_WIFI=y`, and `CONFIG_CNSS_SDIO=m`. This is a version/config-family match, not proof that its symbol CRCs and build release suffix `-11698733` exactly match the proprietary module.
+- CNSS SDIO platform glue and QCA CLD WLAN core are distinct components. Treat ramdisk `cnss_sdio.ko`, system `qca_cld_wlan.ko`, firmware/board data and Wi-Fi userspace as one coordinated stack.
+- Remaining checks: exact stock kernel build identity and symbol CRC compatibility; module dependencies/load order; selected firmware/board-data filenames; Android 10 Wi-Fi HAL/supplicant integration; SELinux and runtime bring-up.
+
+Do not enable ath6kl or substitute a generic upstream driver based on the earlier runtime name. No proprietary module was copied, no kernel config was changed, and no tablet contents were modified.
