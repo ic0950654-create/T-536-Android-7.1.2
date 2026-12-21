@@ -1,0 +1,117 @@
+name: Preserve and inspect SM-T536 AVG5 boot image
+
+on:
+  push:
+    paths:
+      - ".github/workflows/avg5-preserve.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preserve-avg5-boot:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Install Samsung firmware downloader
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cargo python3
+          cargo install --git https://github.com/topjohnwu/samloader-rs samloader
+
+      - name: Download exact SM-T536 KOO AVG5 AP and extract boot image
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          samloader check-update --model SM-T536 --region KOO --all | tee work/firmware-history.txt
+          VERSION="$(grep -E '^T536KXU1AVG5/' work/firmware-history.txt | head -n 1 || true)"
+          if [ -z "$VERSION" ]; then
+            echo "Exact T536KXU1AVG5 not found; refusing to substitute another firmware."
+            exit 1
+          fi
+          echo "$VERSION" > work/firmware-version.txt
+          samloader download --model SM-T536 --region KOO --version "$VERSION" --select ap --out-dir work --force
+          AP_FILE="$(find work -maxdepth 1 -type f -iname 'AP_*.tar.md5' -print -quit)"
+          test -n "$AP_FILE"
+          case "$AP_FILE" in *T536KXU1AVG5*) ;; *) echo "Unexpected AP archive"; exit 1 ;; esac
+          tar -tf "$AP_FILE" > work/ap-contents.txt
+          BOOT_ENTRY="$(grep -E '(^|/)boot.img$' work/ap-contents.txt | head -n 1)"
+          test -n "$BOOT_ENTRY"
+          tar -xOf "$AP_FILE" "$BOOT_ENTRY" > work/boot.img
+          test -s work/boot.img
+          samloader verify-md5 "$AP_FILE"
+          rm -f "$AP_FILE"
+
+      - name: Parse Android boot header and split kernel and ramdisk
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import struct, hashlib, json, gzip
+          from pathlib import Path
+          p = Path("work/boot.img")
+          b = p.read_bytes()
+          if b[:8] != b"ANDROID!":
+              raise SystemExit("Invalid Android boot image magic")
+          if len(b) < 608:
+              raise SystemExit("Boot image is too short for a legacy header")
+          ks, ka, rs, ra, ss, sa, ta, page = struct.unpack_from("<8I", b, 8)
+          dt_size = struct.unpack_from("<I", b, 40)[0]
+          board = b[48:64].split(bytes([0]), 1)[0].decode(errors="replace")
+          if page < 512 or page > 65536 or page & (page - 1):
+              raise SystemExit(f"Unexpected page size: {page}")
+          align = lambda n: (n + page - 1) // page * page
+          ko = page
+          ro = ko + align(ks)
+          so = ro + align(rs)
+          do = so + align(ss)
+          if ko + ks > len(b) or ro + rs > len(b) or so + ss > len(b):
+              raise SystemExit("Header sizes exceed boot image length")
+          kernel = b[ko:ko+ks]
+          ramdisk = b[ro:ro+rs]
+          Path("work/stock-kernel.bin").write_bytes(kernel)
+          Path("work/stock-ramdisk.img").write_bytes(ramdisk)
+          if ramdisk[:2] == bytes([0x1f, 0x8b]):
+              ramdisk_format = "gzip"
+          elif ramdisk[:4] in (bytes([0x02,0x21,0x4c,0x18]), bytes([0x04,0x22,0x4d,0x18])):
+              ramdisk_format = "lz4"
+          else:
+              ramdisk_format = "unknown/raw"
+          info = {
+            "model": "SM-T536",
+            "firmware": "T536KXU1AVG5 / KOO",
+            "boot_img_bytes": len(b),
+            "boot_img_sha256": hashlib.sha256(b).hexdigest(),
+            "header_type": "legacy Android boot image (v0-style fields)",
+            "kernel_bytes": ks, "kernel_address": hex(ka),
+            "ramdisk_bytes": rs, "ramdisk_address": hex(ra),
+            "second_bytes": ss, "second_address": hex(sa),
+            "tags_address": hex(ta), "page_size": page,
+            "dt_size_header_field": dt_size, "board_name": board,
+            "kernel_offset": ko, "ramdisk_offset": ro,
+            "second_offset": so, "data_after_second_offset": do,
+            "ramdisk_format_signature": ramdisk_format,
+            "trailing_bytes_after_header_sections": max(0, len(b) - (do + dt_size))
+          }
+          Path("work/boot-header.json").write_text(json.dumps(info, indent=2) + "\\n")
+          Path("work/boot.sha256").write_text(info["boot_img_sha256"] + "  boot.img\\n")
+          print(json.dumps(info, indent=2))
+          PY
+
+      - name: Upload compact preserved AVG5 boot evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-t536-avg5-boot-preserved
+          path: |
+            work/boot.img
+            work/boot.sha256
+            work/boot-header.json
+            work/stock-kernel.bin
+            work/stock-ramdisk.img
+            work/firmware-version.txt
+            work/firmware-history.txt
+            work/ap-contents.txt
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
