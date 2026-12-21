@@ -121,3 +121,27 @@ The candidate's `cnss_sdio.c` contains board-specific regulator/GPIO/pinctrl/pow
 - Internal qcacld implementation: `cnss_diag_activate_service`.
 - Open-source compatibility stubs/fallbacks: platform MAC buffer and bus-bandwidth helper.
 - Still required before any module compile: inspect all `#ifdef CONFIG_CNSS` and `HIF_SDIO` branches with the exact T536-generated config, reconcile native SDIO host APIs and device IDs, confirm WLAN firmware/MAC/NVRAM files, then run a controlled CI compile-only experiment. No module was built in this audit.
+
+
+## 9. Native SDIO HIF versus T536 CNSS registration API
+
+A source-level comparison of the candidate's SDIO HIF registration path against the pinned T536 kernel found an important build-mode boundary:
+
+### T536 platform API (pinned kernel)
+- T536 `include/net/cnss.h` declares the legacy no-argument `cnss_wlan_register_driver(void)` and `cnss_wlan_unregister_driver(void)`.
+- T536 `drivers/net/wireless/cnss/cnss_sdio.c` implements and exports the legacy platform functions for driver status, registration, unregister, OOB IRQ registration/query/pending state, boarddata cache/update, and monotonic boottime.
+- The T536 header does not declare `struct cnss_sdio_wlan_driver` or the candidate's newer two-argument registration contract.
+
+### Candidate qcacld build modes
+- Candidate `CORE/SERVICES/HIF/sdio/linux/native_sdio/src/hif.c` has two distinct registration paths:
+  - With `CONFIG_CNSS && HIF_SDIO`, it builds a `struct cnss_sdio_wlan_driver` and expects the newer CNSS registration interface.
+  - Otherwise, it builds a normal Linux `struct sdio_driver` and registers through the MMC/SDIO core.
+- Candidate qcacld `Kbuild` sets `WLAN_OPEN_SOURCE=1` for an in-kernel build. With `WLAN_OPEN_SOURCE && !CONFIG_CNSS`, `vos_cnss.h` supplies local no-op/fallback wrappers for newer CNSS-only helpers (including PM QoS and platform MAC-buffer lookup). This is the plausible compatibility route for T536, not the CONFIG_CNSS route.
+- Candidate qcacld `Makefile` also passes `CONFIG_CNSS_SDIO=y`; this symbol is not the same as `CONFIG_CNSS`. The T536 defconfig has `CONFIG_CNSS_SDIO=m`, `CONFIG_WCNSS_MEM_PRE_ALLOC=y`, and no `CONFIG_CNSS` setting. The generated config should still be checked during the actual CI module compile.
+- Candidate HIF's SDIO ID table includes QCA9377-family IDs, but the exact preprocessor expansion of `MANUFACTURER_CODE` and `MANUFACTURER_ID_QCA9377_BASE` must be compared with T536's observed `0271:0701` device ID before accepting a match.
+
+### Revised integration decision
+- Do not enable candidate `CONFIG_CNSS` path against the T536 legacy CNSS header: the registration structure and function signature are incompatible.
+- First test the candidate open-source/native Linux SDIO path with `CONFIG_CNSS` absent, preserving the existing T536 CNSS platform driver and its board-specific power sequencing. Confirm the MMC enumeration/power-on relationship before considering runtime use.
+- This is a plausible source-build route, not a validated driver port. No source was imported, no module compiled, and no device test performed.
+- Remaining checks: exact SDIO ID macro expansion, T536 MMC/SDIO host configuration and DMA constraints, module Kbuild inclusion and symbol closure, firmware/boarddata/MAC files, and runtime power/suspend behavior.
