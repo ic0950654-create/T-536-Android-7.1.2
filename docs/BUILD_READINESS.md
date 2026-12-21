@@ -764,3 +764,31 @@ reference, but its extraction script hardcodes the unrelated device name
 It was not run. No proprietary payload was copied or committed.
 The vendor payload gate remains blocked pending offline extraction and
 hash/ABI/interface audit of exact T536 AVG5 firmware.
+
+
+## Exact AVG5 firmware acquisition cross-check — 2026-12-22
+
+The official Samsung software-notification page for SM-T536/Korea confirms:
+- Model: Galaxy Tab 4 Advanced (SM-T536)
+- Build: T536KXU1AVG5
+- Android: 6.0.1 (Marshmallow)
+- Release date: 2022-07-18
+- Security patch level: 2017-06-01
+- Samsung release note: GPS stability improvement
+
+A third-party firmware index (SamFW) separately lists the matching KOO package:
+- AP: T536KXU1AVG5
+- CSC: T536KOO1AVG5
+- Package size: approximately 1.37 GB
+- Published MD5: 002ed3d2cb766483ba0105ae48ab2717
+
+Important verification boundary: Samsung's update-notification page confirms the release metadata, but does not publish a downloadable full AP/BL/CSC archive or its checksum on that page. The MD5 above is a third-party index value and has NOT been independently verified against a downloaded package. No firmware archive was downloaded or extracted in this investigation. Therefore it is a useful acquisition/checksum target, not an approved verified source artifact.
+
+Preferred safe acquisition route remains Samsung Smart Switch/Kies or an exact-model package obtained from a reputable Samsung firmware distribution route, followed by local checksum verification before offline extraction. Do not flash the stock package as part of this Android 10 research task. Keep all extraction offline; do not use the reference tree's unsafe ADB extractor.
+
+References checked:
+- Samsung official update history: https://doc.samsungmobile.com/SM-T536/000191170327/kor.html
+- SamFW exact KOO AVG5 listing: https://samfw.com/firmware/sm-t536/KOO/T536KXU1AVG5
+- Samsung SM-T536 support/download page: https://www.samsung.com/sec/support/model/SM-T536NZWAKOO/
+
+Current gate: exact release identity is corroborated, but the full firmware bytes and checksum are not yet locally verified. Vendor extraction remains blocked.
