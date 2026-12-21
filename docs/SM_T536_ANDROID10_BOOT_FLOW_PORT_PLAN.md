@@ -111,3 +111,40 @@ Open:
 Safety:
 No boot image, recovery image or ROM ZIP has been generated. No tablet
 partition, bootloader, recovery, firmware or user data has been changed.
+
+
+## Exact AVG5 boot-image field map for Android 10 packaging — 2026-12-22
+
+The preserved exact KOO AVG5 boot image has a reproducible stock field map:
+- Legacy Android boot image v0-style header; page size 2048.
+- Kernel load address `0x10008000`; ramdisk load address `0x11000000`;
+  tags address `0x10000100`; second-stage size zero.
+- Stock kernel begins at image offset 2048; ramdisk begins at 14,180,352.
+- Kernel payload size 14,176,944 bytes; gzip ramdisk payload size 2,706,141 bytes.
+- Samsung DTBH v2 begins at image offset 16,887,808. It contains four
+  114,688-byte allocated DTB slots for board revisions 00–03. FDT payload
+  total sizes are 113,508 / 113,538 / 113,366 / 113,418 bytes.
+- The trailing 288-byte area begins with `SEANDROIDENFORCE`; it is not
+  part of the DTBH table.
+
+Important distinction: the boot image page size is 2048 bytes, while the
+pinned ARM64 kernel defconfig enables 4 KiB kernel pages
+(`CONFIG_ARM64_4K_PAGES=y`). These are different parameters and must not
+be conflated.
+
+### Android 10 build implications
+- Keep the stock Samsung DTBH container and revision-selection behavior as
+  a compatibility requirement to reproduce or explicitly replace.
+- The SM-T580 LOS17.1 reference uses a custom mkbootimg path, separated DTB
+  and an Exynos DTB tool. This is only a clue; do not reuse its boot offsets,
+  tool or packaging without proving its output matches the T536 stock format.
+- A candidate T536 packaging test must be host-side and byte-level: build a
+  harmless test image, parse it back, compare header fields, kernel/ramdisk
+  alignment, DTBH records, FDT hashes and trailing signature marker.
+- Do not select one DTB yet: the physical board revision and S-BOOT matching
+  algorithm are not independently confirmed.
+- Do not carry the stock DTB command line's
+  `androidboot.selinux=disabled` into Android 10.
+
+This is a field map, not a generated boot image. No boot/recovery image was
+built and no device operation was performed.
