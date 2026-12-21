@@ -84,7 +84,15 @@ def main() -> int:
         rejected = []
         for candidate in base["dtbh_magic_candidates"]:
             try:
+                if base["dtbh_size_header_field"]:
+                    if candidate != base["component_end_offset"]:
+                        raise ValueError("DTBH candidate does not begin at the header-declared offset")
                 block_length = derive_dtbh_length(raw, candidate, page)
+                if base["dtbh_size_header_field"] and block_length != base["dtbh_size_header_field"]:
+                    raise ValueError(
+                        f"DTBH length {block_length} does not match header field "
+                        f"{base['dtbh_size_header_field']}"
+                    )
                 with tempfile.TemporaryDirectory() as tmp:
                     block_path = Path(tmp) / "candidate.dtbh"
                     block_path.write_bytes(raw[candidate:candidate + block_length])
@@ -93,6 +101,7 @@ def main() -> int:
                 validated.append({
                     "offset": candidate,
                     "length": block_length,
+                    "header_declared_length": base["dtbh_size_header_field"] or None,
                     "sha256": report["sha256"],
                     "version": report["version"],
                     "entry_count": report["entry_count"],
@@ -111,6 +120,8 @@ def main() -> int:
             "boot_image": base,
             "dtbh_validated_candidates": validated,
             "dtbh_rejected_candidates": rejected,
+            "post_dtbh_trailer_bytes": base["post_dtbh_trailer_bytes"],
+            "post_dtbh_trailer_offset": base["post_dtbh_trailer_offset"],
             "overall_structural_result": (
                 "PASS" if validated else "NO_VALID_DTbh_CANDIDATE"
             ),
