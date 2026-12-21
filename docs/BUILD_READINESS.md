@@ -531,3 +531,13 @@ made. Do not flash either kernel probe artifact.
 - Exact-device newer T536 tree uses custom gralloc/Mali packages and HWC2-on-1 adapter. Its properties force GPU composition and disable shader-cache priming for a gralloc texture-import issue; this is a warning that the graphics path needs careful validation.
 - Exact T536 newer manifest and T580 Android10 manifest differ in allocator/mapper declarations. No HIDL manifest or package set is approved for Android10 yet.
 - Created `docs/SM_T536_ANDROID10_GRAPHICS_COMPATIBILITY_AUDIT.md`. No kernel source, defconfig, active device configuration, ROM image, or tablet partition changed.
+
+
+### WLAN packaging and Exynos graphics audit (2026-12-21)
+
+- Exact-device newer SM-T536 tree confirms qcwcn/NL80211 and the stock-named `qca_cld_wlan.ko`, but exposes a module path discrepancy: BoardConfig points to `/vendor/lib/modules/wlan.ko`, setup-makefiles packages `/system/lib/modules/qca_cld/qca_cld_wlan.ko`, and the init fragment's direct insmod is commented out. No path/loading strategy is accepted yet.
+- SM-T580 LOS17.1 gives an Android 10-era Exynos7870 WLAN reference: qcwcn/NL80211, lib_driver_cmd_qcwcn, Wi-Fi HIDL 1.0 service, wificond, wpa_supplicant, and QCA firmware/config files. It is a different tablet; do not copy its blobs or board config blindly.
+- Graphics narrowed to Exynos legacy gralloc/HWC + Mali: T580 LOS17.1 uses allocator 2.0, mapper 2.0, composer 2.1 and gralloc.exynos5/Mali blobs. Exact T536 newer tree confirms Exynos gralloc metadata version 1 and includes T536 gralloc, Mali GLES and HWC adapter packages. Exact AVG5 blob ABI and Android10 framework compatibility remain unverified.
+- Kernel display path remains legacy DECON/framebuffer with DRM disabled; ION/IOMMU enabled. HWC-to-kernel runtime compatibility is not proven.
+- New detailed audit: `docs/SM_T536_ANDROID10_WIFI_AND_GRAPHICS_COMPATIBILITY_AUDIT.md` (commit `ad3311c40707bb5a41c759daab27b2366ab5015b`).
+- No source config changed, no ROM build, and no tablet operation.
