@@ -76,3 +76,20 @@ Additional read-only inspection of the exact pinned T536 kernel established:
 However, this is not yet proof of ABI/source compatibility. The exact candidate qcacld commit is built for a 3.18.140 Tab A6 tree; T536 is 3.18.14 with Samsung modifications. The complete set of referenced CNSS symbols, signatures, struct layouts, conditional compilation paths and exported symbol CRCs has not yet been diffed. The candidate Kbuild/Makefile has not been integrated into the T536 wireless build system, and no module compile was attempted.
 
 Decision remains: source-port candidate only. Before a build probe, diff every CNSS reference and header, verify all symbols against T536 exports, inspect cfg80211/wext and MMC/SDIO API changes, review the full source license notices, and identify exact T536 firmware/NVRAM/calibration. Do not copy candidate firmware configuration (it contains hard-coded example MAC addresses) or firmware blobs.
+
+
+## 7. CNSS header/API comparison: concrete mismatch found
+
+The candidate Tab A6 qcacld tree has its own `include/net/cnss.h`. A direct comparison with the pinned SM-T536 header shows a largely shared base API, but the candidate header declares two additional platform functions:
+- `cnss_wlan_force_ldo_reset(void)`
+- `cnss_wlan_irq_poll(void)`
+
+The pinned SM-T536 `include/net/cnss.h` does not declare either function, and its inspected `cnss_sdio.c` implementation/export list does not expose either symbol. This is a concrete integration gap if candidate build paths reference these functions. It must be resolved by tracing all call sites and deciding whether the calls are compiled for this SDIO configuration, whether safe T536 equivalents exist, or whether a guarded adaptation is needed. Do not add empty stub implementations merely to satisfy linking.
+
+Other candidate-only CNSS dependencies include a bus-bandwidth voting enum/helper path (`cnss_bus_width_type`) and WLAN MAC buffer retrieval helper in `CORE/VOSS/inc/vos_cnss.h`; these need comparison with the T536 platform and may depend on platform-specific interfaces not present in the T536 header.
+
+The candidate `wlan_hdd_main.c` also references `cnss_diag_activate_service()`, `vos_get_cnss_wlan_mac_buff()`, and CNSS bus-bandwidth voting. The T536 CNSS interface is a smaller Samsung SDIO platform API, so the two implementations must not be described as interchangeable simply because both are named CNSS.
+
+The candidate repository's own `cnss_sdio.c` is not identical to the T536 one: regulator names/voltages, GPIO/pinctrl assumptions, boarddata handling and power sequencing are board-specific. Never transplant its CNSS platform driver into T536 without exact schematic/DT/regulator evidence.
+
+Updated conclusion: the source is a plausible code reference, but API and board integration work is definitely required. A qcacld compile probe should not begin until every candidate CNSS symbol is classified as (a) provided by T536, (b) unused under selected SDIO build flags, or (c) requiring a reviewed adaptation.
