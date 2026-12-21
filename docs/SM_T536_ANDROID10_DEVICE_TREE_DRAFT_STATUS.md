@@ -321,3 +321,34 @@ Conclusion: retain this repository only as an exact-codename hardware/boot
 metadata cross-reference. Android 10 configuration must still be authored
 for LineageOS 17.1 and validated against the SM-T536 AVG5 bootloader and
 partition map. No Android build, boot image, or device modification occurred.
+
+
+## Hardware-source and kernel-build evidence update — 2026-12-21
+
+Additional read-only source audit:
+- K2HH accelerometer: exact rev03 I2C node and driver match confirmed;
+  input name is `accelerometer_sensor`; calibration file is
+  `/efs/FactoryApp/accel_calibration_data`.
+- Audio: common DTS sound card is Universal7870 RT5659. Its codec phandle
+  array references RT5659 and dummy entries, not the separate COD3026X node.
+  Target defconfig enables the RT5659 machine driver/codec. Stock mixer and
+  policy file contents remain unavailable in the path/hash-only audit.
+- Bluetooth: the QCA RFKILL/power driver accepts `qca,qca6174`; the
+  `CONFIG_BT_QCA9377` symbol name is not proof of a QCA9377 radio. The
+  generic HCI UART driver is disabled, so HCI transport and firmware mapping
+  remain open.
+- Target defconfig enables K2HH but disables the other optical/proximity/
+  grip/magnetic/heart-rate sensor options in the same sensor-driver family.
+
+Kernel-only baseline compile:
+- The pinned kernel source and target defconfig successfully produced
+  `Image.gz` in CI (artifact 17430943867).
+- SHA-256:
+  `9b1b8b755ae0a8afdb43ad95aa43cc25a08b06ade47176f00ca3d72b205f9737`.
+- This is not an Android 10 integrated kernel, DTB-packaging test or device
+  boot test. The artifact contains the build log and summary, not the image.
+
+Current status remains NOT BUILDABLE as an Android 10 product. No active
+BoardConfig/product/Android 10 device tree, full vendor set, verified PIT,
+first-stage init/AVB/encryption design, enforcing SELinux policy or ROM ZIP
+exists. No tablet modification or flashing occurred.
