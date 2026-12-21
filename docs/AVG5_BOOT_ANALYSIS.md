@@ -152,3 +152,11 @@ A byte-level re-check decoded the DTBH container at image offset 16,887,808:
 - FDT blobs begin at the record offsets above; their declared FDT sizes are smaller than the 114,688-byte record allocations, which include page padding.
 
 This corrects the earlier provisional FDT offsets and the mistaken 288-byte header description. The exact table structure and revision metadata are now directly decoded from the stock image. Samsung S-BOOT's precise matching behavior and the physical tablet's revision remain unverified.
+
+## AVG5 secure-world init and device-node wiring — 2026-12-21
+
+The preserved AVG5 stock ramdisk was unpacked read-only and its CPIO init files inspected. The main `init.rc` defines an active MobiCore service (`/system/bin/mcDriverDaemon`) with trusted-application payloads under `/system/app` and `/system/app/mcRegistry`, and an active Gatekeeper service (`/system/bin/gatekeeperd /data/misc/gatekeeper`). It also creates `/data/misc/gatekeeper`, `/data/app/mcRegistry`, and `/efs/TEE`.
+
+`init.samsungexynos7870.rc` contains a second MobiCore service stanza commented out; it is not the active main init service. The same Samsung init fragment defines a disabled `secure_storage_daemon` service and starts it on `ro.securestorage.knox=true` or `ro.securestorage.support=true`, creating `/dev/.secure_storage` and restoring its SELinux context. The ramdisk's ueventd fragments assign permissions to `/dev/mobicore` and `/dev/mobicore-user`.
+
+This is exact AVG5 Android 6.0.1 startup evidence, not an Android 10 port recipe. Map these device nodes and any TEE shared-memory/ICCC interfaces against the pinned T536 3.18.14 kernel before deciding which daemons or policies can be retained. Do not copy the legacy init sequence blindly.
