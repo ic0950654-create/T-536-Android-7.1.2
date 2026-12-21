@@ -23,7 +23,10 @@ Source: `drivers/input/touchscreen/stm/fts_ts.c`
 - Its OF match table includes `stm,fts_touch` (source line 2772).
 - This matches the rev01–rev03 DTB touchscreen compatible recorded in the earlier DTB comparison.
 - The source driver therefore has an OF binding consistent with the selected rev03 DTB.
-- The actual firmware filename/value in the rev03 DTB, firmware file availability in the exact AVG5 system image, and runtime update behavior still need cross-checking before the touchscreen can be marked ready.
+- The common DTSI node at I²C address 0x49 contains `stm,irq_gpio`, `stm,irq_type`, `stm,num_lines`, `stm,max_coords`, `stm,regulator_en`, `stm,project_name`, and `stm,num_touchkey`.
+- **Important source/DTS mismatch to resolve:** the FTS driver treats `stm,regulator_dvdd` and `stm,regulator_avdd` as mandatory (it returns `-EINVAL` if either is absent), but the inspected common DTSI node does not declare either property; it declares `stm,regulator_en` instead. This may prevent driver probe unless another overlay/source change supplies the properties. Do not guess the correct rail names or edit the DTS until the stock rev03 FDT and regulator definitions are compared.
+- `stm,firmware_name` is optional in this driver and is not present in the inspected common node. Firmware filename and actual firmware file availability in the exact AVG5 system image remain unresolved.
+- This is now a concrete high-priority compatibility issue, not merely an unverified firmware question.
 
 ### K2HH accelerometer
 
@@ -32,7 +35,7 @@ Source: `drivers/sensors/k2hh.c`
 - OF compatible: `k2hh-i2c` (source line 1541).
 - Interrupt GPIO property: `k2hh,irq_gpio` (source line 1213).
 - The driver requests this GPIO and converts it to an IRQ.
-- This identifies the required device-tree binding names. The rev03 DTB must be checked for the exact property spelling/value and the matching I2C node before marking the sensor ready.
+- This identifies the required device-tree binding names. The rev03 DTS directly confirms the driver binding: node `k2hh-i2c@1D`, compatible `k2hh-i2c`, address `0x1D`, and `k2hh,irq_gpio = <&gpa2 3 0>`. The driver reads the same `k2hh,irq_gpio` property. The DTS also supplies `k2hh,vio-supply` and axis/polling properties. This is a positive source-level binding match, but not a sensor runtime test.
 
 ### SM5703 power / charger / fuel gauge
 
@@ -47,7 +50,7 @@ Verified:
 - The charger and fuel-gauge driver sources are present in the pinned kernel tree.
 - The selected defconfig enables `CONFIG_MFD_SM5703=y`, `CONFIG_REGULATOR_SM5703=y`, `CONFIG_BATTERY_SAMSUNG=y`, `CONFIG_FUELGAUGE_SM5703=y`, and `CONFIG_CHARGER_SM5703=y`.
 
-This is good source/config coverage, but it is not proof that the Android 7.1.2 power-supply framework, battery properties, charging current limits, thermal behavior, or suspend charging will work. Device-tree child nodes and platform data still need a full comparison.
+The rev03 DTS directly declares the matching MFD node at I²C address 0x49 with compatible `siliconmitus,sm5703mfd`, IRQ GPIO `gpa2 7`, and reset GPIO `gpc7 4`; its child regulator nodes use the expected SM5703 compatible family. This is a positive source-level binding match. It is not proof that Android 7.1.2 power-supply integration, battery calibration, charging limits, thermal behavior, or suspend charging will work.
 
 ### QCA WLAN CNSS SDIO
 
