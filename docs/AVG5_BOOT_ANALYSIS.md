@@ -87,24 +87,28 @@ No ROM ZIP, flashable boot image, recovery image, or PIT has been built or appro
 
 The downloaded ZIP was unpacked locally and the ramdisk and bytes after the kernel/ramdisk sections were inspected directly.
 
-### Samsung DTBH container and four FDT blobs
+### Samsung DTBH container and four FDT blobs — corrected byte layout
 
-- The boot image's post-ramdisk area begins at byte offset **16,887,808**.
-- It starts with the ASCII magic **`DTBH`**.
-- The DTBH header occupies **288 bytes** in this image.
-- The following payload area is **460,800 bytes** (the same raw value previously observed at legacy header offset 40).
-- Four FDT blobs with standard FDT magic `d0 0d fe ed` were found inside that payload. Each declared FDT totalsize stays within the payload bounds:
+A byte-level re-check of the preserved AVG5 boot image established the following layout:
 
-| Entry | Board string | Offset within DTB payload | FDT totalsize |
-|---|---|---:|---:|
-| 1 | MATISSE10 WIFI KOR OPEN 00 | 1,760 | 113,508 bytes |
-| 2 | MATISSE10 WIFI KOR OPEN 01 | 116,448 | 113,538 bytes |
-| 3 | MATISSE10 WIFI KOR OPEN 02 | 231,136 | 113,366 bytes |
-| 4 | MATISSE10 WIFI KOR OPEN 03 | 345,824 | 113,418 bytes |
+- The post-ramdisk area begins at image byte offset **16,887,808** and starts with ASCII magic `DTBH`.
+- The Samsung DTBH table occupies the first **2,048-byte page**. It is **not** a 288-byte header.
+- The boot-header-declared DTB payload/table area is **460,800 bytes**.
+- The table is version 2 and contains four records. Each record is eight little-endian 32-bit words.
+- Record allocations are 114,688 bytes each; the FDT total sizes are smaller and the remainder is padding.
 
-All four contain `samsung,exynos7870` compatible strings and board descriptions identifying the MATISSE10 WIFI KOR OPEN revisions 00 through 03. This directly confirms that the 460,800-byte raw header value corresponds to the DTB payload area in this image, preceded by a 288-byte Samsung DTBH container header. The exact meaning of each DTBH table field and the bootloader's board-revision selection behavior still require validation against Samsung source/bootloader behavior.
+| Entry | Board revision | Offset within DTBH area | Allocated size | FDT total size |
+|---|---|---:|---:|---:|
+| 1 | rev00 (0..0) | 2,048 | 114,688 | 113,508 |
+| 2 | rev01 (1..1) | 116,736 | 114,688 | 113,538 |
+| 3 | rev02 (2..2) | 231,424 | 114,688 | 113,366 |
+| 4 | rev03 (3..255) | 346,112 | 114,688 | 113,418 |
 
-The four extracted FDT files are included in a separate local research archive. They are not flashable images. The correct revision for a particular tablet has not yet been established.
+All four FDTs contain `samsung,exynos7870` compatible strings and board descriptions identifying MATISSE10 WIFI KOR OPEN revisions 00 through 03. The 288 bytes after the declared DTBH area are outside that area and begin with `SEANDROIDENFORCE`; they are not the DTBH header.
+
+The table records provide strong evidence of the intended revision ranges and DTB offsets. Samsung S-BOOT's exact matching algorithm has not been independently verified. The currently running DTB property reports rev03, but this is not an independent physical PCB measurement.
+
+The extracted FDT files are research material only and are not flashable images.
 
 ### Ramdisk archive inspection
 
