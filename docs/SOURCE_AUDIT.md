@@ -70,3 +70,5 @@ Next engineering tasks, in order:
 - Never bypass FRP, secure download, or other device security protections.
 - Never test an unverified image on the tablet.
 - Device flashing should only happen with an experienced adult supervising, after a verified backup and restore plan.
+
+Additional kernel check: the kernel repository's top-level `README` is the generic upstream Linux 3.x README, not a device build guide. Therefore it does not independently prove that the current branch builds or boots on SM-T536.
