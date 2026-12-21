@@ -312,3 +312,23 @@ Updated the device-tree templates so their comments match the selected direct An
 - `device/samsung/matisse10wifikx/device.mk.template`: now refers to Android 10 framework/HAL interfaces and the exact SM-T536 AVG5 vendor baseline.
 
 These remain templates, not active build files. No architecture flags, partition values, proprietary blobs or flash settings were guessed or enabled. No ROM was built or flashed.
+
+
+## Graphics / ION static ABI audit completed — 2026-12-21
+
+The exact AVG5 graphics ION audit completed successfully:
+- Run `50799942128` (success).
+- Artifact `sm-t536-graphics-ion-bridge-audit`, ID `17436823099`.
+- Detailed findings: `docs/GRAPHICS_ION_ABI_AUDIT.md`.
+
+Confirmed from the exact AVG5 image and pinned device kernel source:
+- Stock gralloc, libion, Mali and HWC objects are ELF32 ARM EABI5.
+- gralloc and Mali import legacy ION userspace calls; gralloc and Mali both depend on `libion.so`.
+- The pinned ARM64 kernel defconfig enables `CONFIG_COMPAT=y`, `CONFIG_ION=y`, `CONFIG_ION_EXYNOS=y`, and `CONFIG_ION_EXYNOS_OF=y`.
+- The kernel registers a 32-bit ION compat ioctl handler. It explicitly translates allocation/free/custom structures and passes share/map/import/sync through; its compat switch does not explicitly include partial sync or preload allocation.
+- The Exynos ION device is created with a NULL custom-ioctl callback, so the generic ION custom ioctl path returns `-ENOTTY` for this device instance.
+- The exact common DTSI contains the matching `samsung,exynos5430-ion` node. The first workflow report missed this because its grep searched the wrong subdirectory; direct source inspection confirmed the node.
+
+Interpretation: this is positive static evidence that the stock 32-bit graphics stack has a plausible legacy ION kernel path on the ARM64 device kernel. It is not a runtime compatibility result. We still need to identify the actual ioctl commands used inside proprietary libion/gralloc/Mali, verify heap masks and reserved-memory definitions against the exact rev03 FDT, and prove Android 10 allocator/mapper and Mali/HWC integration.
+
+The audit workflow was then corrected to search the complete DTS directory and to add text-only ARM disassembly around libion/gralloc ioctl call sites. The follow-up workflow run must be checked before claiming those command paths are resolved. No ROM was built or flashed; the tablet remains unchanged.
