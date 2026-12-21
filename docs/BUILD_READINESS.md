@@ -440,3 +440,29 @@ evidence are:
    build.
 
 No flashable artifact exists. Do not flash the successful kernel probe.
+
+
+## Remaining major stages (current project plan)
+
+1. **Close hardware/firmware evidence gaps** — PIT and partition geometry,
+   physical board revision/DTB selection, complete vendor binary set,
+   actual audio policy/mixer XML contents, Bluetooth firmware request mapping,
+   and WLAN driver identity.
+2. **Create active Android 10 device configuration** — resolve the exact
+   LineageOS 17.1 source revision, product/BoardConfig/device makefiles,
+   kernel integration, vendor layout and ABI.
+3. **Port boot and hardware integration** — Android 10 first-stage mount,
+   fstab, init services, VINTF, SELinux, graphics/audio/sensors/Wi-Fi/
+   Bluetooth and media dependencies.
+4. **Build the complete ROM on the host** — reproducible build, collect
+   kernel/DTB/boot and ROM outputs, verify image sizes and checksums.
+5. **Offline validation and controlled device test planning** — verify
+   package structure and recovery/restore strategy before any device-side
+   test. No flashing is part of the current research work.
+
+Current position: the baseline research and kernel-only compile are
+substantially advanced, but Stage 1 still has hard evidence gaps. Stages
+2–5 cannot be honestly marked complete or started as a valid ROM build
+until the required exact-device inputs are available. Do not invent missing
+partition values, choose unverified firmware variants, or flash the kernel
+probe.
