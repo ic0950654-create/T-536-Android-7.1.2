@@ -152,7 +152,10 @@ cross-check. This is static init/SELinux evidence, not a live device trace.
 - `init.samsungexynos7870.rc` sets ownership on
   `/sys/class/sensors/accelerometer_sensor/{raw_data,calibration,
   reactive_alert,vendor,name,selftest,lowpassfilter}`.
-- The same file grants access to the accelerometer sysfs class.
+- The same file grants access to the accelerometer sysfs class and also
+  chowns `/efs/calibration_data`. This is a different path from the K2HH
+  driver's `/efs/FactoryApp/accel_calibration_data`; do not assume they are
+  interchangeable without tracing the HAL and both calibration consumers.
 - Stock `file_contexts` labels `/dev/accelerometer_sensor` as
   `sensor_device`; the K2HH driver creates a sensor symlink using the
   input device name `accelerometer_sensor`.
