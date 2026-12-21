@@ -809,3 +809,7 @@ start relative to the DTBH block. A new workflow run for the fix,
 integration suite is not yet marked passed. The earlier standalone tests
 remain successful. Do not treat the integration tool as validated until the
 new workflow run completes successfully.
+
+The corrected workflow run `50921640135` subsequently completed with
+`success`; the `unit-tests` job and its test step both passed. This validates
+the synthetic integration tests, not a real AVG5 image or hardware boot.
