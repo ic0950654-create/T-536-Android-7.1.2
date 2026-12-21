@@ -75,3 +75,29 @@ The repository still has no populated
 `vendor/samsung/matisse10wifikx/proprietary/` payload. A public manifest
 is not the same as actual verified binary files. The vendor gate remains
 blocked until exact AVG5 files are safely extracted and audited.
+
+
+## Acquisition-route follow-up — Samsung support tools and package identity
+
+A second pass checked Samsung's own SM-T536 support/download page and exact AVG5 package indexes.
+
+- Samsung's SM-T536 support page identifies the product as Galaxy Tab 4 Advanced (Wi-Fi) and exposes the Samsung software download area.
+- Samsung Electronics Service's download catalogue filtered for SM-T536 lists Smart Switch, Samsung USB driver and Kies 2.6 among its software tools.
+- Samsung's official update-history endpoint independently confirms the AVG5 build, Android 6.0.1 and release date.
+- SamFW lists the exact KOO AP/CSC identifiers and a published MD5. SamFrew independently lists the full archive name KOO-T536KXU1AVG5-20220718090639.zip and size 1,467,881,235 bytes. These are useful cross-check targets, not cryptographic verification.
+
+### What this does and does not establish
+
+Samsung's support catalogue establishes that Samsung support software is available for this model; it does not establish that Smart Switch/Kies will export a complete raw AP/BL/CSC archive for offline extraction today. The third-party indexes identify a matching full package, but no package bytes have been downloaded in this task and no published checksum has been verified locally. Keep the target checksum as a comparison value only.
+
+The original samloader/samloader project is archived and unmaintained. Do not base a beginner's download procedure on old installation instructions or run an unfamiliar download script. For any future package acquisition, prefer Samsung's own supported update/recovery path where it provides the required file; otherwise an experienced adult should obtain the exact model/CSC/build package from a reputable source, preserve the original archive, and verify its checksum before offline extraction. This project must not use Odin, repartitioning, or any device flashing step to acquire files.
+
+References:
+- Samsung SM-T536 support page: https://www.samsung.com/sec/support/model/SM-T536NZWAKOO/
+- Samsung service download catalogue (SM-T536): https://www.samsungsvc.co.kr/download?code=sm-t536
+- Samsung AVG5 release history: https://doc.samsungmobile.com/SM-T536/000191170327/kor.html
+- SamFW AVG5 package index: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
+- SamFrew AVG5 archive metadata: https://samfrew.com/download/Galaxy__Tab__4__Advanced__/42qs/KOO/T536KXU1AVG5/T536KOO1AVG5
+- Archived original samloader project: https://github.com/samloader/samloader
+
+No package was downloaded, decrypted, extracted or flashed. No tablet connection or ADB operation was performed.
