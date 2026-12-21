@@ -160,3 +160,52 @@ The preserved AVG5 stock ramdisk was unpacked read-only and its CPIO init files 
 `init.samsungexynos7870.rc` contains a second MobiCore service stanza commented out; it is not the active main init service. The same Samsung init fragment defines a disabled `secure_storage_daemon` service and starts it on `ro.securestorage.knox=true` or `ro.securestorage.support=true`, creating `/dev/.secure_storage` and restoring its SELinux context. The ramdisk's ueventd fragments assign permissions to `/dev/mobicore` and `/dev/mobicore-user`.
 
 This is exact AVG5 Android 6.0.1 startup evidence, not an Android 10 port recipe. Map these device nodes and any TEE shared-memory/ICCC interfaces against the pinned T536 3.18.14 kernel before deciding which daemons or policies can be retained. Do not copy the legacy init sequence blindly.
+
+## Exact-device DTBH build-tool source found — 2026-12-22
+
+A public Exynos7870 kernel source script `dtbgen.sh` was inspected. Its
+device switch contains an explicit `matisse10wifi` + `kor|ktt|lgt|skt`
+case and enumerates four source DTBs:
+- `exynos7870-matisse10wifi_kor_open_00`
+- `exynos7870-matisse10wifi_kor_open_01`
+- `exynos7870-matisse10wifi_kor_open_02`
+- `exynos7870-matisse10wifi_kor_open_03`
+
+It sets the same DTBH platform code `0x50a6`, subtype code
+`0x217584da`, and 2048-byte DTB page alignment seen in the preserved
+AVG5 image. The script builds DTBs with the kernel's DTC and invokes
+`scripts/dtbTool/dtbTool` to create the DTBH container. This is strong
+source-level corroboration of the exact T536 Korean four-revision DTB
+family and a concrete candidate packaging path.
+
+The Android 10-era SM-T580 reference BoardConfig separately uses
+`BOARD_KERNEL_SEPARATED_DT := true`, `TARGET_CUSTOM_DTBTOOL :=
+dtbhtoolExynos`, and custom Samsung boot-image tooling. Its header file
+defines DTBH v2, platform/subtype codes, and eight 32-bit words per entry.
+A newer Exynos7870 device-tree README describes the DTBH tooling as
+LineageOS Samsung hardware tooling and says it appends DTBH after kernel
+and ramdisk.
+
+### Important limitations
+- The public dtbgen.sh is a source lead, not proof that its entire kernel
+  revision matches the pinned T536 kernel commit or Android 10 build tree.
+- Do not execute this script as-is: it hardcodes a developer's local
+  toolchain path, deletes files in its generated DTB output directory,
+  and must be adapted/reviewed in a clean host build environment.
+- The T580 mkbootimg/partition constants and device tree settings are not
+  copied.
+- The four DTBs are exact family candidates, but physical PCB revision and
+  S-BOOT's selection behavior are still unconfirmed.
+- This source does not validate the SEANDROIDENFORCE trailer, boot-image
+  header hash/checksum, boot partition capacity, or AVB/signature behavior.
+
+Decision: DTBH generation is no longer an entirely unknown subsystem; an
+exact T536-family source path is identified. It remains a host-side
+reproducibility task before Android 10 boot packaging can be considered
+complete. No tool was executed, no boot image generated, and no device
+operation performed.
+
+Reference source:
+- `jcadduono/android_kernel_samsung_exynos7870/dtbgen.sh`
+- `Valera1978/android_device_samsung_gtaxlwifi/include/samsung_dtbh.h`
+- `Valera1978/android_device_samsung_gtaxlwifi/BoardConfig.mk`
