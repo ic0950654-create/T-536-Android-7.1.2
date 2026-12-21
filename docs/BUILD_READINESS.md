@@ -43,3 +43,23 @@ Do not publish or install a flashable artifact until every required gate is pass
 - A third-party firmware listing identifies the full KOO firmware package and AP/BL/CSC components, but it is not a substitute for validating the exact package checksum and extracting its PIT locally.
 - Do not download or flash a PIT from an unverified mirror. Do not enable Odin Re-Partition. A wrong PIT can damage the device's partition layout.
 - Next evidence gate: obtain the exact official T536KXU1AVG5 package through a trusted Samsung firmware channel, verify its checksum, inspect the CSC archive for the embedded PIT, parse it read-only, then compare BOOT and RECOVERY partition capacities with the stock images. No flashing is part of this research step.
+
+
+## Stock firmware package identification — 2026-12-21
+
+Reference baseline:
+- Model: `SM-T536`
+- CSC: `KOO`
+- PDA/AP: `T536KXU1AVG5`
+- CSC build: `T536KOO1AVG5`
+- Android: `6.0.1`
+- Package listing size: approximately 1.37 GB
+- Third-party index reports MD5: `002ed3d2cb766483ba0105ae48ab2717`
+- Official Samsung update history: https://doc.samsungmobile.com/SM-T536/000191170327/kor.html
+- Package metadata listing: https://samfw.com/firmware/SM-T536/KOO/T536KXU1AVG5
+
+Important limitation:
+- The firmware archive has not been downloaded or inspected in this environment. The listed MD5 is a third-party index value, not independently verified here.
+- Do not treat the package listing as proof that a PIT is embedded in a particular archive or that boot/recovery partition sizes are known.
+- No download, extraction, PIT parsing, or flashing was performed as part of this research.
+- Next offline analysis (with adult supervision): obtain the exact KOO package from a trusted Samsung firmware source, verify the full archive hash against an independently trusted value, list archive members, identify the AP/BL/CSC contents, and inspect any PIT read-only. Keep Odin Re-Partition disabled; do not flash a PIT.
