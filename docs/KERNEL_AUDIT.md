@@ -70,3 +70,28 @@ The kernel defconfig is 64-bit ARM64. The previously reviewed stock dump README 
 
 ### Engineering decision
 The kernel is a stronger device-specific source candidate, but still unbuilt and unverified. Do not turn this defconfig or DTS into a flashable image. Remaining blockers include hardware revision confirmation, full DTS include audit, stock DTB/boot image comparison, compiler/toolchain validation, and a reproducible host build.
+
+
+## Additional exact-source inspection (2026-12-21)
+
+Pinned source: `moooonje/matisse10wifikx_kernel`, commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+
+The Korean board DTS was read directly from the pinned source. It includes:
+- `exynos7870-matisse10wifi_common.dtsi`
+- `modem-ss315ap-pdata.dtsi`
+- `exynos7870-matisse10wifi_kor_open_gpio_00.dtsi`
+- `exynos7870-matisse10wifi_kor_open_battery_00.dtsi`
+
+The common DTSI further includes the Exynos7870 SoC and 2000MB reserved-memory definitions. The collection workflow must preserve the entire source tree and all transitive DTSI files, not only the top-level board DTS.
+
+Newly confirmed source details:
+- Top-level Korean DTS says `Samsung MATISSE10 WIFI KOR rev00 board based on Exynos7870`, hardware revision range 0..0.
+- It also has an old header comment referring to a UNIVERSAL8890 board; that comment is inconsistent and must not be treated as the actual SoC identity.
+- Common DTSI model string says `Samsung J7XELTE board based on Exynos7870`, despite being included by the T536-specific Korean DTS.
+- Common DTSI bootargs explicitly contain `androidboot.selinux=disabled`. This is unsafe to carry forward; future Android 7 work must use enforcing SELinux and build policy for this device.
+- Common DTSI defines a 1280x800 touchscreen node and project strings `matisse`, `T536`, which are useful T536 clues but still need confirmation against the actual tablet.
+- Top-level DTS refers to modem platform data and separate GPIO/battery DTSI files; all those files and their referenced drivers must be audited before a kernel build.
+
+The J7 2017 CM-14.1 reference BoardConfig was also read directly. It reports ARM 32-bit userspace with an ARM64 kernel, 2 KiB boot page size, separate DTB, J7-specific partition sizes and permissive SELinux. These are **J7-only reference values** and must not be copied to T536. The permissive SELinux setting must not be adopted.
+
+No boot header, partition geometry, exact device revision, or flashable image is validated by this source inspection.
