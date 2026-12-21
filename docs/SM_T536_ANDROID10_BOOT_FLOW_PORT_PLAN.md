@@ -634,3 +634,37 @@ Status: the Android 10 v2 structure is now source-backed. S-BOOT v2
 compatibility, standard-vs-Samsung DTB selection, trailer handling and
 a compliant T536 packaging strategy remain unresolved. No image was
 generated and no device was changed.
+
+
+## Public S-BOOT / DTBH evidence follow-up — 2026-12-22
+
+A focused public-source search found useful Samsung Exynos-family evidence, but no T536-specific S-BOOT source or bootloader binary analysis.
+
+### What public evidence supports
+
+- A 2026 U-Boot upstream mailing-list patch series describes DTBH as a Samsung S-BOOT bootloader format: a multi-record container that helps the preceding bootloader select the appropriate FDT. The patch adds explicit DTBH handling to U-Boot's Android boot-image/binman support.
+- The same U-Boot discussion states that Exynos7 mobile devices using fused S-BOOT require Android boot-image plus DTBH wrapping. This is strong Exynos7-family evidence that DTBH is not merely an arbitrary kernel-side convention.
+- The U-Boot Exynos7870 support discussion explains that S-BOOT supplies identifying command-line information to the next boot stage. It covers A2 Core, J6 and J7 Prime, not SM-T536.
+- Public Samsung Exynos7870 device configuration uses a custom boot-image path, a 2048-byte page size, separated DTB handling and an Exynos DTBH tool. This corroborates the packaging family but is not a T536 bootloader compatibility test.
+- The public T536-family dtbgen.sh already audited above selects the four matisse10wifi revisions and emits the Samsung DTBH platform and subtype identifiers. This is exact-device DTB packaging evidence, not evidence of the bootloader's accepted Android header version.
+
+### What remains unproven for SM-T536
+
+- Exact S-BOOT binary version/build ID inside the AVG5 BL package.
+- Whether this T536 S-BOOT accepts Android boot header v2, or requires the legacy v0-style header plus Samsung DTBH.
+- Whether it reads DTBH only at the legacy appended location or supports standard v2 dtb_size/dtb_addr fields as well.
+- Exact hardware-revision selection behavior for this tablet's four DTBH entries, including treatment of hw_rev_end.
+- Whether SEANDROIDENFORCE is checked by S-BOOT on this exact boot partition image, and whether its placement/length is fixed.
+- Whether the U-Boot findings for other Exynos7870 devices apply to T536. They must remain family-level evidence until corroborated.
+
+### Firmware identifier clarification
+
+The public AVG5 firmware listing identifies T536KXU1AVG5 with binary (bit) 1. This is the Samsung firmware anti-rollback/binary revision indicator; it is not an S-BOOT software version number and cannot be used to infer Android boot-header support.
+
+### Decision
+
+Keep Samsung DTBH as a required compatibility element in the working design. Do not yet choose either a standard v2 image or a legacy v0 image for the Android 10 target. The unresolved bootloader acceptance question is a hard gate: Android 10 header conformance and the existing S-BOOT's accepted packaging must both be satisfied, and current evidence does not establish that they can be combined on this device.
+
+Next evidence needed is the exact AVG5 BL archive and its bootloader payload metadata/binary, followed by read-only static analysis of the identified S-BOOT image if legally and technically feasible. Do not flash, unlock, or experiment on the tablet to answer this question.
+
+No bootloader binary was downloaded or analyzed in this step. No image was generated and no device was changed.
