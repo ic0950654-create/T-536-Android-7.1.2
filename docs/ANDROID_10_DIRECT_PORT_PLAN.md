@@ -208,3 +208,23 @@ Relevance to SM-T536:
 - Next safe check: determine the exact HWC version encoded in the stock module (from ELF data or an already available trustworthy read-only report), then inspect Android 10 gralloc/mapper requirements. Do not modify or replace stock graphics blobs based on this adapter alone.
 
 Conclusion: a plausible Android 10 HWC bridge exists, subject to confirming HWC1.1+. This does not prove the SM-T536 graphics stack works on Android 10. No ROM was built; no tablet-side commands, partition changes, or flashing occurred.
+
+
+## Newly discovered external SM-T536 reference project — 2026-12-21
+
+A public repository was found that claims to provide a LineageOS 22.1 (Android 15) device tree for the same model, SM-T536 / `matisse10wifikx`:
+- Device tree: `ancalina/android_device_samsung_matisse10wifikx`, main commit `9c9a322075664b8ae03edec4c65c00374708f5a4`.
+- Companion source/patch manifest: `ancalina/android_manifest_matisse10wifikx`.
+- Companion kernel repository: `ancalina/android_kernel_samsung_exynos7870`.
+- Its README advertises a Google Drive ROM folder, but the GitHub repository has no GitHub Releases. The binary download, installation safety, actual boot status, and matching firmware baseline have not been independently verified.
+- The device tree has a complete-looking Android 15 product/BoardConfig and lists a 32-bit proprietary blob set under `proprietary-files.txt`; its BoardConfig selects 64-bit primary userspace plus 32-bit secondary compatibility.
+- The companion source manifest says its Android 15 build depends on a specific set of upstream LineageOS commits and extra patches. Its kernel lock points to a different Exynos7870 kernel base/branch (`lineage-19.1-gtaxl`) and a separate T536 defconfig overlay, not the pinned stock AVG5 kernel source already audited in this project.
+- The external BoardConfig contains boot/recovery/system/userdata/cache partition-size values and a separate DTB/boot-image recipe. These values are third-party claims and have **not** been verified against this tablet's PIT or exact AVG5 boot layout. Do not copy them into this project or use them for flashing.
+
+### How this reference changes the investigation
+
+This is useful evidence that someone has assembled a more recent SM-T536 Android device configuration and attempted to carry the same legacy Exynos vendor stack into a much newer LineageOS framework. It gives us concrete reference points for package names, HAL service wiring, proprietary-file paths, HWC2-on-HWC1 integration, firmware placement, and recovery/DTB handling.
+
+It does **not** establish that the advertised Android 15 ROM is safe, that it boots on this exact board revision, or that its files are compatible with Android 10. Android 15-specific framework/kernel patches must not be copied wholesale into LineageOS 17.1. We should compare individual device-specific decisions against our exact AVG5 system image, pinned kernel source, extracted DTBs, and Android 10 framework interfaces.
+
+The user-selected target remains **Android 10 directly**. This external Android 15 project is a reference only; it does not change the target version or authorize installing a third-party ROM.
