@@ -1,0 +1,8 @@
+# Inventory template only. No blobs are listed or redistributed.
+# For every required file, record exact source firmware, version,
+# SHA-256, ELF architecture, dependency/interface, and redistribution terms.
+
+# Example format (do not uncomment without evidence):
+# vendor/lib64/example.so|<source path>
+
+# Do not extract files from a different tablet model.
