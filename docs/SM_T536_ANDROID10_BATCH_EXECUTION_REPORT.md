@@ -99,3 +99,12 @@ The main project repository's Actions artifact list was checked (27 artifacts). 
 | 5. ROM validation/test preparation | Blocked; no ROM exists |
 
 This report deliberately distinguishes completed research and kernel compilation from a buildable or installable Android 10 upgrade.
+
+
+## New research progress — Android 10 Exynos 7870 comparison baseline (2026-12-21)
+
+A related Samsung SM-T580 / gtaxlwifi LineageOS 17.1 and Android 10 device-tree/kernel/vendor set was located and audited. These repositories provide a realistic Android 10-era reference for common Exynos 7870 components, including ARM64+ARM32 ABI layout, 3.18 kernel family, separated DTB boot flow, Samsung HAL patterns and the shared eMMC by-name namespace.
+
+This is a research milestone only. SM-T580 is not SM-T536. Its partition sizes, display/touch/sensor configuration, DTB, recovery settings and vendor binaries are not approved for SM-T536. The related tree has not been imported into the active build tree. The SM-T536 Android 10 device configuration therefore remains blocked pending exact PIT/partition proof, correct SM-T536 vendor extraction and Android 10 integration review.
+
+Detailed audit: docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_AUDIT.md.
