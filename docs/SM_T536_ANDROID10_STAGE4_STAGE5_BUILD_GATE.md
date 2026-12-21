@@ -262,3 +262,31 @@ Next checks: inspect the Samsung Keymaster HIDL interface/implementation source 
 A further Exynos7870 Samsung Android 10-era dump/proprietary manifest cross-check found the vendor implementation file `vendor/lib/hw/vendor.samsung.security.skeymaster@3.0-impl.so` alongside `vendor/bin/hw/android.hardware.keymaster@3.0-service`, its service rc, `vendor/lib/hw/android.hardware.keymaster@3.0-impl.so`, and `vendor/lib/hw/keystore.mdfpp.so`. This corroborates that the Samsung `vendor.samsung.security.skeymaster@3.0` interface seen in the universal7870-common VINTF manifest is backed by a separate vendor implementation library in at least one Samsung Exynos7870 Android 10 firmware family.
 
 This is additional architecture evidence only. The exact AVG5 T536 inventory does not establish the presence of this HIDL 3.0 implementation; its legacy Keymaster1/Trustonic libraries are a different stack. The file must not be borrowed from another model. The target still needs a T536-compatible bridge or a verified exact-device Android10 vendor implementation, with all Trustonic trusted applications and EFS provisioning dependencies matched.
+
+## Rapid Stage 4–5 repository readiness recheck — 2026-12-22
+
+The active repository tree was inspected rather than relying only on prior notes.
+
+### Confirmed repository state
+- `device/samsung/matisse10wifikx/` contains template-suffixed scaffold files only: `AndroidProducts.mk.template`, `BoardConfig.mk.template`, `device.mk.template`, `lineage_matisse10wifikx.mk.template`, `fstab.samsungexynos7870.template`, `init.matisse10wifikx.rc.template`, and `proprietary-files.txt.template`. No active Android product/device makefiles are present.
+- `vendor/samsung/matisse10wifikx/` contains only a README. There is no approved proprietary blob payload set.
+- Existing CI history's latest successful run is run 7, the pinned-kernel compile probe. It is not a full Android build.
+- The repository's current workflow inventory contains audit/reference-collection and kernel-probe workflows; no complete LineageOS 17.1 ROM build workflow is present.
+- No ROM zip, target-files package, Android 10 boot image or recovery image has been produced.
+
+### Decision
+Stage 4 remains blocked before the full ROM build. It would be misleading to start or claim a ROM build with template-only product configuration and an empty vendor tree. Stage 5 remains not started because there is no ROM artifact to inspect.
+
+### Work completed in this recheck
+- Corrected `vendor/samsung/matisse10wifikx/README.md` to identify Android 10 as the target and explicitly document the empty/unapproved vendor state (commit `61a17d5cbdae9b0b4d718419f3e3d4d6c0463d31`).
+- Updated `docs/BUILD_READINESS.md` with the Stage 4–5 gate recheck and acceptance criteria (commit `56fc48972ffbe0e35b6d6d70c9381c06e8942e9c`).
+
+### Fastest remaining path
+1. Extract and audit the exact AVG5 vendor payloads with hashes, ELF dependencies and licensing/provenance checks.
+2. Acquire and parse the exact SM-T536 PIT; confirm partition geometry and boot/recovery packaging.
+3. Promote only verified scaffold values into active Android 10 product/device files.
+4. Resolve WLAN CLD, graphics/ION/Mali, audio/sensor and Keymaster/Gatekeeper interfaces.
+5. Add and run a reproducible full-ROM build workflow.
+6. Run static artifact checks, then separately prepare supervised device validation and stock recovery.
+
+No device partitions, bootloader, recovery or firmware were modified. No foreign-device blobs or guessed partition values were added.
