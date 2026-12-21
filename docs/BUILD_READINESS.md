@@ -199,3 +199,27 @@ Updated evidence gates:
 | Device tree, vendor, recovery, and ROM build | Pending |
 
 See [AVG5_BOOT_ANALYSIS.md](AVG5_BOOT_ANALYSIS.md) for the detailed findings. These are research results only; no flashable artifact has been produced or tested.
+
+
+## DTB revision comparison with exact-device source — 2026-12-21
+
+The four AVG5 FDT blobs were structurally parsed and compared with the four Korean board DTS files and common DTSI from the pinned exact-device kernel source.
+
+- All four blobs identify MATISSE10 WIFI KOR / Exynos7870 and map to source board revisions 00, 01, 02, and 03.
+- The source revision ranges are 0..0, 1..1, 2..2, and 3..255 respectively.
+- A major functional difference: rev00 uses an Atmel maXTouch node at I²C 0x4a and disables the common STM FTS node; rev01–03 use the common STM FTS touchscreen at I²C 0x49.
+- GPIO/pinctrl properties also differ substantially across revisions. Do not substitute one revision's DTB for another.
+- The physical tablet revision and bootloader DTBH selection behavior remain unknown.
+
+Detailed comparison and per-DTB hashes: [DTB_REVISION_COMPARISON.md](DTB_REVISION_COMPARISON.md).
+
+Updated gates:
+| Gate | Status |
+| --- | --- |
+| Four AVG5 FDT blobs structurally parsed | Completed |
+| Mapping to four exact-device Korean DTS revisions | Strong source match |
+| Touchscreen-controller revision differences | Identified |
+| Physical tablet hardware revision | Pending |
+| Samsung DTBH selection semantics | Pending |
+| Full dtc/libfdt round-trip and exhaustive source comparison | Pending |
+| Android 7.1.2 DTB/device-tree adaptation | Pending |
