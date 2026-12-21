@@ -20,7 +20,7 @@ jobs:
           set -euo pipefail
           mkdir -p collection/kernel
           COMMIT="0b788fd1dbe22efd0e6b72cceae503dae53cc92b"
-          URL="https://codeload.github.com/moooonje/matisse10wifikx_kernel/legacy.zip/${COMMIT}"
+          URL="https://codeload.github.com/moooonje/matisse10wifikx_kernel/zip/${COMMIT}"
           curl --fail --location --retry 3 "${URL}" -o collection/kernel/matisse10wifikx_kernel-${COMMIT}.zip
           echo "${COMMIT}  $(basename collection/kernel/*.zip)" > collection/kernel/source-commit.txt
           sha256sum collection/kernel/*.zip | tee collection/kernel/SHA256SUMS
@@ -35,7 +35,7 @@ jobs:
             echo "Source URL: ${URL}"
             echo
             echo "Relevant device files:"
-            find "${ROOT}/arch/arm64" -type f \\( -iname '*matisse10wifi*' -o -name 'matisse10wifi_00_defconfig' \\) -print | sort
+            find "${ROOT}/arch/arm64" -type f -iname '*matisse10wifi*' -print | sort
             echo
             echo "License file:"
             ls -l "${ROOT}/COPYING"
