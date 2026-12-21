@@ -92,3 +92,25 @@ Important qualification: generic reservation behavior is confirmed from the pinn
 - Default ION system heap: created by the selected `exynos_ion.c` probe path.
 - MFC ION heap registration: absent for the two `exynos5433-ion` nodes under the selected Exynos7870 Makefile branch.
 - Whether this is a graphics blocker: unknown; MFC heaps may be media-specific. Do not change compatible strings or Makefile without tracing actual consumers and validating the intended platform binding.
+
+
+## MFC consumer trace: MFC firmware allocation depends on the missing NFW heap — 2026-12-21
+
+Pinned source remains `moooonje/matisse10wifikx_kernel` commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`. This investigation used the existing source checkout and did not repeat stock DTB extraction.
+
+New exact-source findings:
+- `matisse10wifi_00_defconfig` enables `CONFIG_VIDEO_EXYNOS_MFC=y`, `CONFIG_EXYNOS_MFC_V10=y`, `CONFIG_VIDEOBUF2_ION=y`, `CONFIG_ION_EXYNOS=y`, `CONFIG_ION_EXYNOS_OF=y`, and `CONFIG_EXYNOS_CONTENT_PATH_PROTECTION=y`.
+- `drivers/media/platform/exynos/mfc/s5p_mfc.c` creates the normal MFC firmware allocation context with `VB2ION_CTX_DRM_MFCNFW | VB2ION_CTX_IOMMU`. The context is created during MFC probe and is checked for an error.
+- `include/media/videobuf2-ion.h` defines `VB2ION_CTX_DRM_MFCNFW` as the Exynos contiguous-heap mask plus `ION_EXYNOS_MFC_NFW_MASK`. `include/linux/exynos_ion.h` identifies this as MFC NFW region ID 12.
+- `s5p_mfc_mem.c` uses `vb2_ion_memops`; `videobuf2-ion.c`'s `vb2_ion_private_alloc()` calls `ion_alloc()` using the heap mask and flags carried by that context.
+- The exact common device DTSI (already extracted/analyzed for rev03) declares `mfc_nfw` compatible `exynos5433-ion,mfc_nfw`, fixed `reg = <0x0 0xAE600000 0x200000>`, ID 12; `mfc_fw` similarly has ID 8.
+- However, the selected Exynos7870 Makefile branch builds `exynos_ion.o`, whose reserved-memory callbacks only match `exynos8890-ion,*`; the alternate `exynos_ion_v2.c` is the one that registers `exynos5433-ion,mfc_nfw` and `mfc_fw`.
+- In `exynos_ion.c`, `nr_heaps` begins at 1 for the system heap, and its platform heap lookup / heap-mask translation only sees additional heaps populated by matching reserved-memory callbacks.
+
+### Assessment
+
+This is now a **direct kernel-internal consumer dependency**, not merely a speculative graphics/MFC adjacency: the configured MFC driver creates a firmware allocator context explicitly requesting MFC NFW heap ID 12, and the selected ION implementation does not register the matching DTS compatible. The exact `ion_alloc()` failure behavior for that missing heap must still be checked in the allocator path before calling it a proven MFC probe/open failure. The MFC driver also allocates normal firmware through this context when opening the first MFC instance, so this is a high-priority video decode/encode functionality risk if the allocation cannot fall back.
+
+The secure MFC FW heap ID 8 is used in the content-protection/DRM firmware path for older MFC variants; the defconfig enables content-path protection. The ordinary firmware allocation context is explicitly MFC NFW ID 12. The two missing heaps therefore are not safe to dismiss as irrelevant media-only reservations. They are **not shown to be display/gralloc/Mali heap dependencies**; keep graphics and MFC assessments separate.
+
+Do not change the Makefile, DTS compatible strings, or heap definitions yet. Next inspect the exact ION allocator heap-mask resolution and allocation error path, and compare the MFC device's runtime variant / firmware-loading conditions. No kernel source or config was changed; no ROM or device image was built or flashed.
