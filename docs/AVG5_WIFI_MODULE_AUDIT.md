@@ -27,7 +27,8 @@ Stock CNSS module observations:
 - Module dependency string is empty.
 - OF alias includes `of:N*T*Cqcom,cnss_sdio*`.
 - Exports/references include CNSS SDIO platform functions, board-data caching/updating, GPIO/regulator control, and WLAN OOB IRQ handling.
-- SHA-256 of the stock `cnss_sdio.ko`: to be calculated in a later reproducible inventory step if this artifact is retained as a long-term source.
+- SHA-256 of stock `cnss_sdio.ko`: `ddeadf64cdeafbd9ef8b69cb3f74f0f7733d68162cbbefbf8f365da91ace3cc2`.
+- SHA-256 of stock `ansi_cprng.ko`: `180dd9fb7f765e30854d2d7e4b992c48fd460b7b7bae81bff6b74a00242ef182`.
 
 This is strong evidence that the stock boot image packages a dedicated CNSS SDIO platform module. It does not establish that the candidate source can produce a binary-compatible replacement without a matching toolchain/configuration.
 
