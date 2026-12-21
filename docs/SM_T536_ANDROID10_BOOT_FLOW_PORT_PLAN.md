@@ -484,3 +484,20 @@ The output path must not already exist. The original boot image is never
 modified. The script does not flash or repack anything. It has not been
 run because the preserved boot.img bytes are not currently available in
 the working session; extraction and all downstream comparisons remain pending.
+
+
+## DTBH parser synthetic CI tests passed — 2026-12-22
+
+Added `tests/test_inspect_samsung_dtbh.py` and
+`.github/workflows/dtbh-tools-tests.yml`. The tests synthesize a small
+DTBH-shaped block and cover successful structural parsing, bad magic,
+non-contiguous/out-of-range payload rejection, and invalid FDT totalsize.
+
+GitHub Actions run `50920724029` completed successfully; all four unit
+tests passed. This validates parser behavior against synthetic fixtures
+only. It does not validate the extractor against the actual AVG5 boot.img,
+nor does it prove that generated T536 DTBs or a boot image will boot.
+
+Current blocker remains the exact AVG5 boot.img bytes: the working session
+does not currently contain the preserved image, so its recorded SHA-256
+and DTBH offset cannot yet be rechecked against the actual file.
