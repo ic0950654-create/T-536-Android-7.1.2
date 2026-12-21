@@ -42,7 +42,7 @@ The Android 10 port should be configured for the user's preferred tablet usage:
 - Exact model/codename: SM-T536 / `matisse10wifikx`.
 - Stock software: Android 6.0.1, build `T536KXU1AVG5`, KOO.
 - SoC: Exynos 7870; Mali-T830 GPU.
-- Stock userspace ABI has previously been observed/reported as `armeabi-v7a,armeabi`; verify against the exact AVG5 system image before final vendor configuration.
+- Exact AVG5 system-image audit confirms 32-bit ARM userspace ABI: `armeabi-v7a,armeabi`; final vendor configuration still requires full dependency and Android 10 interface checks.
 - Stock kernel candidate is Linux 3.18.14.
 - The AVG5 boot image has been preserved and structurally inspected. Its legacy boot header and Samsung DTBH/FDT arrangement are documented in `AVG5_BOOT_ANALYSIS.md`.
 - Four exact-device DTBs for board revisions 00–03 were extracted and compared. The running device-tree property reported revision 3; this is selected-DTB evidence, not an independent physical PCB inspection.
@@ -120,7 +120,7 @@ An empty set of Treble properties is a warning, not a complete architecture anal
 
 - No Android 10 ROM ZIP has been built.
 - No Android 10 recovery or boot image has been built.
-- No kernel build or Android 10 build has been verified.
+- The pinned stock-era kernel source/defconfig baseline build is verified (run `50786826572`); no Android 10-adapted kernel or Android 10 ROM build has been verified.
 - No tablet partition, bootloader, recovery or firmware has been modified.
 - The device must not be flashed until the restore path, partition map, kernel/DTB, vendor compatibility and artifact integrity are verified.
 
