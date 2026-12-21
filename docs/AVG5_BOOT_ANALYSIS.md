@@ -81,3 +81,52 @@ Likewise, the values above describe the extracted image structure. They do not p
 ## Safety status
 
 No ROM ZIP, flashable boot image, recovery image, or PIT has been built or approved. Do not flash the extracted stock components or any experimental image. Keep the original firmware and a verified restore path available; any future device-side test must be supervised by an experienced adult.
+
+
+## Follow-up binary inspection: DTBH / FDT and ramdisk — 2026-12-21
+
+The downloaded ZIP was unpacked locally and the ramdisk and bytes after the kernel/ramdisk sections were inspected directly.
+
+### Samsung DTBH container and four FDT blobs
+
+- The boot image's post-ramdisk area begins at byte offset **16,887,808**.
+- It starts with the ASCII magic **`DTBH`**.
+- The DTBH header occupies **288 bytes** in this image.
+- The following payload area is **460,800 bytes** (the same raw value previously observed at legacy header offset 40).
+- Four FDT blobs with standard FDT magic `d0 0d fe ed` were found inside that payload. Each declared FDT totalsize stays within the payload bounds:
+
+| Entry | Board string | Offset within DTB payload | FDT totalsize |
+|---|---|---:|---:|
+| 1 | MATISSE10 WIFI KOR OPEN 00 | 1,760 | 113,508 bytes |
+| 2 | MATISSE10 WIFI KOR OPEN 01 | 116,448 | 113,538 bytes |
+| 3 | MATISSE10 WIFI KOR OPEN 02 | 231,136 | 113,366 bytes |
+| 4 | MATISSE10 WIFI KOR OPEN 03 | 345,824 | 113,418 bytes |
+
+All four contain `samsung,exynos7870` compatible strings and board descriptions identifying the MATISSE10 WIFI KOR OPEN revisions 00 through 03. This directly confirms that the 460,800-byte raw header value corresponds to the DTB payload area in this image, preceded by a 288-byte Samsung DTBH container header. The exact meaning of each DTBH table field and the bootloader's board-revision selection behavior still require validation against Samsung source/bootloader behavior.
+
+The four extracted FDT files are included in a separate local research archive. They are not flashable images. The correct revision for a particular tablet has not yet been established.
+
+### Ramdisk archive inspection
+
+- `stock-ramdisk.img` passes gzip integrity testing.
+- Gzip-decompressed size: **5,467,648 bytes**.
+- The archive contains 53 filesystem entries (including directories and symlinks).
+- Notable files: `init`, `init.rc`, `init.samsungexynos7870.rc`, `init.wifi.rc`, `fstab.samsungexynos7870`, `default.prop`, `sepolicy`, `file_contexts`, `property_contexts`, `service_contexts`, `sbin/adbd`, and two kernel modules under `lib/modules` (`ansi_cprng.ko`, `cnss_sdio.ko`).
+- `init.zygote32.rc` and `ro.zygote=zygote32` show that the stock Android userspace is configured for a 32-bit zygote.
+- The fstab references named partitions `SYSTEM`, `CACHE`, `USERDATA`, `EFS`, and `HIDDEN` under `/dev/block/platform/13540000.dwmmc0/by-name/`; it also defines removable SD and USB storage rules. This is useful naming evidence, but it does not provide partition sizes or offsets.
+- The ramdisk's fstab uses `verify` for SYSTEM and `encryptable=footer` for USERDATA. These stock settings must be reviewed when designing a new verified-boot and encryption configuration; do not blindly copy them.
+- The stock ramdisk includes a prebuilt SELinux policy and context files. The DTB command line strings observed in the DTBs include `androidboot.selinux=disabled`; a new build must not blindly inherit that insecure stock setting.
+
+### DTB command-line and source compatibility warning
+
+The four DTBs' embedded command-line strings include `androidboot.hardware=samsungexynos7870`, `firmware_class.path=/vendor/firmware`, and `androidboot.selinux=disabled`. Their board strings align with the exact-device kernel DTS source family already collected. However, this does not resolve the previously noted inconsistency in the common DTSI's model text or prove all peripheral configuration is correct for the physical unit.
+
+### Remaining work
+
+- Decode the Samsung DTBH entry structure and confirm bootloader revision selection.
+- Parse each FDT structurally with `dtc`/libfdt and compare all nodes/properties with the pinned kernel DTS/DTSI sources.
+- Identify the physical tablet's hardware revision before selecting a DTB.
+- Audit all ramdisk init services, module loading, fstab, SELinux policy, and vendor dependencies for an Android 7.1.2 port.
+- Determine actual partition sizes/offsets from a trusted PIT; the fstab names alone are insufficient.
+
+These checks are research-only. No kernel was built and no tablet was flashed.
