@@ -479,3 +479,20 @@ Read-only review of LineageOS 17.1 `android_hardware_interfaces` HIDL definition
 - The source-level driver/modalias match is strong evidence for hardware identity, but does not satisfy any of the Android 10 HIDL/service, SELinux, firmware-loading, or runtime gates.
 
 No Wi-Fi service, init script, HAL package, or kernel setting was changed.
+
+
+## Android 10 gralloc loader source check — 2026-12-21
+
+A closer review of the exact LineageOS 17.1 allocator/mapper passthrough loaders resolves an important design detail:
+- Allocator 2.0 loader accepts gralloc module major API version 0 or 1 and selects `Gralloc0Hal` or `Gralloc1Hal` respectively.
+- Mapper 2.0 loader independently accepts major version 0 or 1 and selects the corresponding mapper HAL wrapper.
+- Mapper 2.1 loader repeats the same major-version selection, using its 2.1 Gralloc0Hal/Gralloc1Hal wrappers.
+- Therefore an Android 10 HIDL service declaration does not inherently require replacing the legacy gralloc0 module with a gralloc1 module. The passthrough HIDL loader has an explicit gralloc0 path.
+- The separate Gralloc1On0Adapter is not the only or necessarily preferred route. For a stock gralloc0 module, the direct Gralloc0Hal route is a candidate; for a stock gralloc1 module, the Gralloc1Hal route is a candidate.
+
+Device-specific gate remains open:
+- The AVG5 graphics audit has not yet recorded the exact `gralloc.exynos5.so` `module_api_version` field and validated required allocator/mapper callbacks.
+- Its native buffer-handle/private metadata, import/free/lock semantics, Exynos stride/alignment, ION heap and sync behavior, and 32-bit ABI must still be checked.
+- No conclusion is made yet that the stock binary will run on Android 10. No Android 10 build or tablet test has been performed.
+
+Next action: inspect the already-preserved AVG5 ELF audit material for the gralloc module metadata, avoiding another system.img extraction. If the existing text artifact lacks the required data, add a narrowly scoped static inspection step to the audit workflow rather than changing or reflashing the tablet.
