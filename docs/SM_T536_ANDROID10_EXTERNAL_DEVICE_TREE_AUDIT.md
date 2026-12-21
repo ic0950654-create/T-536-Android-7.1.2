@@ -54,3 +54,13 @@ Inspected the candidate's ramdisk fstab, TWRP fstab, and SELinux file_contexts.
 - The candidate's fstab uses both ext4 and f2fs alternatives for CACHE and USERDATA. The stock AVG5 evidence currently supports ext4; f2fs must not be enabled without proof of actual filesystem support and a tested format/mount plan.
 
 These findings are research inputs only. They do not clear any of the integration blockers above.
+
+
+## Android 10-specific source search (2026-12-21)
+
+Searched GitHub code for exact-device Android 10 / LineageOS 17.1 device-tree references and matching fstab paths. No independently indexed LineageOS 17.1 / Android 10 device tree for matisse10wifikx was found in these searches. The only concrete device-tree candidate remains the LineageOS 22.1 tree above.
+
+Interpretation:
+- We currently have no verified Android 10 branch/device-tree baseline to adopt.
+- Do not treat the newer tree's BoardConfig.mk as an Android 10 config.
+- The safe route is to use the newer tree only as a reference and construct/backport a separate Android 10 device tree after pinning the correct Android 10 common/vendor/kernel branches and resolving the stock partition map and proprietary blobs.
