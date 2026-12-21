@@ -382,3 +382,23 @@ deleting one token does not establish a working SELinux configuration.
 Not performed: no cross-compiler invocation, no DTS compilation, no DTB
 output, no DTBH output, and no boot image. This entry defines a reproducible
 test plan only.
+
+
+## Read-only DTB metadata validator added — 2026-12-22
+
+Added `tools/validate_t536_dtbs.py` to check the four expected DTB filenames
+and their decoded root metadata using the pinned kernel's host-built `dtc`.
+The script checks chip ID 7870, exact hardware-revision start/end values,
+platform `android`, subtype `samsung`, and a MATISSE10 WIFI KOR OPEN
+compatible string. It also reports file size and SHA-256.
+
+Example invocation after DTBs and the host DTC have been built in an
+isolated output tree:
+
+`python3 tools/validate_t536_dtbs.py <dtb-output-directory> --dtc <path-to-host-dtc>`
+
+This is a read-only metadata gate only. A PASS does not validate FDT
+electrical configuration, reserved-memory safety, DTBH entry layout,
+bootloader selection, Samsung boot-image wrapping, or Android 10 runtime.
+The script has been source-reviewed and its regex escaping corrected, but
+has not been run against generated DTBs because no DTBs have been compiled.
