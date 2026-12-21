@@ -206,3 +206,15 @@ SM-T536 implications:
 - No Android 10 build or device runtime test was performed. No kernel, ROM, or tablet changes were made.
 
 Next gate: extract/verify the exact module_api_version and callback table from the preserved AVG5 gralloc binary (using the existing system audit artifact; do not re-extract system.img), then compare Gralloc0Hal's required callbacks and native-handle assumptions. Continue to keep ION/private-buffer and HWC checks separate.
+
+
+## Existing AVG5 gralloc artifact reinspection — exact API version not yet present (2026-12-21)
+
+Re-opened the preserved text-only system audit artifact from workflow run `50790837385` (artifact `17432653420`; no system.img re-extraction):
+- Confirms `/lib/hw/gralloc.exynos5.so` is ELF32, little-endian ARM EABI5, stripped, with SONAME `gralloc.exynos5.so`.
+- Direct dependencies include `liblog`, `libcutils`, `libion`, `libutils`, `libc++`, `libdl`, `libc`, and `libm`.
+- Dynamic symbol report includes exported `HMI`, `gralloc_register_buffer`, and `gralloc_unregister_buffer`.
+- The preserved audit did not record the contents of the `HMI` data symbol, the `hw_module_t.module_api_version` field, or the gralloc device callback table. Therefore the exact module API major version cannot be inferred from the existing text artifact.
+- No proprietary binary was recovered or redistributed; the preserved artifact contains metadata and symbol names only.
+
+Next gate: add a narrowly scoped CI-side static inspection of the exact AVG5 gralloc ELF that records only HMI symbol address/size/section, the module API version bytes and relevant callback/function-pointer metadata as text. Do not infer gralloc0 vs gralloc1 from the filename, SONAME, or presence of HMI. Do not modify the tablet or copy proprietary binaries into the repository.
