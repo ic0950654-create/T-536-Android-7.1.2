@@ -457,3 +457,12 @@ Reopened the preserved exact AVG5 boot artifact and recomputed the boot image SH
 The 460,800-byte DTBH length matches the preserved boot-header metadata's DT-size field. A further 288-byte trailer remains after DTBH; it begins with SEANDROIDENFORCE and includes additional binary bytes. Its signature/verification semantics are not decoded or claimed.
 
 This removes uncertainty about the static AVG5 DTBH block boundary and record layout, but does not resolve S-BOOT acceptance, signature/trailer verification, actual board revision, or image-fit/partition constraints. No Android 10 boot image was generated. Stage 4 remains blocked; Stage 5 remains not started.
+
+
+## DTBH generator and legacy header cross-check — 2026-12-22
+
+The exact AVG5 image's word at byte offset 40 is 460,800. A fresh read confirms this is the DTBH size field and not an Android modern header-version value. It matches the DTBH block length calculated from its four-entry table and the preserved boot-header metadata. The integrated inspector now cross-checks all three values and reports the separate 288-byte suffix.
+
+A same-SoC Exynos 7870 DTBH generator reference and the generic LineageOS Samsung DTBH implementation both use the observed v2 record shape, platform/subtype codes, 0x20 entry delimiter, 2,048-byte page padding and DTB payload layout. These are format references only, not proof of the exact source revision used for AVG5. Generic LineageOS boot rules append a 16-byte SEANDROIDENFORCE marker, while AVG5 contains a 288-byte suffix with additional opaque bytes; the target suffix must not be simplified based on that generic rule.
+
+Latest synthetic parser CI run 50922380138 passed. Stage 4 remains blocked before full ROM build; Stage 5 remains not started.
