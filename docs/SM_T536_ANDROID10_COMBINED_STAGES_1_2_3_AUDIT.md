@@ -234,3 +234,10 @@ Stage impact:
 - Stage 3: the stock CLD module's exact vermagic is now known. Compare it against the exact rebuilt kernel release/config and resolve firmware/board data before module integration.
 
 No active BoardConfig, device.mk, product registration, fstab or service configuration was created. No Android 10 build or device-side operation was run. The stage status remains unchanged: research improved, but Stages 1–3 are not yet fully complete.
+
+
+## Actual kernel artifact and module vermagic compatibility result (2026-12-21)
+
+A second-pass download of Actions artifact `17430943867` corrected an earlier artifact inventory assumption: this 5.82 MB artifact does include the actual baseline `Image.gz` (SHA-256 `9b1b8b755ae0a8afdb43ad95aa43cc25a08b06ade47176f00ca3d72b205f9737`), plus build log and summary. The image's embedded release is `3.18.14-g0b788fd1-dirty`; its vermagic string is `3.18.14-g0b788fd1-dirty SMP preempt mod_unload modversions aarch64`.
+
+The stock AVG5 CLD WLAN module's vermagic is `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`. These strings differ, so the stock binary module is **not directly compatible as-is** with this kernel build, despite both being AArch64 and advertising the same listed module flags. The artifact does not include a rebuilt CLD module or full modules tree. A matching module source/build or validated compatibility route is a required Stage 3 task. This is static artifact analysis only; no module load or tablet-side test occurred.
