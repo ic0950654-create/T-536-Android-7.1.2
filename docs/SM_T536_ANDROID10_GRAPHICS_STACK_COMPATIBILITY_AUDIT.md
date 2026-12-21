@@ -71,3 +71,39 @@ References:
 - Android 10-era SM-T580 product config (LineageOS 17.1): https://github.com/Valera1978/android_device_samsung_gtaxlwifi/blob/lineage-17.1/lineage_gtaxlwifi.mk
 - Exact-device SM-T536 newer product config: https://github.com/ancalina/android_device_samsung_matisse10wifikx/blob/main/lineage_matisse10wifikx.mk
 - Exact AVG5 stock ABI evidence: existing project stock system audit.
+
+
+## Android 10 reference BoardConfig cross-check — 2026-12-22
+
+Read-only inspection of the SM-T580 Exynos7870 LineageOS 17.1 BoardConfig,
+product makefile and device manifest yielded useful Android 10-era patterns:
+
+- ARM64 primary ABI plus ARM 32-bit secondary ABI, both Cortex-A53.
+- `TARGET_USES_64_BIT_BINDER := true`.
+- `TARGET_BOARD_PLATFORM := exynos5` with `TARGET_SOC := exynos7870`.
+- Legacy vendor layout candidate `TARGET_COPY_OUT_VENDOR := system/vendor`.
+- Legacy Samsung boot packaging uses custom mkbootimg, separated DTB and
+  an Exynos DTB tool.
+- Android 10 manifest uses HIDL services including Audio 5.0, Wi-Fi 1.3,
+  graphics allocator 3.0 / composer 2.1 / mapper 3.0, Keymaster 3.0 and
+  Health 2.0. These are T580's declared interfaces, not automatically T536's.
+
+### Explicitly not transferred
+The T580 BoardConfig contains its own boot/recovery/system/cache/userdata
+partition sizes, boot parameters, fstab, Wi-Fi module names and panel/recovery
+settings. None are copied: T580 is a different board and its values cannot
+establish SM-T536 AVG5 PIT geometry or bootloader behavior.
+
+### SM-T536 next checks
+- Confirm the Android 10 branch's binder implementation and T536 kernel
+  binder configuration before enabling 64-bit binder.
+- Confirm T536 Android 10 vendor partition strategy and whether system/vendor
+  is required by the selected LineageOS 17.1 branch.
+- Reconstruct mkbootimg + separated-DTB packaging from the exact T536 stock
+  boot image and DTBH/DTB evidence; do not use T580 offsets or DTB tool blindly.
+- Reconcile T536 HIDL manifest against the exact stock blobs and chosen HAL
+  adapters. T580 manifest is reference-only.
+
+The inactive BoardConfig template now records these as commented candidates.
+No partition sizes, boot arguments, active HIDL manifest, fstab or device
+configuration was promoted. No build or tablet operation was performed.
