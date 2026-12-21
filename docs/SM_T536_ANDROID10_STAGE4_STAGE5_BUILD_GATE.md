@@ -257,3 +257,8 @@ It is not an exact SM-T536 port: the source device family and firmware are diffe
 - The T536 kernel defconfig disables `CONFIG_TRUSTONIC_TRUSTED_UI`; therefore `/dev/t-base-tui`/Trusted UI is optional and must not be treated as a prerequisite for basic Keymaster/Gatekeeper operation.
 
 Next checks: inspect the Samsung Keymaster HIDL interface/implementation source and vendor service rc from the Android10 reference, identify the actual service process and required libraries, then compare those interfaces and dependencies to AVG5. No foreign proprietary binary or trustlet was copied into the T536 target.
+## Samsung Keymaster 3.0 extension cross-check — 2026-12-22
+
+A further Exynos7870 Samsung Android 10-era dump/proprietary manifest cross-check found the vendor implementation file `vendor/lib/hw/vendor.samsung.security.skeymaster@3.0-impl.so` alongside `vendor/bin/hw/android.hardware.keymaster@3.0-service`, its service rc, `vendor/lib/hw/android.hardware.keymaster@3.0-impl.so`, and `vendor/lib/hw/keystore.mdfpp.so`. This corroborates that the Samsung `vendor.samsung.security.skeymaster@3.0` interface seen in the universal7870-common VINTF manifest is backed by a separate vendor implementation library in at least one Samsung Exynos7870 Android 10 firmware family.
+
+This is additional architecture evidence only. The exact AVG5 T536 inventory does not establish the presence of this HIDL 3.0 implementation; its legacy Keymaster1/Trustonic libraries are a different stack. The file must not be borrowed from another model. The target still needs a T536-compatible bridge or a verified exact-device Android10 vendor implementation, with all Trustonic trusted applications and EFS provisioning dependencies matched.
