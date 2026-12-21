@@ -166,3 +166,13 @@ Further inspection of the newer exact-device T536 tree found:
 - The related SM-T580 LOS17.1 tree also contains a gatekeeperd SELinux policy and the Keymaster 3.0 package pair.
 
 Interpretation: Keymaster 3.0 is the strongest source-backed interface candidate so far, but its backing implementation and secure-world dependency chain remain untraced. Gatekeeper remains a separate open item. Do not assume the APF4 gatekeeper.exynos7870.so or libtlc_tz_keystore.so are usable on AVG5/Android 10.
+## Exact-device newer-tree secure-world dependency inventory — 2026-12-21
+
+A deeper recursive-tree and manifest audit of the external exact-device SM-T536 tree (ancalina/android_device_samsung_matisse10wifikx, main; Android 15 reference, not an Android 10 source drop) refined the earlier Keymaster finding:
+
+- Its proprietary-files.txt explicitly lists Trustonic/MobiCore-style secure-world payloads: app/FFFFFFFF000000000000000000000001.drbin, numerous app/mcRegistry/*.tlbin trusted-application binaries, bin/mcDriverDaemon, etc/srm.bin, etc/ca.pem, and vendor/lib/libMcClient.so plus vendor/lib/libMcRegistry.so.
+- Its device.mk packages android.hardware.keymaster@3.0-impl and android.hardware.keymaster@3.0-service; manifest.xml declares Keymaster HIDL 3.0.
+- Its SELinux tree includes tee.te, keystore.te, hal_keymaster_default.te and gatekeeperd.te. tee.te grants access to EFS/provisioning-EFS paths, indicating secure-world integration has device-specific policy and provisioning dependencies.
+- The inspected proprietary manifest does not enumerate files literally named keymaster or gatekeeper. That does not mean no Keymaster backing exists: it may be implemented by the generic HIDL service and the MobiCore/Trustonic secure-world stack, but the exact call chain and trusted-application mapping have not yet been proven.
+
+Important distinction: this external newer tree is a substantial exact-device reference and is not the same as this project's own incomplete device/samsung/matisse10wifikx template scaffold. Do not copy Android 15 files or proprietary payloads into the Android 10 project. The secure-world payloads must be sourced from the correct AVG5 baseline, checked for provenance/compatibility, and mapped to the Android 10 Keymaster 3.0 service before encryption or lock-screen security can be considered supported.
