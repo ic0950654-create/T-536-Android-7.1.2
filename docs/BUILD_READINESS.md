@@ -566,3 +566,12 @@ No tablet-side action or flash occurred. ROM build remains not started and no fl
 - Public Exynos7870 qcacld-2.0 candidate explicitly selects SDIO HIF and includes `<net/cnss.h>` in CNSS-enabled code. This improves the candidate's relevance: the source trees share a CNSS SDIO integration model.
 - Still no proof of compatibility: candidate is Linux 3.18.140 / Tab A6, T536 is Samsung 3.18.14. Full symbol/signature/struct/CRC diff and firmware/NVRAM match remain required. No source imported and no module compiled.
 - Latest detailed report commit: `f8cb5c0eba11ecbed0d29f50391938fd11b93cac`.
+
+
+### Concrete qcacld-to-T536 CNSS API gaps (2026-12-21)
+
+- Compared the candidate Tab A6 tree's own `include/net/cnss.h` with the pinned T536 header. Candidate declares `cnss_wlan_force_ldo_reset()` and `cnss_wlan_irq_poll()`; neither is declared/exported by the inspected T536 CNSS SDIO implementation.
+- Candidate HDD code also uses CNSS bus-bandwidth voting, a WLAN MAC-buffer helper and diagnostic activation. These require call-site/configuration tracing and a deliberate adaptation plan; no empty stubs are acceptable.
+- Candidate CNSS SDIO platform driver has board-specific regulator/GPIO/pinctrl/power-sequence/boarddata behavior and must not be transplanted into T536.
+- Conclusion: qcacld remains a reference source, not a build-ready driver. Full symbol/call-site classification and board integration review are mandatory before a compile probe.
+- Detailed report commit: `29a6e5a293af27ebead1cf3ac9751aa150aa440b`.
