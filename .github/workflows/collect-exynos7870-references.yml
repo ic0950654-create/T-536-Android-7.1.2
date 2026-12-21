@@ -1,0 +1,75 @@
+name: Collect Exynos7870 Android porting references
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/collect-exynos7870-references.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Download pinned public reference repositories
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p refs
+          fetch_repo() {
+            local repo="$1"
+            local commit="$2"
+            local label="$3"
+            local out="refs/${label}"
+            mkdir -p "${out}"
+            local url="https://codeload.github.com/${repo}/legacy.zip/${commit}"
+            echo "repo=${repo}" > "${out}/SOURCE.txt"
+            echo "commit=${commit}" >> "${out}/SOURCE.txt"
+            echo "url=${url}" >> "${out}/SOURCE.txt"
+            curl --fail --location --retry 3 "${url}" -o "${out}/source.zip"
+            sha256sum "${out}/source.zip" | tee "${out}/SHA256SUMS"
+            unzip -q "${out}/source.zip" -d "${out}/unpacked"
+            rm "${out}/source.zip"
+          }
+
+          # Android 7.1.2 / CM 14.1-era device-tree reference for another Exynos7870 phone.
+          fetch_repo "Mohi1117/android_device_samsung_j7y17lte" "0301d2c904e3ec90d2b6618978bdeda5896b0b31" "j7y17lte-cm14.1-device-tree-reference"
+          # Shared Exynos7870 platform code from later Lineage branches; reference only.
+          fetch_repo "Exynos7870/android_device_samsung_exynos7870-common" "744ba56c07f338d6fc95bae3c906e09d7fb09cde" "exynos7870-common-device-reference"
+          fetch_repo "Exynos7870/android_kernel_samsung_exynos7870" "e51583ae735eb2f6501d50a4fb17ade5999bc2ca" "exynos7870-kernel-reference"
+          # Samsung Exynos hardware integration used by CM 14.1 and Lineage 15.1 branches.
+          fetch_repo "Exynos7870/android_hardware_samsung_slsi-cm_exynos7870" "b30c32b874b275a7c7c6c9284799164b74d2137a" "slsi-exynos7870-cm14.1-hardware-reference"
+          fetch_repo "Exynos7870/android_hardware_samsung_slsi-cm_exynos" "c41f4a835eebfbcfc0c5e30659f6459e6795daf8" "slsi-exynos-lineage15.1-hardware-reference"
+          fetch_repo "Exynos7870/android_hardware_samsung-new" "8783821c45e63c1cbcadee4bfd45f7b0e3391886" "samsung-hardware-lineage15.1-reference"
+
+          {
+            echo "# Reference source inventory"
+            echo
+            echo "All archives are pinned by commit and checksummed. These are research references, not SM-T536-ready files."
+            echo
+            find refs -name SOURCE.txt -print -exec cat {} \;
+            echo
+            echo "SHA-256 files:"
+            find refs -name SHA256SUMS -print -exec cat {} \;
+          } > refs/REFERENCE_INVENTORY.md
+
+      - name: Verify reference files exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          find refs -name SOURCE.txt -type f | grep -q .
+          find refs -name SHA256SUMS -type f | grep -q .
+          test -f refs/REFERENCE_INVENTORY.md
+          grep -R -q "0301d2c904e3ec90d2b6618978bdeda5896b0b31" refs
+
+      - name: Upload Exynos7870 reference collection
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-t536-exynos7870-porting-references
+          path: refs/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
