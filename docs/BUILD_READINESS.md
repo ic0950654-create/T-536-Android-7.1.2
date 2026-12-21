@@ -95,3 +95,32 @@ A previously recorded public exact-model stock dump repository was re-opened and
 - The inventory lists `boot/kernel` and `recovery/kernel` at 14,169,904 bytes, and `bootimg/00_kernel` at 16,820,224 bytes.
 
 This is valuable existing reference material and means the user does NOT need to upload the large SamFW archive just to begin preliminary boot/recovery research. However, this dump is APF4, not AVG5. Its boot/recovery images and proprietary files are reference-only until their build compatibility with AVG5 is checked. The dump is not the original SamFW firmware package, does not establish the AVG5 PIT/partition map, and must not be flashed. Binary image header/DTB inspection and partition geometry remain pending; repository file listing alone is not a binary validation.
+
+
+## Exact AVG5 AP download and boot.img extraction — verified from prior GitHub Actions run (2026-12-20)
+
+The separate LCH-OS repository contains workflow `.github/workflows/avg5-extract.yml`. Its recorded run was independently rechecked:
+- Workflow run: `50642744588` (run #2), completed successfully on 2026-12-20.
+- Job: `download-and-inspect`, conclusion `success`.
+- The completed job's step list confirms: Samsung downloader installation, exact AVG5 release lookup, AP-only download and `boot.img` extraction, then artifact upload.
+- The workflow file at the run's exact commit (`67a83244a05bceb2c28fa3660f56a69863f99934`) verifies the extracted file begins with Android boot magic `ANDROID!`, records a SHA-256 checksum, and runs `samloader verify-md5` on the AP archive.
+- Uploaded artifact: `sm-t536-avg5-boot-inspection`, artifact ID `17372587468`, reported size 1,473,067,588 bytes, not expired at the time of this check; scheduled expiry 2026-12-27.
+- The artifact upload manifest in that workflow includes `boot.img`, `boot.sha256`, `ap-contents.txt`, and the full `AP_*.tar.md5` archive.
+
+Important distinction:
+- This proves the exact AVG5 AP archive was downloaded in GitHub Actions, the `boot.img` member was extracted and its Android magic checked, the AP archive MD5 was verified by samloader, and the files were uploaded as a temporary Actions artifact.
+- It does NOT prove that the boot header fields, kernel, ramdisk contents, DTB, partition geometry, or compatibility with a new Android 7.1.2 build were analyzed.
+- The artifact is temporary (7-day retention) and is not a permanent commit in this Android-upgrade repository. It must be retrieved and preserved before expiry if its contents are needed.
+- Do not flash the artifact or treat a successful extraction as a boot test.
+
+Updated evidence status:
+| Evidence | Status |
+| --- | --- |
+| Exact AVG5 AP downloaded in Actions | Verified successful run |
+| AVG5 `boot.img` extracted | Verified successful run |
+| AP archive MD5 check | Workflow ran `samloader verify-md5` successfully |
+| Boot image magic | Verified as `ANDROID!` by workflow |
+| SHA-256 file generated | Confirmed by workflow; actual digest not yet recovered into this repo |
+| Header / offsets / page size / DTB layout | Not yet inspected |
+| Kernel and ramdisk contents | Not yet inspected in this repo |
+| Permanent copy in this repo | Not present |
