@@ -793,3 +793,19 @@ No actual AVG5 boot image was reprocessed in this change. The synthetic tests
 validate parser mechanics only, not the actual Samsung DTBH block, signature,
 S-BOOT behavior, DTB revision choice, or device boot. No ROM image was
 produced and no device was changed.
+
+
+### Integrated inspector test correction — 2026-12-22
+
+The first integrated test run (`50921564759`) exposed an offset-coordinate
+bug in the new wrapper: the DTBH entry table stores payload offsets relative
+to the beginning of the DTBH block, while the enclosing boot image stores
+the candidate at a nonzero absolute offset. The wrapper initially aligned an
+absolute file position and compared it to a block-relative table offset.
+
+Corrected `tools/inspect_t536_boot_image.py` to calculate the aligned payload
+start relative to the DTBH block. A new workflow run for the fix,
+`50921640135`, was observed queued at the time of this note; the corrected
+integration suite is not yet marked passed. The earlier standalone tests
+remain successful. Do not treat the integration tool as validated until the
+new workflow run completes successfully.
