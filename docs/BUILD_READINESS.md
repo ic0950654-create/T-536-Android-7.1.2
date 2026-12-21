@@ -138,3 +138,12 @@ Updated evidence status:
 
 This checksum is a useful identity record, not a substitute for the image itself. No flashable image has been produced.
 
+
+
+## Compact AVG5 boot preservation workflow — 2026-12-21
+
+- Added a dedicated workflow in the companion LCH-OS repository: `.github/workflows/avg5-preserve.yml`.
+- Workflow run: [50759679366](https://github.com/ic0950654-create/LCH-OS/actions/runs/50759679366), job ID `156635668466`.
+- The workflow is configured to download only the exact SM-T536 KOO `T536KXU1AVG5` AP package, extract `boot.img`, verify the AP archive MD5, parse legacy Android boot header fields, split kernel and ramdisk, and upload a compact 14-day artifact without retaining the full 1.4GB AP archive.
+- At the time of this update, the run is in progress at the Samsung downloader installation step. No new artifact has been confirmed yet.
+- This workflow does not flash the tablet or modify device partitions. Its header parser records observed values without assuming a particular page size or board name.
