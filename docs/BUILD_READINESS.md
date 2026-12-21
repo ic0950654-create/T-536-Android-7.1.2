@@ -324,3 +324,14 @@ Updated gates:
 - The pinned Samsung pinctrl driver source reads `samsung,pin-function` (singular), and no parser for the plural spelling was found in that driver.
 - Status: unresolved stock DTS/driver inconsistency. Do not call it harmless and do not silently edit it. Trace the exact parser path and stock boot logs before deciding whether a port-side correction is justified.
 - Details: [REV03_KERNEL_DTS_AUDIT.md](REV03_KERNEL_DTS_AUDIT.md).
+
+
+## Kernel driver/config audit — 2026-12-21
+
+- Added `docs/KERNEL_DRIVER_CONFIG_AUDIT.md` after read-only inspection of the exact-device `matisse10wifi_00_defconfig` at pinned kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+- Positive candidate coverage found for Exynos7870/ARM64, Android Binder compatibility, STM FTS7 touchscreen, QCA SDIO Wi-Fi and QCA9377 Bluetooth, SM5703 charging/fuel gauge, K2HH sensor, Exynos camera/media with SR544/SR259, DECON/Mali display-GPU, RT5659 audio, eMMC/EXT4, and Samsung Android USB gadget/MTP.
+- `CONFIG_CNSS_SDIO=m` requires a matching module and dependency/firmware packaging; do not assume it will load just because the symbol is selected.
+- The defconfig also enables Atmel maXTouch alongside FTS7; selected rev03 DTB points to STM FTS, while Atmel is relevant to rev00. Driver match and revision behavior still need source-level validation.
+- Kernel config selects SELinux as default, but the board DTS bootargs say `androidboot.selinux=disabled`; the Android 7.1.2 port must reconcile this and use enforcing policy.
+- This is a vendor defconfig candidate, not an Android 7.1.2-ready config. No build, boot test, or flashable output exists. No tablet-side changes were made.
+- Current gate: kernel driver source/Kconfig dependency audit and exact stock firmware module/firmware comparison remain pending.
