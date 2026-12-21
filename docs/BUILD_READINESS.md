@@ -28,3 +28,8 @@ Last updated: 2026-12-21
 
 ## Release rule
 Do not publish or install a flashable artifact until every required gate is passed. Never treat a successful compile as proof that the tablet will boot or that its hardware will work.
+
+## Community availability cross-check
+- [x] Checked current Galaxy Tab 4 community firmware index: Android 7.1.2 packages are listed for SM-T530/SM-T531, not SM-T536.
+- [x] Checked a January 2026 SM-T536 discussion: community moderator reports no unofficial ROM for the Korean Exynos SM-T536 and warns against using global Snapdragon-model builds.
+- Result: confirms there is no verified prebuilt SM-T536 Android 7.1.2 package in the reviewed sources. A device-specific port remains research/build work, not an install-ready download.
