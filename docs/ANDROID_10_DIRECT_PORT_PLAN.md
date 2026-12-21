@@ -16,6 +16,10 @@ The project target is now **Android 10 directly**, not an Android 7.1.2 → 8.1 
 
 The repository name `T-536-Android-7.1.2` is retained for now to avoid changing repository identity without permission. Its active development target is Android 10.
 
+## Stock ramdisk / init / fstab review
+
+The preserved AVG5 ramdisk facts and Android 10 migration cautions are consolidated in `docs/AVG5_RAMDISK_ANDROID10_PORT_REVIEW.md`. Key points: stock uses `zygote32`; fstab names SYSTEM/CACHE/USERDATA/EFS/HIDDEN but does not prove partition geometry; stock SYSTEM `verify`, USERDATA `encryptable=footer`, and DTB `androidboot.selinux=disabled` must not be blindly inherited. The full init/fstab text still needs line-by-line review from the preserved artifact before drafting active files.
+
 ## Android 10 reference study
 
 The first system-first compatibility study is recorded in `docs/ANDROID_10_SYSTEM_FIRST_COMPATIBILITY.md`. It examines a LineageOS 17.1 Exynos 7870 reference device (SM-T585) only for reusable architecture patterns. Its board values, boot parameters, partition sizes, init/fstab, Wi-Fi paths and vendor blobs are explicitly not transferable to SM-T536.
