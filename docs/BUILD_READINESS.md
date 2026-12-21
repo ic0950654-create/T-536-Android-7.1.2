@@ -268,3 +268,27 @@ Updated gates:
 | Android 7.1.2 device tree and kernel validation | Pending |
 
 Detailed command/result interpretation: [HARDWARE_REVISION_READONLY.md](HARDWARE_REVISION_READONLY.md).
+
+
+## rev03 source-level kernel DTS audit — 2026-12-21
+
+- The running tablet's `/proc/device-tree/model_info-hw_rev` property was read through ADB. It is 4 bytes; `toybox od -An -t u4` returned `50331648`, which on little-endian ARM64 corresponds to device-tree bytes `00 00 00 03`.
+- Result: the currently selected DTB identifies itself as **rev03**. AVG5 rev03 is now the working DTB candidate; this is not an independent physical PCB measurement.
+- Pinned kernel source rev03 board DTS was inspected. It declares revision 3..255 and includes `exynos7870-matisse10wifi_kor_open_gpio_02.dtsi` plus `exynos7870-matisse10wifi_kor_open_battery_00.dtsi`. Do not replace these with similarly named files based on assumption.
+- The GPIO include contains HW_REV0..HW_REV3 pin definitions and board pin-state configuration. The battery include contains SM5703 fuel-gauge and Samsung battery calibration/configuration.
+- The common DTSI has inherited J7XELTE model text and `androidboot.selinux=disabled`; both require deliberate resolution for a T536 Android 7.1.2 port. SELinux must not be disabled as a shortcut.
+- The rev03 source contains a possible `samsung,pins-function` spelling anomaly in the `acc_int` pinctrl node; compare against the stock rev03 FDT and driver binding before any correction.
+- The rev03 DTS and its includes are source-reviewed only. No dtc validation, exhaustive source-to-binary comparison, kernel build, or boot test has been performed.
+
+Detailed findings: [REV03_KERNEL_DTS_AUDIT.md](REV03_KERNEL_DTS_AUDIT.md).
+
+Updated gates:
+| Gate | Status |
+| --- | --- |
+| Running selected-DTB property | Reports rev03 |
+| AVG5 rev03 working DTB candidate | Selected for research; not build/boot validated |
+| Exact rev03 board DTS and direct GPIO/battery includes | Source-reviewed |
+| Physical PCB revision independently confirmed | Pending |
+| Full rev03 DTS-to-stock-FDT comparison and dtc validation | Pending |
+| Kernel config/driver/module/firmware dependency map | Pending |
+| Android 7.1.2 SELinux, vendor HAL and kernel integration | Pending |
