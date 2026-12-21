@@ -239,3 +239,12 @@ This is useful evidence that someone has assembled a more recent SM-T536 Android
 It does **not** establish that the advertised Android 15 ROM is safe, that it boots on this exact board revision, or that its files are compatible with Android 10. Android 15-specific framework/kernel patches must not be copied wholesale into LineageOS 17.1. We should compare individual device-specific decisions against our exact AVG5 system image, pinned kernel source, extracted DTBs, and Android 10 framework interfaces.
 
 The user-selected target remains **Android 10 directly**. This external Android 15 project is a reference only; it does not change the target version or authorize installing a third-party ROM.
+
+
+## HWC static-analysis follow-up — 2026-12-21
+
+The new read-only audit run `50794678908` completed successfully and produced artifact `17435370929`. The report confirms the HWC module exports HWC1 callbacks and imports `hwcHasApiVersion`, but the host `objdump` invocation emitted only the ELF file-format header and no ARM instructions. Therefore this report does **not** resolve the HWC API minor version.
+
+Corrected the workflow to install `binutils-arm-linux-gnueabi` and invoke `arm-linux-gnueabi-objdump -drC -m arm`. The corrected audit is running in GitHub Actions run `50795190821`; its result must be checked before interpreting the HWC version. Do not claim HWC1.1+ or HWC1.0 until the device-open code is actually resolved.
+
+The first completed run is still useful as an ELF symbol inventory, but it is not a successful disassembly.
