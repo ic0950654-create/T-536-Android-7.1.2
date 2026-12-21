@@ -67,3 +67,28 @@ The saved text-only follow-up artifact was re-opened rather than repeating the s
 The HWC object imports `ion_sync_fd_partial`, but that dynamic import alone still does not prove invocation. The current text report does not establish the heap_id_mask or allocation flags passed by gralloc/Mali, nor whether the two unmatched MFC reserved-memory heaps are requested by any display-critical path.
 
 Conclusion: exact rev03 FDT comparison is already complete; heap-mask and proprietary allocation call-path mapping remain open. No kernel or device change was made.
+
+
+## Reserved-memory callback semantics and selected Exynos ION driver — 2026-12-21
+
+Pinned kernel source: `moooonje/matisse10wifikx_kernel`, commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+
+The exact Makefile branch for `CONFIG_SOC_EXYNOS7870=y` selects `exynos_ion.o`, not `exynos_ion_v2.o`.
+
+The generic device-tree reserved-memory path was inspected in `drivers/of/fdt.c` and `drivers/of/of_reserved_mem.c`:
+- For a reserved-memory child with a fixed `reg` property, `__fdt_scan_reserved_mem()` calls `__reserved_mem_reserve_reg()`, which calls the architecture memory-reservation routine for the specified base/size and saves the node.
+- Later, `fdt_init_reserved_mem()` attempts a compatible-specific `RESERVEDMEM_OF_DECLARE` initializer. If no compatible callback matches, the node-specific initializer returns `-ENOENT`; this does not undo the earlier fixed-`reg` reservation.
+- Therefore, an unmatched `exynos5433-ion,mfc_fw` / `mfc_nfw` child can still have its physical range reserved by the generic fixed-`reg` path, while failing to be registered as an Exynos ION heap by the selected driver.
+
+The selected `exynos_ion.c` registers its reserved-region callbacks only for `exynos8890-ion,` names (crypto, vfw, vnfw, vstream, vframe, vscaler, gpu_crc, gpu_buffer). It does not register the `exynos5433-ion,mfc_fw` or `exynos5433-ion,mfc_nfw` compatibles declared in the common DTSI.
+
+The ION platform driver itself matches `samsung,exynos5430-ion`, which is present in the exact device DTS source. Its probe calls `ion_device_create(NULL)` and then `exynos_ion_populate_heaps()`. That function initializes and creates the default `ion_noncontig_heap` system heap (heap ID 0) even when no reserved-region callback has populated any additional heap. Thus this mismatch does not by itself prove that the entire ION device or basic system heap fails to initialize. It does mean the MFC reserved regions are not exposed as those Exynos ION heaps by this selected driver.
+
+Important qualification: generic reservation behavior is confirmed from the pinned kernel source, and driver registration behavior is confirmed from the pinned source/config. This is not runtime proof of the exact booted kernel's memblock state or ION heap list. Nor does it prove that Android graphics requests either MFC heap. The stock userspace heap masks/flags and MFC/media consumer paths remain untraced.
+
+### Updated interpretation
+
+- Generic fixed-`reg` physical reservation: expected to occur independently of an ION callback.
+- Default ION system heap: created by the selected `exynos_ion.c` probe path.
+- MFC ION heap registration: absent for the two `exynos5433-ion` nodes under the selected Exynos7870 Makefile branch.
+- Whether this is a graphics blocker: unknown; MFC heaps may be media-specific. Do not change compatible strings or Makefile without tracing actual consumers and validating the intended platform binding.
