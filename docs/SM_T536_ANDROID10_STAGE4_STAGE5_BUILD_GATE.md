@@ -228,3 +228,8 @@ The pinned kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` was checked 
 The pinned T536 kernel source includes the Trustonic TEE driver and ICCC bridge, and the source defconfig enables them. Therefore the secure-world kernel driver is not an absent component in the baseline kernel tree. This supports retaining the AVG5 MobiCore/ICCC architecture as a candidate for Android 10.
 
 It still does not prove the run-7 generated `.config` retained these options (that must be checked in the actual CI config), that the built kernel's driver ABI matches the AVG5 userspace/TEE firmware exactly, that the correct TEE trusted applications are provisioned for the device, or that Keymaster HIDL 3.0/Gatekeeper HIDL and Android 10 FDE/FBE can be implemented over the legacy Keymaster 1 / Samsung services. No source code or configuration was changed in this audit.
+## Run 7 generated-config verification for Trustonic TEE — 2026-12-21
+
+The actual run-7 CI artifact `sm-t536-kernel-build-probe-run7.zip` (artifact ID `17444893501`) was downloaded and its generated `kernel-config.txt` inspected. It confirms the following options survived `matisse10wifi_00_defconfig`, the cgroup compatibility adjustments, and `olddefconfig`: `CONFIG_TRUSTONIC_TEE=y`, `CONFIG_TRUSTONIC_TEE_LPAE=y`, `CONFIG_TZ_ICCC=y`, and `CONFIG_SECURE_OS_CONTROL=y`. `CONFIG_TRUSTONIC_TRUSTED_UI` remains disabled, as in the source defconfig.
+
+This closes the configuration-preservation check for the TEE/ICCC driver in the successful run-7 kernel compile probe. It does not test runtime communication with the secure world, firmware/trustlet matching, Android 10 Keymaster/Gatekeeper services, or encrypted userdata.
