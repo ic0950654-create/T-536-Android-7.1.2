@@ -880,7 +880,13 @@ The chip number is consistent with the Exynos 7870 DTBH generator's FDT-to-entry
 
 This is now direct evidence that the four selector records embedded in the exact AVG5 image agree with the four FDT root selectors. It still does not identify the physical tablet's hardware revision or prove which entry S-BOOT selects at runtime.
 
-The host inspector has been extended to parse the FDT header and root `model_info-*` properties, compare those values against each DTBH entry, and reject a mismatch. Synthetic FDT fixtures and a mismatch-rejection test were added. The latest CI run for these changes is pending; do not mark this parser enhancement as passed until the run completes successfully.
+The host inspector has been extended to parse the FDT header and root `model_info-*` properties, compare those values against each DTBH entry, and reject a mismatch. Synthetic FDT fixtures and a mismatch-rejection test were added. The selector parser tests subsequently passed in CI run 50923083010; see the passing-run record below.
 
 
 The selector-metadata parser CI run `50923083010` subsequently completed successfully. The `unit-tests` job and the `Run synthetic DTBH parser tests` step both passed, including the FDT-root/DTBH selector mismatch rejection test. This is synthetic test coverage; the exact AVG5 root-property values were independently checked from the preserved boot artifact on the host as recorded above.
+
+## DTBH record guardrails and latest CI — 2026-12-22
+
+The actual four AVG5 DTBH entries were also checked for the 0x20 `space` field and non-reversed hardware-revision ranges; all four satisfy both checks. The read-only inspector now rejects a non-0x20 entry field, reversed revision range, or FDT_END reached while nodes remain open. Synthetic tests cover the two new DTBH guardrails. CI run `50923449796` completed successfully (`unit-tests` / `Run synthetic DTBH parser tests` passed). An earlier run `50923363460` failed because the mismatch fixture accidentally also created a reversed revision range; the fixture was corrected to keep its range valid while changing the selector, and the corrected run passed.
+
+The earlier note saying the selector parser CI was pending is superseded by successful run `50923083010`; the newer guardrail suite is confirmed by `50923449796`. All results remain host-side/static checks only.
