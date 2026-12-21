@@ -107,3 +107,8 @@ This inventory is evidence that the APF4 Samsung Android 6.0.1 stack contains a 
 Do not copy APF4 security binaries, certificates, ss_id records, secure-storage metadata, or TEE-related files into the Android 10 target. Do not reuse per-device secrets or provisioning data. The next valid comparison requires exact AVG5 payload hashes/ELF metadata and a source-backed mapping of its Keymaster and Gatekeeper interfaces to the Android 10 framework. Separately, FDE/FBE support remains unresolved against the pinned kernel and Android 10 vold/fs_mgr path.
 
 No security payload was imported, no key material was read or changed, and no device-side operation was performed.
+## Android 10 Keymaster interface reference — follow-up
+
+Reference comparison: the SM-T580 Exynos7870 LineageOS 17.1 device tree declares Keymaster HIDL 3.0 and packages android.hardware.keymaster@3.0-impl/service. The newer exact SM-T536 device tree independently declares the same HIDL 3.0 interface and package pair. This is a useful Android 10-era integration lead.
+
+It does not establish that APF4's listed Keymaster 1-era libraries, AVG5 binaries, or Samsung TrustZone trusted applications are compatible with that service. The target still needs an exact AVG5 ELF/dependency and TEE-interface audit. Treat Keymaster 3.0 as a candidate interface only; Gatekeeper and storage encryption require separate validation.
