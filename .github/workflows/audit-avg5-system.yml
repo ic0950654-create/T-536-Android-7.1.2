@@ -1,0 +1,110 @@
+name: Audit SM-T536 AVG5 system image
+
+on:
+  push:
+    paths:
+      - ".github/workflows/audit-avg5-system.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-avg5-system:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Install tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cargo python3 e2fsprogs android-sdk-libsparse-utils file
+          cargo install --git https://github.com/topjohnwu/samloader-rs samloader
+
+      - name: Download and verify exact KOO AVG5 AP archive
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          samloader check-update --model SM-T536 --region KOO --all | tee work/firmware-history.txt
+          VERSION="$(grep -E '^T536KXU1AVG5/' work/firmware-history.txt | head -n 1 || true)"
+          if [ -z "$VERSION" ]; then
+            echo "Exact T536KXU1AVG5 not found; refusing substitution."
+            exit 1
+          fi
+          printf '%s\n' "$VERSION" > work/firmware-version.txt
+          samloader download --model SM-T536 --region KOO --version "$VERSION" --select ap --out-dir work --force
+          AP_FILE="$(find work -maxdepth 1 -type f -iname 'AP_*.tar.md5' -print -quit)"
+          test -n "$AP_FILE"
+          case "$AP_FILE" in *T536KXU1AVG5*) ;; *) echo "Unexpected AP archive"; exit 1 ;; esac
+          samloader verify-md5 "$AP_FILE"
+          tar -tf "$AP_FILE" > work/ap-contents.txt
+          SYSTEM_ENTRY="$(grep -E '(^|/)system.img$' work/ap-contents.txt | head -n 1)"
+          test -n "$SYSTEM_ENTRY"
+          tar -xOf "$AP_FILE" "$SYSTEM_ENTRY" > work/system.img
+          test -s work/system.img
+          file work/system.img | tee work/system-image-type.txt
+          sha256sum work/system.img > work/system-image.sha256
+          rm -f "$AP_FILE"
+
+      - name: Inspect system image and create proprietary dependency inventory
+        run: |
+          set -euo pipefail
+          mkdir -p work/mnt work/report
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          p = Path("work/system.img")
+          b = p.open("rb").read(4)
+          # Android sparse image magic is 0xed26ff3a in little-endian form.
+          Path("work/system-image-format.txt").write_text(
+              "android_sparse\n" if b == struct.pack("<I", 0xed26ff3a)
+              else "raw_or_other\n")
+          PY
+          if grep -q '^android_sparse' work/system-image-format.txt; then
+            simg2img work/system.img work/system.raw.img
+            IMAGE=work/system.raw.img
+          else
+            IMAGE=work/system.img
+          fi
+          if sudo mount -o loop,ro,noload "$IMAGE" work/mnt; then
+            echo "mounted_read_only" > work/report/mount-status.txt
+            sudo find work/mnt -maxdepth 2 -type f -name 'build.prop' -print -exec sudo sh -c 'echo "--- $1"; grep -E "^(ro.build.fingerprint|ro.build.version.release|ro.build.version.sdk|ro.product.cpu.abi|ro.product.cpu.abilist)=" "$1" || true' _ {} \; > work/report/build-properties.txt
+            sudo find work/mnt -type f -printf '%P\n' | sort > work/report/all-system-files.txt
+            sudo find work/mnt -type f | grep -Ei '(wifi|wlan|qca|bluetooth|/bt|firmware|fts|touch|sm5703|sensor|camera|audio|gralloc|hwcomposer|libEGL|mali|gps|media|\.ko$|\.fw$|\.bin$|\.nv$|\.dat$|\.so$)' | sort > work/report/candidate-dependencies-paths.txt || true
+            while IFS= read -r f; do
+              [ -f "$f" ] || continue
+              rel="${f#work/mnt/}"
+              sha256sum "$f" | sed "s#  $f#  $rel#"
+            done < work/report/candidate-dependencies-paths.txt > work/report/candidate-dependencies-sha256.txt
+            sudo umount work/mnt
+          else
+            echo "mount_failed; image retained for manual read-only analysis" > work/report/mount-status.txt
+            exit 1
+          fi
+          {
+            echo "Model: SM-T536"
+            echo "Firmware: T536KXU1AVG5 / KOO"
+            echo "System image SHA-256:"
+            cat work/system-image.sha256
+            echo "Image format:"
+            cat work/system-image-format.txt
+            echo "Mount:"
+            cat work/report/mount-status.txt
+            echo "This report contains paths and hashes only; proprietary binary files are not redistributed."
+          } > work/report/README.txt
+
+      - name: Upload system dependency audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-t536-avg5-system-audit
+          path: |
+            work/firmware-version.txt
+            work/firmware-history.txt
+            work/ap-contents.txt
+            work/system-image-type.txt
+            work/system-image-format.txt
+            work/system-image.sha256
+            work/report/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 9
