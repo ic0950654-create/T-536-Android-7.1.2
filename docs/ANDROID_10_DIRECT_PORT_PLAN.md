@@ -1,0 +1,116 @@
+# Direct Android 10 port plan — Samsung SM-T536
+
+Last updated: 2026-12-21
+
+## Decision
+
+The project target is now **Android 10 directly**, not an Android 7.1.2 → 8.1 → 9 → 10 upgrade ladder.
+
+- Device: Samsung Galaxy Tab 4 Advanced
+- Exact model: `SM-T536`
+- Codename: `matisse10wifikx`
+- SoC: Samsung Exynos 7870
+- Stock baseline: Android 6.0.1, `T536KXU1AVG5` / KOO
+- Target platform: Android 10
+- Candidate ROM base: LineageOS 17.1 (candidate only; exact-device compatibility is not established)
+
+The repository name `T-536-Android-7.1.2` is retained for now to avoid changing repository identity without permission. Its active development target is Android 10.
+
+## User requirements
+
+1. Investigate real source and binary evidence; do not declare the port impossible without checking.
+2. Focus development work on Android 10 rather than first building 7.1.2, 8.1, or 9.
+3. Do not repeat already completed device-baseline and source-identification questions.
+4. Keep all work host-side where possible; do not make the user type long tablet commands.
+5. Preserve the stock firmware and a verified restore route before any device test.
+6. Do not flash until all safety and compatibility gates are satisfied.
+7. Never substitute SM-T530, SM-T531, or SM-T535 ROMs or device trees as if they were SM-T536-compatible.
+
+## Evidence already available
+
+### Device and stock firmware
+
+- Exact model/codename: SM-T536 / `matisse10wifikx`.
+- Stock software: Android 6.0.1, build `T536KXU1AVG5`, KOO.
+- SoC: Exynos 7870; Mali-T830 GPU.
+- Stock userspace ABI has previously been observed/reported as `armeabi-v7a,armeabi`; verify against the exact AVG5 system image before final vendor configuration.
+- Stock kernel candidate is Linux 3.18.14.
+- The AVG5 boot image has been preserved and structurally inspected. Its legacy boot header and Samsung DTBH/FDT arrangement are documented in `AVG5_BOOT_ANALYSIS.md`.
+- Four exact-device DTBs for board revisions 00–03 were extracted and compared. The running device-tree property reported revision 3; this is selected-DTB evidence, not an independent physical PCB inspection.
+- The rev03 DTS is the target candidate for continued investigation, but the physical board revision has not been independently inspected.
+
+### Kernel and hardware
+
+- Exact-device kernel source candidate: `moooonje/matisse10wifikx_kernel`
+- Pinned source commit: `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`
+- Source tree and defconfig have been reviewed; no successful kernel build has been performed.
+- Candidate driver coverage includes STM FTS touchscreen, K2HH accelerometer, SM5703 power/charger/fuel-gauge, Exynos display/camera/audio, CNSS SDIO WLAN, and QCA Bluetooth configuration.
+- A source/DTS mismatch is recorded for STM FTS: driver source requires `stm,regulator_dvdd` and `stm,regulator_avdd`, while the inspected common DTSI node declares `stm,regulator_en`. Resolve against the extracted stock rev03 FDT and regulator wiring; do not guess.
+- Stock AVG5 ramdisk contains `cnss_sdio.ko` and loads it via `init.wifi.rc`. QCA6174 firmware, board data, userspace WLAN stack/HAL and related proprietary dependencies are not yet fully inventoried.
+- Previous device-side observations reported WLAN as `ar6k_wlan` (USB/SDIO ID `0271:0701`), Bluetooth Qualcomm Rome, and audio/touch hardware. These observations need reconciliation with the exact AVG5 kernel/DTB source before choosing Android 10 vendor components; do not assume the CNSS/QCA6174 path is the active radio path without that reconciliation.
+
+### Existing public research
+
+- Exact-device postmarketOS porting material exists, but it is not an Android 10 ROM and cannot be treated as one.
+- Exynos7870 common/device/kernel repositories are useful references only. Phone-specific J7 or other Exynos7870 device trees are not drop-in SM-T536 support.
+- A previously reviewed SM-T536 discussion did not identify a verified prebuilt Android 10 ROM. This is not proof that a source port cannot be developed.
+
+## Android 10 architecture decision gates
+
+Do not assume Treble/GSI support. Earlier inspection reported Treble properties empty. Re-check exact stock AVG5 properties and partition layout before choosing an architecture.
+
+### Path A — non-Treble device-specific LineageOS 17.1 port
+
+This is the initial working hypothesis if the stock device is non-Treble:
+- Build a full Android 10 device tree/product configuration for `matisse10wifikx`.
+- Determine whether the 3.18 kernel can be adapted to Android 10 requirements and required security/SELinux changes.
+- Identify compatible Exynos7870 hardware repositories and adapt only components whose interfaces and hardware match SM-T536.
+- Extract and map exact AVG5 proprietary vendor blobs, firmware, permissions, init services and HAL dependencies.
+- Resolve legacy init/fstab/SELinux integration and Android 10 partition expectations.
+- Verify 32-bit/64-bit userspace and vendor ABI compatibility.
+
+### Path B — Treble/GSI route
+
+Only consider this if concrete evidence establishes:
+- Treble framework/vendor separation is present or can be safely implemented.
+- Required vendor interfaces and HALs can support Android 10.
+- Partition layout and system/vendor capacity support the intended image arrangement.
+- Kernel and vendor compatibility are proven.
+
+An empty set of Treble properties is a warning, not a complete architecture analysis. Do not label the tablet Treble-compatible or GSI-ready without evidence.
+
+## Work plan — Android 10 only
+
+1. **Recover prior Android 10 research**: reconcile earlier ADB observations (WLAN, Bluetooth, audio, touch, ABI, Treble properties) with the newly preserved AVG5 boot/DTB and exact kernel source.
+2. **Complete exact AVG5 system/vendor inventory**: run the read-only GitHub Actions workflow `.github/workflows/audit-avg5-system.yml`; verify its run and artifact; inventory HALs, firmware, kernel modules, init services, permissions, libraries and ELF ABIs. Do not redistribute proprietary binaries without permission.
+3. **Resolve hardware bindings**: compare extracted rev03 FDT against the pinned DTS and driver sources for FTS, K2HH, SM5703, WLAN, Bluetooth, display, camera, audio and sensors. Resolve mismatches with evidence.
+4. **Determine Android 10 kernel feasibility**: identify required kernel patches/configuration, toolchain, module ABI and SELinux support. Perform a reproducible host-side kernel build before integrating it into a ROM.
+5. **Build device configuration**: create real Android 10 product, BoardConfig, device makefiles, init, fstab, sepolicy, overlays and proprietary-files manifest. Keep placeholders explicitly marked until verified.
+6. **Build LineageOS 17.1 / Android 10**: pin source manifests and dependencies; run a reproducible build on a suitable host; preserve logs and checksums.
+7. **Validate artifacts without flashing**: inspect boot image header, DTB placement, ramdisk, filesystem images, partition fit, AVB/vbmeta assumptions, SELinux state and package integrity.
+8. **Restore and controlled test gate**: verify a complete stock restore path and recovery plan before any device-side test. Any flashing must be supervised by an experienced adult.
+
+## Current blockers
+
+| Area | Current evidence | Remaining blocker |
+|---|---|---|
+| Android 10 device tree | Templates and references only | No complete buildable SM-T536 Android 10 device tree |
+| Vendor/HAL | No verified complete blob set | Exact AVG5 system/vendor inventory and ABI mapping |
+| Kernel | Exact-device 3.18 source candidate | Android 10 patches, toolchain build, module validation |
+| Touch | STM FTS driver and DTS compatible match | Mandatory regulator property mismatch |
+| WLAN/BT | CNSS module/source and older device-side WLAN observation | Reconcile active radio path; firmware, board data, HAL and Bluetooth stack |
+| Camera/audio/GPU | Candidate kernel drivers/config present | Exact vendor HALs, firmware, tuning files and runtime compatibility |
+| Treble/GSI | Prior properties reportedly empty | Confirm architecture; do not assume GSI |
+| Partitions | Named stock fstab entries; no parsed PIT | Exact PIT, sizes, offsets, filesystem and image-fit proof |
+| Recovery | Stock AVG5 boot artifact preserved | Full verified restore package and tested recovery procedure |
+| ROM build | Not performed | Reproducible Android 10 build and artifact audit |
+
+## Current release status
+
+**Research / preparation only. Not flashable.**
+
+- No Android 10 ROM ZIP has been built.
+- No Android 10 recovery or boot image has been built.
+- No kernel build or Android 10 build has been verified.
+- No tablet partition, bootloader, recovery or firmware has been modified.
+- The device must not be flashed until the restore path, partition map, kernel/DTB, vendor compatibility and artifact integrity are verified.
