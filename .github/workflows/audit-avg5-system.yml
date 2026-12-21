@@ -144,6 +144,14 @@ jobs:
                 readelf -h "$HWC" 2>&1 || true
                 readelf -S "$HWC" 2>&1 || true
                 echo
+                echo "===== Dynamic relocations (for device common.version field tracing) ====="
+                readelf -rW "$HWC" 2>&1 || true
+                echo
+                echo "===== GOT and data section bytes ====="
+                arm-linux-gnueabi-objdump -s -j .got "$HWC" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .data "$HWC" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .data.rel.ro "$HWC" 2>&1 || true
+                echo
                 echo "===== ARM disassembly ====="
                 arm-linux-gnueabi-objdump -D -drC "$HWC" 2>&1 || true
                 echo
