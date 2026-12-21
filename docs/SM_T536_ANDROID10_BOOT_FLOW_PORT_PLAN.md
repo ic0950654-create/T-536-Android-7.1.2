@@ -342,3 +342,43 @@ then pass only verified DTBs to a separately audited Samsung DTBH builder.
 The stock boot image's Samsung DTBH packaging is distinct from Linux's
 generic `Image.gz-dtb` concatenation feature. No kernel/DTS build was run
 and no output image was generated in this audit.
+
+
+## Four-revision DTS dependency and validation plan — 2026-12-22
+
+Direct inspection of the four pinned DTS source files confirms these top-level includes:
+
+- All four include `exynos7870-matisse10wifi_common.dtsi`,
+  `modem-ss315ap-pdata.dtsi`, and the shared battery file
+  `exynos7870-matisse10wifi_kor_open_battery_00.dtsi`.
+- Revision 00 includes `exynos7870-matisse10wifi_kor_open_gpio_00.dtsi`.
+- Revision 01 includes `exynos7870-matisse10wifi_kor_open_gpio_01.dtsi`.
+- Revisions 02 and 03 both include `exynos7870-matisse10wifi_kor_open_gpio_02.dtsi`.
+- Each root `compatible` string identifies its own MATISSE10 WIFI KOR OPEN
+  revision and also `samsung,exynos7870`.
+
+Consequences for a deterministic host-side build:
+1. Pin the exact kernel commit and use its own Kbuild and host DTC.
+2. Create a fresh output directory with `O=<absolute disposable path>`;
+   keep all generated objects outside the source tree.
+3. Build the four named DTB targets explicitly. Do not depend on `make dtbs`,
+   because the checked-in DTS Makefile's default Exynos7870 list omits these
+   four T536 Korean-open DTS files.
+4. Convert each resulting DTB back to DTS with the same DTC (`-I dtb -O dts`)
+   and verify root `compatible`, chip ID, hardware revision range, and
+   required memory/reserved-memory nodes. Treat warnings as review items;
+   do not suppress them blindly.
+5. Validate each DTB structurally with libfdt/DTC, record byte size and
+   SHA-256, and preserve the exact revision-to-file mapping.
+6. Only after all four pass, provide the DTB files to an independently
+   reviewed DTBH packer. Compare DTBH entry order, identifiers, offsets,
+   padding and payload hashes against the preserved AVG5 image.
+
+Do not edit `androidboot.selinux=disabled` in the source DTSI as an isolated
+quick fix. The Android10 bootargs must be assembled as part of the full
+init/SELinux/boot-flow design, with enforcing policy verified; merely
+deleting one token does not establish a working SELinux configuration.
+
+Not performed: no cross-compiler invocation, no DTS compilation, no DTB
+output, no DTBH output, and no boot image. This entry defines a reproducible
+test plan only.
