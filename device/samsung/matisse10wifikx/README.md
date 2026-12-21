@@ -17,6 +17,7 @@ The active project target is Android 10 directly. Do not create intermediate And
 - Exact device identity and stock firmware are recorded in `docs/ANDROID_10_DIRECT_PORT_PLAN.md`.
 - Stock userspace is 32-bit ARM (`armeabi-v7a,armeabi`).
 - The preserved stock boot image uses a legacy boot header and Samsung DTBH/FDT container with four candidate board-revision DTBs.
+- The exact AVG5 ramdisk archive has now been opened; stock fstab mount definitions, zygote32 setting, Wi-Fi init module load and device-specific init categories are documented in `docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md`.
 - The pinned exact-device Linux 3.18.14 source and stock-era defconfig completed a baseline kernel build. This is not an Android 10-adapted kernel.
 - Stock graphics uses a legacy HWC1 + ION stack. Android 10 has an HWC1.1+ adapter path, but the stock HWC minor version is not yet confirmed and gralloc/ION/Mali compatibility remains unresolved.
 - No complete Android 10 ROM, recovery, or boot image has been built.
