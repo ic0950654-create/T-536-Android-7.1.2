@@ -672,3 +672,8 @@ References: Samsung `https://doc.samsungmobile.com/SM-T536/000191170327/kor.html
 - The exact-model APF4 dump inventory lists a legacy Keymaster 1/keystore path (libkeymaster1.so, keystore.exynos7870.so), Gatekeeper (gatekeeper.exynos7870.so, gatekeeperd), Samsung secure-storage/TrustZone-facing libraries and daemons (libtlc_tz_keystore.so, libsecure_storage.so, secure_storage_daemon), boot/recovery firmware_key.cer, and many secure-storage ss_id metadata entries.
 - This is inventory evidence only, not payload/hash/ELF verification and not proof of AVG5 equivalence, TEE trusted-application availability, or Android 10 Keymaster/Gatekeeper HAL compatibility.
 - Do not import APF4 certificates, security binaries, secure-storage metadata, or device secrets. Exact AVG5 comparison and Android 10 HAL/TEE mapping remain open. Encryption support is still unresolved; this finding does not clear the Stage 4 build gate.
+### Android 10 Keymaster 3.0 reference cross-check — 2026-12-21
+
+- Related SM-T580 LineageOS 17.1 Exynos7870 device tree declares Keymaster HIDL 3.0 and packages android.hardware.keymaster@3.0-impl/service.
+- Newer exact SM-T536 device tree independently declares Keymaster HIDL 3.0 and packages the same 3.0 service pair.
+- This narrows the Android 10 candidate service interface, but does not prove AVG5's legacy Keymaster/TrustZone binaries or trusted applications can back it. Gatekeeper and FDE/FBE compatibility remain separate unresolved items. No APF4 security payload was copied; Stage 4 remains blocked.
