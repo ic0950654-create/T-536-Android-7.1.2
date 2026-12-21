@@ -277,3 +277,16 @@ Engineering impact:
 - Audio has a notably large Samsung/NXP dependency closure; do not copy only the primary HAL file.
 - Graphics depends on a matching Exynos library family and ION. Do not mix HWC/gralloc with unrelated Mali/Exynos userspace versions.
 - This remains static ELF evidence from Android 6.0.1. It does not certify any of these modules against Android 10 or authorize enabling their services.
+
+
+## Kernel release compatibility check for stock WLAN module (2026-12-21)
+
+The actual Image.gz from kernel build artifact `17430943867` was downloaded and inspected. Its embedded release/vermagic string is:
+```
+3.18.14-g0b788fd1-dirty SMP preempt mod_unload modversions aarch64
+```
+The exact AVG5 stock `qca_cld_wlan.ko` reports:
+```
+3.18.14-11698733 SMP preempt mod_unload modversions aarch64
+```
+These release strings do not match. Therefore the stock CLD WLAN module cannot be treated as directly loadable against the current baseline kernel build. It needs a matching source rebuild or a carefully validated compatibility solution; neither is currently available. The kernel artifact contains Image.gz, build log and summary only, not a rebuilt CLD module or complete module installation tree. No Android 10 compatibility or runtime load has been proven.
