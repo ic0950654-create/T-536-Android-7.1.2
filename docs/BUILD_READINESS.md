@@ -575,3 +575,17 @@ No tablet-side action or flash occurred. ROM build remains not started and no fl
 - Candidate CNSS SDIO platform driver has board-specific regulator/GPIO/pinctrl/power-sequence/boarddata behavior and must not be transplanted into T536.
 - Conclusion: qcacld remains a reference source, not a build-ready driver. Full symbol/call-site classification and board integration review are mandatory before a compile probe.
 - Detailed report commit: `29a6e5a293af27ebead1cf3ac9751aa150aa440b`.
+
+
+### Refined qcacld CNSS dependency classification (2026-12-21)
+
+A follow-up call-site and preprocessor-path audit refines the earlier WLAN blocker list:
+
+- Candidate `cnss_wlan_force_ldo_reset()` appears in the candidate platform CNSS SDIO header/implementation but no qcacld call site was found.
+- Candidate `cnss_wlan_irq_poll()` appears only as a header declaration in the inspected tree; no implementation or qcacld call site was found.
+- `cnss_diag_activate_service()` is implemented inside qcacld FWLOG code, not a missing T536 platform export.
+- The candidate in-kernel Kbuild sets `WLAN_OPEN_SOURCE=1` and selects SDIO HIF. In its `WLAN_OPEN_SOURCE && !CONFIG_CNSS` branch, platform MAC lookup and bus-bandwidth helpers use local fallback/no-op implementations. HDD MAC initialization falls back to `wlan_mac.bin` or hardware MAC.
+- Candidate `CONFIG_CNSS_SDIO` and `CONFIG_CNSS` are distinct compile-time symbols; exact generated module preprocessor definitions still need validation.
+- Revised finding: no missing CNSS function has yet been proven to be a required external symbol for the selected qcacld SDIO build path. The candidate CNSS platform driver remains board-specific and must not be transplanted.
+- This reduces the apparent CNSS API blocker but does not establish driver compatibility. Native SDIO APIs, device IDs, firmware/MAC/NVRAM, module build and runtime remain unresolved.
+- Detailed report commit: `1eff5a0aeb899bfd9655e874f6908112adafbb1a`.
