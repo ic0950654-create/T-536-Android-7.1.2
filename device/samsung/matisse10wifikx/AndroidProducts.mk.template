@@ -1,0 +1,5 @@
+# TEMPLATE ONLY — NOT ACTIVE
+# Enable only after lineage_matisse10wifikx.mk is complete.
+
+# PRODUCT_MAKEFILES := \
+#     $(LOCAL_DIR)/lineage_matisse10wifikx.mk
