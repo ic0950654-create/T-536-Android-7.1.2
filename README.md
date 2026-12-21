@@ -28,6 +28,7 @@ This repository investigates a device-specific Android 7.1.2 Nougat port for the
 - [Source audit](docs/SOURCE_AUDIT.md)
 - [Kernel audit](docs/KERNEL_AUDIT.md)
 - [Additional driver source audit](docs/ADDITIONAL_DRIVER_SOURCE_AUDIT.md)
+- [AVG5 system dependency audit workflow](.github/workflows/audit-avg5-system.yml)
 - [Android 7 port plan](docs/ANDROID_7_PORT_PLAN.md)
 - [Android 7.1.2 → 8.1 → 9 → 10 roadmap](docs/ANDROID_7_TO_10_ROADMAP.md)
 - [Required stock-device baseline](docs/DEVICE_BASELINE_REQUIRED.md)
