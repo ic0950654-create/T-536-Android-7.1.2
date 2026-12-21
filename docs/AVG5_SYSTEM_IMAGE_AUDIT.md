@@ -100,3 +100,16 @@ This shows the display path is not just two HAL files: HWC relies on a group of 
 ### Status correction
 
 The kernel baseline probe `50786826572` subsequently completed successfully for the pinned stock-era kernel source and defconfig. That confirms a baseline kernel compilation only; it is **not** an Android 10-adapted kernel build and does not validate graphics runtime compatibility.
+
+
+## WLAN source/config cross-check — 2026-12-21
+
+Read-only comparison against the pinned Exynos7870 kernel defconfig and the later public SM-T536 device tree:
+
+- The stock AVG5 system image has `qca_cld_wlan.ko` and Qualcomm firmware/config candidates; the stock ramdisk separately has `cnss_sdio.ko`.
+- The pinned kernel defconfig enables `CONFIG_QCOM_WIFI=y` and `CONFIG_CNSS_SDIO=m`; `CONFIG_ATH_CARDS` is disabled. This is consistent with a Qualcomm CNSS/QCA CLD software path in the source configuration, but does not alone identify the physical chip or prove that this exact build matches the user's earlier `ar6k_wlan` runtime observation.
+- The later public Android 15 device tree selects `BOARD_WLAN_DEVICE := qcwcn`, module path `/vendor/lib/modules/wlan.ko`, and QCOM private supplicant/hostapd commands. Its `init.wifi.rc` has the QCA CLD insmod line commented out. It packages WCNSS config/firmware candidates.
+- The earlier device-side observation `ar6k_wlan` and ID `0271:0701` still conflicts with a simple assumption that the active WLAN device is the QCA CNSS/QCA CLD device. The exact source config, stock blob names, and later Android 15 tree are not sufficient to resolve whether the observation came from a different kernel/OS session, a separate interface, or different hardware revision.
+- Do not select/copy `wlan.ko`, `qca_cld_wlan.ko`, `cnss_sdio.ko`, firmware, or board data based on naming alone. Need the exact AVG5 runtime module list/device bus enumeration and matching module vermagic/device IDs before choosing the Android 10 WLAN path.
+
+No device commands were repeated and no tablet-side changes were made.
