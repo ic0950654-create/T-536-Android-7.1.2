@@ -63,3 +63,13 @@ This strengthens the evidence that the stock system carries a Qualcomm CLD WLAN 
 The complete indexed system path list does not contain init.fac.rc or init.remove_recovery.rc. This means they were not found in the indexed /system file inventory either; it still does not prove that no such file existed in another ramdisk/vendor/firmware partition or in an unindexed location. Their behavior remains unknown.
 
 No raw module binaries or firmware binaries were included in this text-inventory artifact, so no new module alias/dependency or firmware hash analysis was possible in this pass.
+
+## Kernel source firmware-name trace (2026-12-21)
+
+Inspected the exact target kernel source at baseline commit 0b788fd1dbe22efd0e6b72cceae503dae53cc92b. The CNSS transport source is drivers/net/wireless/cnss/cnss_sdio.c (blob 30313a11ecd62b5af4362a37f952505e3eb77c11). It implements platform power/GPIO/regulator handling and CNSS board-data caching/update APIs, but the source contains no request_firmware() call and no literal bdwlan/qwlan/WCNSS firmware filename. Therefore the CNSS transport module itself does not tell us which firmware file the vendor CLD WLAN module requests.
+
+The same kernel tree contains the generic upstream ath6kl source directory, but its mere presence does not show it is selected for this product. The target defconfig has CONFIG_ATH_CARDS disabled and enables CONFIG_QCOM_WIFI=y plus CONFIG_CNSS_SDIO=m. This remains consistent with the Qualcomm CNSS platform transport, not proof of a runtime ath6kl binding.
+
+The likely firmware-name consumer is the proprietary qca_cld_wlan.ko found in the stock system image. The preserved audit artifact is a text inventory only and does not contain the module binary, so its embedded firmware strings, module aliases and dependencies cannot be extracted in this pass. Do not guess firmware names or create symlinks until that binary or exact matching vendor source is available.
+
+Conclusion: firmware assets are present, but exact runtime request mapping is unresolved. Next evidence needed is the raw AVG5 qca_cld_wlan.ko binary (or matching source/build metadata) and exact module load log/metadata already preserved, if any. No new device command is requested.
