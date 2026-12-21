@@ -248,3 +248,24 @@ The new read-only audit run `50794678908` completed successfully and produced ar
 Corrected the workflow to install `binutils-arm-linux-gnueabi` and invoke `arm-linux-gnueabi-objdump -drC -m arm`. The corrected audit is running in GitHub Actions run `50795190821`; its result must be checked before interpreting the HWC version. Do not claim HWC1.1+ or HWC1.0 until the device-open code is actually resolved.
 
 The first completed run is still useful as an ELF symbol inventory, but it is not a successful disassembly.
+
+
+## ARM HWC disassembly audit completed — 2026-12-21
+
+The corrected read-only AVG5 audit workflow completed successfully:
+- GitHub Actions run: `50795721079` (success; workflow commit `6680bd9f93163f012ce4f487a0e9db5bc9cdd503`).
+- Artifact: `sm-t536-avg5-system-audit`, ID `17436205057`.
+- Report: `report/hwc-static-analysis.txt`.
+
+New findings from the actual ARM disassembly:
+- The HWC shared object is ELF32, little-endian, ARM, EABI5.
+- The executable `.text` section is present (address `0x2100`, size `0x3374`) and was disassembled with ARM instructions; this corrects the earlier host-objdump limitation.
+- The report includes the body of `exynos5_open(hw_module_t const*, char const*, hw_device_t**)` and the HWC1 callback implementation.
+- The module data symbol `HMI` begins with the Android hardware module tag bytes. This is module metadata, not by itself the HWC composer-device API minor version.
+- The disassembly confirms the device-open path constructs Exynos primary, external and virtual display objects and performs Exynos-specific display/ioctl setup. This reinforces that the blob is tightly coupled to the Exynos display stack.
+
+Version conclusion: **the HWC device API minor version is still unresolved**. The static report does not yet establish the runtime `hwc_composer_device_1.common.version` value with enough certainty to decide whether Android 10's HWC2-on-HWC1 adapter will accept this device. Do not infer HWC1.1+ from the HWC1 symbols or from the module's HMI metadata. The next targeted analysis is to trace the device structure initialization and its `common.version` field (or obtain a trustworthy read-only runtime value if one already exists).
+
+Next graphics gate: compare the exact Android 10 gralloc/mapper/allocator requirements with AVG5 `gralloc.exynos5.so`, `libion.so`, and `libGLES_mali.so`, while preserving the legacy ION path. The disassembly is static evidence only; no runtime compatibility or display stability is proven.
+
+No Android 10 ROM was built or flashed. No tablet partitions, bootloader, recovery or firmware were modified.
