@@ -26,6 +26,15 @@ The repository name `T-536-Android-7.1.2` is retained for now to avoid changing 
 6. Do not flash until all safety and compatibility gates are satisfied.
 7. Never substitute SM-T530, SM-T531, or SM-T535 ROMs or device trees as if they were SM-T536-compatible.
 
+## User experience requirements (confirmed 2026-12-21)
+
+The Android 10 port should be configured for the user's preferred tablet usage:
+- Default orientation and launcher experience: portrait (vertical), phone-like layout.
+- Navigation: use Android on-screen navigation (software buttons or supported gesture navigation); do not depend on physical navigation keys.
+- Cameras: camera apps and camera features are not a priority for this build. Keep the hardware/kernel/vendor dependencies intact until the base ROM boots reliably; do not remove camera drivers or HALs prematurely because shared media/vendor dependencies may exist.
+- Physical power and volume keys remain available for power, recovery and bootloader operations; this requirement does not mean removing those hardware keys.
+- These are Android framework/product configuration goals, not evidence that the ROM currently builds or boots.
+
 ## Evidence already available
 
 ### Device and stock firmware
