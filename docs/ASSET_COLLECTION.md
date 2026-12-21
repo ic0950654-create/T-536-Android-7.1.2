@@ -73,3 +73,11 @@ The exact-kernel artifact was downloaded back from Actions and its ZIP listing i
 `abed43c304fc6076239f8dd105f0877a7d6854bb5839da00e8cc3fff40ed6d0f`
 
 The collection workflow completed successfully. The source has not been compiled, and this does not validate that the candidate kernel boots on the user's individual tablet. AVG5 boot-image parsing remains a separate pending workflow.
+
+
+## Full AVG5 system image inventory workflow — 2026-12-21
+
+- Added `.github/workflows/audit-avg5-system.yml` to download only the exact SM-T536/KOO/T536KXU1AVG5 AP archive, verify its Samsung MD5, extract `system.img`, convert Android sparse format if required, and mount read-only on GitHub Actions.
+- The workflow is designed to produce file-path and SHA-256 inventories for Wi-Fi/Bluetooth, firmware, touch, sensors, camera, audio, graphics and related vendor dependencies. It does not publish proprietary binary contents.
+- Workflow commit: `57d00be87e0a8cc320411c92f38d3a90590a71fa`.
+- Run/artifact status must be checked separately; the workflow has not yet been confirmed successful in this record.
