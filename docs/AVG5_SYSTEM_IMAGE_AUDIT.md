@@ -1,0 +1,73 @@
+# AVG5 system image audit — SM-T536 Android 10 port
+
+Checked: 2026-12-21
+Workflow: `audit-avg5-system.yml`, run `50779639178` (success)
+Artifact: `sm-t536-avg5-system-audit`, ID `17429540845`
+Artifact SHA-256: `141a61c217c975e6589f426879be31629b55a74ac16b0cfb99258c2e73ba9d7d`
+
+## Firmware identity and scope
+
+- Device: Samsung SM-T536 / `matisse10wifikx`
+- Firmware: `T536KXU1AVG5/T536KOO1AVG5/T536KXU1AVG5/T536KXU1AVG5`
+- Android: 6.0.1 / SDK 23
+- System image: Android sparse image, mounted read-only by the audit workflow
+- System image SHA-256: `ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0`
+- Userspace ABI: `armeabi-v7a`; abilist `armeabi-v7a,armeabi`
+- Build fingerprint: `samsung/matisse10wifikx/matisse10wifikx:6.0.1/MMB29K/T536KXU1AVG5:user/release-keys`
+
+The artifact contains paths and hashes, not redistributed proprietary binaries. The system image was inspected read-only.
+
+## WLAN findings
+
+The exact AVG5 system image contains a Qualcomm CLD WLAN module:
+- `/lib/modules/qca_cld/qca_cld_wlan.ko`
+- SHA-256: `894111f805fbefbe3e231da676eed7652cdb9810a2f192ecbd6fca131c186a02`
+
+It also contains Qualcomm WLAN firmware/configuration candidates:
+- `/etc/firmware/bdwlan30.bin`, `bdwlan32.bin`
+- `qwlan30.bin`, `qwlan30_ibss.bin`, `otp30.bin`
+- `WCNSS_cfg.dat`, `qcom_cfg.ini`
+- `wpa_supplicant.conf`, `wpa_supplicant_overlay.conf`
+- `/lib/libwifi-service.so`
+
+Hashes confirmed by the report:
+- `WCNSS_cfg.dat`: `809289312e2ae46740eb73216355cb04475991a7a0f544a5400fd04bf0709a57`
+- `qcom_cfg.ini`: `f057aaf9c362d94b703aa9186cc81c80ea582df4a0b8369d902923f939244197`
+- `libwifi-service.so`: `e1303baa93397de07858bfd62ecf565253868760a9a76271dadb72270c3d5e37`
+
+This is stronger evidence of the userspace WLAN stack than the boot ramdisk alone. It does **not** yet prove which firmware variant is selected at runtime, whether the previous device-side `ar6k_wlan` observation corresponds to this exact AVG5 installation, or whether these Android 6.0.1 binaries can run with an Android 10 framework. Reconcile chipset/driver identity, module vermagic, firmware loader paths, board data and HAL interfaces before integration.
+
+## Bluetooth findings
+
+The system image includes:
+- `/lib/hw/bluetooth.default.so`
+- `/lib/libbt-vendor.so`
+- `/etc/bluetooth/` configuration files
+- Bluetooth firmware candidates `rampatch_tlv.img`, `rampatch_tlv_*.tlv`, `nvm_tlv*.bin`
+
+Hashes confirmed:
+- `bluetooth.default.so`: `a8e5362cdb137904fb931e9a6a92ede85441cf0a21873f15e35d2c4269b09d40`
+- `libbt-vendor.so`: `df47c3038434206fae37a4bc6239f396f3c1b9462039d2a0936cee4e531529c4`
+
+These files establish candidate legacy Bluetooth userspace and firmware assets, not Android 10 compatibility. The earlier Qualcomm Rome observation still needs matching to the exact AVG5 controller/transport and firmware selection.
+
+## Other relevant userspace findings
+
+- Exynos audio HAL candidate: `/lib/hw/audio.primary.universal7870.so`
+- Exynos camera HAL candidate: `/lib/hw/camera.universal7870.so`
+- Exynos sensors HAL candidate: `/lib/hw/sensors.universal7870.so`
+- Display candidates: `/lib/hw/gralloc.exynos5.so`, `/lib/hw/hwcomposer.exynos5.so`
+- These are Android 6.0.1-era 32-bit HAL candidates. Keep camera dependencies intact during initial bring-up even though camera features are low priority.
+
+## Next technical gates
+
+1. Inspect ELF class, architecture, NEEDED libraries, exported symbols and kernel vermagic for WLAN/BT modules and HAL candidates.
+2. Reconcile the system-image QCA CLD stack with the stock boot ramdisk CNSS SDIO module and prior `ar6k_wlan` device observation. Do not assume these names refer to a single proven runtime path.
+3. Identify firmware selection logic and the exact board/NVRAM files loaded at runtime.
+4. Compare Android 6.0.1 HAL interfaces with Android 10 HIDL expectations; determine whether a compatibility shim or replacement HAL is required.
+5. Perform a pinned-source, reproducible host kernel build before any Android 10 integration. No kernel build has yet succeeded.
+6. Resolve the known rev03 STM FTS regulator binding mismatch and SELinux enforcing policy before boot tests.
+
+## Safety / status
+
+This is an inventory report only. No proprietary binaries are included. No kernel or ROM was built, no tablet was flashed, and no device partitions or firmware were changed. The project remains **not flashable**.
