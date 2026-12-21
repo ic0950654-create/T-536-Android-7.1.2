@@ -231,3 +231,21 @@ New findings:
 The earlier preliminary audit's statement that a fresh extraction was still
 needed is superseded by this new line audit. No init fragment was activated,
 no boot image was generated, and the tablet was not modified.
+
+
+## Wi-Fi driver identity source audit (2026-12-21)
+
+Created `docs/SM_T536_ANDROID10_WIFI_DRIVER_IDENTITY_AUDIT.md`.
+
+The exact target kernel defconfig `matisse10wifi_00_defconfig` sets
+`CONFIG_QCOM_WIFI=y`, `CONFIG_CNSS_SDIO=m`, and
+`CONFIG_WCNSS_MEM_PRE_ALLOC=y`, while disabling `CONFIG_ATH_CARDS` and
+the listed Broadcom WLAN families. Kernel source registers CNSS as a
+Qualcomm SDIO platform driver using DT compatible `qcom,cnss_sdio` and
+power/regulator/GPIO resources. This makes Qualcomm CNSS/CLD the leading
+source-backed candidate for the intended kernel.
+
+However, this does not resolve the earlier `ar6k_wlan` / `0271:0701`
+device-side observation. Do not dismiss that evidence or activate Wi-Fi
+until actual module/SDIO binding, matching firmware and board DTS wiring
+are reconciled. No module, init fragment or firmware was changed.
