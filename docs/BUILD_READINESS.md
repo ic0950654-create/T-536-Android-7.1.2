@@ -243,3 +243,8 @@ Status refinement:
 | Physical tablet hardware revision | Pending |
 
 See [DTB_REVISION_COMPARISON.md](DTB_REVISION_COMPARISON.md) and [AVG5_BOOT_ANALYSIS.md](AVG5_BOOT_ANALYSIS.md) for the corrected byte-level record table.
+
+
+## Hardware revision read-only identification plan
+
+Added [HARDWARE_REVISION_READONLY.md](HARDWARE_REVISION_READONLY.md). If Android boots and ADB is already authorized, the root device-tree property `model_info-hw_rev` may be read from `/proc/device-tree` or `/sys/firmware/devicetree/base`. This reports the revision encoded in the selected DTB, not an independent physical-board measurement, so it must be cross-checked. If the tablet cannot boot, keep the revision unknown and use a qualified repair technician / service documentation rather than opening or flashing the device.
