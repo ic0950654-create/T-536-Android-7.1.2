@@ -54,7 +54,7 @@ The Android 10 port should be configured for the user's preferred tablet usage:
 - Pinned source commit: `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`
 - Source tree and defconfig have been reviewed; the pinned stock-era source and defconfig compiled successfully in baseline probe run `50786826572`. Android 10 kernel adaptation/build remains unverified.
 - Candidate driver coverage includes STM FTS touchscreen, K2HH accelerometer, SM5703 power/charger/fuel-gauge, Exynos display/camera/audio, CNSS SDIO WLAN, and QCA Bluetooth configuration.
-- A source/DTS mismatch is recorded for STM FTS: driver source requires `stm,regulator_dvdd` and `stm,regulator_avdd`, while the inspected common DTSI node declares `stm,regulator_en`. Resolve against the extracted stock rev03 FDT and regulator wiring; do not guess.
+- STM FTS power binding was rechecked directly in the pinned kernel source: the driver explicitly supports the one-LDO `stm,regulator_en` property, selects `fts_power_ctrl_1ldo()` when it is present, and only requires `stm,regulator_dvdd` / `stm,regulator_avdd` as the fallback when `regulator_en` is absent. The common DTSI declares `stm,regulator_en = "tsp_en"`, so the previously recorded source/DTS mismatch is cleared at the source-binding level. The exact extracted rev03 FDT and physical regulator wiring still need confirmation.
 - Stock AVG5 ramdisk contains `cnss_sdio.ko` and loads it via `init.wifi.rc`. QCA6174 firmware, board data, userspace WLAN stack/HAL and related proprietary dependencies are not yet fully inventoried.
 - Previous device-side observations reported WLAN as `ar6k_wlan` (USB/SDIO ID `0271:0701`), Bluetooth Qualcomm Rome, and audio/touch hardware. These observations need reconciliation with the exact AVG5 kernel/DTB source before choosing Android 10 vendor components; do not assume the CNSS/QCA6174 path is the active radio path without that reconciliation.
 
@@ -106,7 +106,7 @@ An empty set of Treble properties is a warning, not a complete architecture anal
 | Android 10 device tree | Templates and references only | No complete buildable SM-T536 Android 10 device tree |
 | Vendor/HAL | AVG5 system image path/hash inventory completed; 32-bit ARM userspace; legacy Exynos HAL candidates identified | Runtime ABI/dependency inspection, Android 10 HIDL compatibility, complete vendor mapping and permitted local extraction |
 | Kernel | Exact-device 3.18 source pinned; stock-era baseline build succeeded in run 50786826572 | Android 10 kernel adaptation/patches, module ABI and boot validation |
-| Touch | STM FTS driver and DTS compatible match | Mandatory regulator property mismatch |
+| Touch | STM FTS driver explicitly supports the DTS `stm,regulator_en` one-LDO binding | Confirm exact extracted rev03 FDT and physical `tsp_en` regulator wiring; validate runtime power sequence |
 | WLAN/BT | AVG5 system image contains qca_cld_wlan.ko, Qualcomm WLAN firmware/config candidates, legacy Bluetooth HAL/vendor library and firmware candidates; boot ramdisk separately contains cnss_sdio.ko | Reconcile active radio path against prior ar6k_wlan observation; verify module ABI, firmware selection, board data, HAL and Android 10 compatibility |
 | Camera/audio/GPU | Candidate kernel drivers/config present | Exact vendor HALs, firmware, tuning files and runtime compatibility |
 | Treble/GSI | Prior properties reportedly empty | Confirm architecture; do not assume GSI |
