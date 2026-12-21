@@ -149,3 +149,11 @@ A targeted scan of the exact-model APF4 dump inventory found legacy Keymaster/ke
 This is filename/size inventory evidence only. It does not establish binary contents, trusted-application/TEE firmware availability, AVG5 equivalence, or Android 10 Keymaster/Gatekeeper HAL compatibility. In particular, a legacy Keymaster 1 userspace library is not proof of a working Android 10 key-management service. Do not copy APF4 security binaries, certificates, secure-storage metadata, or device secrets into the target. Exact AVG5 payload comparison and an Android 10 HAL/TEE compatibility plan remain required. FDE/FBE support remains unresolved.
 
 This follow-up does not clear the build gate: active device/product files, vendor payloads, exact PIT geometry, Android 10 kernel/HAL integration and a host-built ROM are still missing.
+## Android 10 Keymaster service reference cross-check — 2026-12-21
+
+A source-level cross-check narrowed the Android 10 security-service target:
+- The related Exynos7870 SM-T580 LineageOS 17.1 device tree declares android.hardware.keymaster HIDL 3.0 and packages android.hardware.keymaster@3.0-impl plus android.hardware.keymaster@3.0-service.
+- The newer exact-device SM-T536 tree also declares android.hardware.keymaster HIDL 3.0 and packages the same 3.0 implementation/service pair.
+- The APF4 inventory, by contrast, only establishes the presence of legacy-looking Keymaster 1-era userspace libraries and Samsung secure-storage components by filename/size. It does not show that those APF4 binaries expose the HIDL 3.0 service interface.
+
+Decision: treat Keymaster 3.0 as a source-backed Android 10 candidate for the T536 target, not as a proven working implementation. Determine whether the AVG5 Keymaster/TEE stack can back the 3.0 service, whether required trusted applications and firmware are available, and whether Gatekeeper is separately supported. No APF4 security binary or metadata is to be copied. The encryption and build gates remain blocked pending exact AVG5 payload analysis and runtime validation.
