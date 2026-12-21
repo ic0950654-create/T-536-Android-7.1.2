@@ -16,6 +16,17 @@ The project target is now **Android 10 directly**, not an Android 7.1.2 → 8.1 
 
 The repository name `T-536-Android-7.1.2` is retained for now to avoid changing repository identity without permission. Its active development target is Android 10.
 
+## User clarification: system-first Android 10 upgrade
+
+The immediate implementation strategy is to bring up the Android 10 system first while preserving the existing SM-T536 kernel, device drivers, and hardware configuration wherever technically possible.
+
+- Do not replace the kernel or drivers as a first step.
+- First test whether the pinned stock-era 3.18.14 kernel can support the Android 10 userspace with configuration-only or minimal compatibility changes.
+- Keep the existing device-specific drivers and bindings; do not remove or replace them during initial bring-up.
+- Defer broader kernel replacement, driver modernization, and hardware optimization until after an Android 10 system is running and basic functions are assessed.
+- If a specific incompatibility prevents Android 10 from booting, document the exact blocker and propose the smallest necessary change before making it.
+- This is a development priority, not a claim that the stock kernel is already Android 10-compatible.
+
 ## User requirements
 
 1. Investigate real source and binary evidence; do not declare the port impossible without checking.
@@ -93,7 +104,7 @@ An empty set of Treble properties is a warning, not a complete architecture anal
 1. **Recover prior Android 10 research**: reconcile earlier ADB observations (WLAN, Bluetooth, audio, touch, ABI, Treble properties) with the newly preserved AVG5 boot/DTB and exact kernel source.
 2. **Complete exact AVG5 system/vendor inventory**: completed read-only workflow run `50779639178` and artifact `17429540845`; see `docs/AVG5_SYSTEM_IMAGE_AUDIT.md`. The exact system image is Android 6.0.1, 32-bit ARM userspace. Qualcomm CLD WLAN module, firmware/configuration candidates, legacy Bluetooth HAL/vendor library and firmware candidates are inventoried by path/hash only. Runtime chipset selection and Android 10 HAL compatibility remain unproven.
 3. **Resolve hardware bindings**: compare extracted rev03 FDT against the pinned DTS and driver sources for FTS, K2HH, SM5703, WLAN, Bluetooth, display, camera, audio and sensors. Resolve mismatches with evidence.
-4. **Determine Android 10 kernel feasibility**: identify required kernel patches/configuration, toolchain, module ABI and SELinux support. Perform a reproducible host-side kernel build before integrating it into a ROM.
+4. **Preserve-first Android 10 kernel feasibility**: first attempt to retain the pinned stock-era 3.18.14 kernel and existing drivers. Identify only the minimum required Android 10 compatibility changes, configuration and SELinux requirements; do not plan a kernel replacement unless evidence shows it is necessary. Perform a reproducible host-side build before integration.
 5. **Build device configuration**: create real Android 10 product, BoardConfig, device makefiles, init, fstab, sepolicy, overlays and proprietary-files manifest. Keep placeholders explicitly marked until verified.
 6. **Build LineageOS 17.1 / Android 10**: pin source manifests and dependencies; run a reproducible build on a suitable host; preserve logs and checksums.
 7. **Validate artifacts without flashing**: inspect boot image header, DTB placement, ramdisk, filesystem images, partition fit, AVB/vbmeta assumptions, SELinux state and package integrity.
