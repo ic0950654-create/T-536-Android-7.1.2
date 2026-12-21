@@ -1,0 +1,96 @@
+# SM-T536 Android 10 stock init fragment port audit
+
+Date: 2026-12-21
+Target: SM-T536 / matisse10wifikx / Exynos7870
+Reference firmware: T536KXU1AVG5, Android 6.0.1
+Status: preliminary dependency inventory; not an approved port list.
+
+## 1. Verified stock ramdisk import relationships
+
+Previously inspected stock AVG5 ramdisk evidence records that
+`init.samsungexynos7870.rc` imports:
+- `init.samsungexynos7870.usb.rc`
+- `init.baseband.rc`
+- `init.wifi.rc`
+- `init.fac.rc`
+- `init.remove_recovery.rc`
+
+This list establishes import relationships only. The complete contents and
+all action/service dependencies of every imported file have not been
+revalidated in this pass. Do not infer exact USB, modem, factory or recovery
+behavior from filenames.
+
+## 2. Wi-Fi fragment: known dependencies and unresolved identity
+
+Previously inspected `init.wifi.rc` behavior:
+- Creates Wi-Fi-related paths during post-fs-data.
+- Loads `/lib/modules/cnss_sdio.ko` during boot.
+- Sets `wifi.interface wlan0`.
+- Defines supplicant/P2P services using nl80211.
+- Includes DHCP, hostapd and macloader service definitions.
+
+Previously inventoried stock artifacts:
+- Ramdisk module: `/lib/modules/cnss_sdio.ko`.
+- System module: `/lib/modules/qca_cld/qca_cld_wlan.ko`.
+- Firmware/config candidates include bdwlan30.bin, bdwlan32.bin,
+  qwlan30.bin, otp30.bin, WCNSS_cfg.dat and qcom_cfg.ini.
+- Kernel defconfig has CONFIG_BT_QCA9377=y and source DTS contains CNSS
+  SDIO-related power controls.
+- Earlier device-side observation reported `ar6k_wlan` and ID `0271:0701`.
+
+The actual active Wi-Fi chipset/driver/firmware path is not conclusively
+reconciled. Therefore the stock Wi-Fi rc fragment must not be copied or
+activated unchanged. Before porting it, verify the exact driver expected by
+the selected kernel, module load path, firmware names, sysfs controls,
+SELinux domains and Android 10 Wi-Fi HAL/service integration.
+
+## 3. Preliminary fragment disposition
+
+| Fragment | Known role from evidence | Android 10 disposition |
+|---|---|---|
+| init.samsungexynos7870.usb.rc | Imported by main Samsung init; detailed contents not confirmed here | Inspect full actions and gadget config; port only required USB functions using Android 10 USB framework/configuration |
+| init.baseband.rc | Imported by main Samsung init; exact actions not confirmed | Hold; confirm whether target has cellular/baseband hardware and whether any actions are relevant |
+| init.wifi.rc | Wi-Fi paths, CNSS module insertion and Wi-Fi service definitions observed | Do not copy unchanged; reconcile active WLAN driver and Android 10 service/HAL ownership first |
+| init.fac.rc | Factory-related filename and import confirmed; exact actions not confirmed | Exclude from normal user build unless a required production function is demonstrated |
+| init.remove_recovery.rc | Recovery-related filename and import confirmed; exact actions not confirmed | Do not port blindly; inspect for stock recovery assumptions and ensure it cannot disrupt Android 10 boot |
+| init.samsungexynos7870.rc | Main Samsung device init and import hub | Rebuild selectively; do not bulk-copy stock triggers, services, properties or permissions |
+
+The dispositions above are conservative review decisions, not claims that
+these functions are unnecessary on the device.
+
+## 4. Android 10 porting rules
+
+- Keep the original AVG5 ramdisk immutable as a reference.
+- Do not bulk-copy stock init rc files into the Android 10 ramdisk.
+- For each candidate action, record trigger, command, property, service,
+  executable, device node, sysfs path, module, firmware and SELinux domain.
+- Verify that referenced binaries and modules exist in the Android 10 build.
+- Verify init language compatibility and service class/disabled/oneshot
+  behavior against Android 10 init.
+- Do not load a kernel module unless its exact kernel ABI/vermagic and
+  hardware match are established.
+- Move hardware services into the correct Android 10 vendor/device init
+  location only after the vendor split and mount strategy are decided.
+- Keep factory-only and recovery-only behavior out of normal boot unless
+  explicitly required and reviewed.
+- Do not remove camera, radio, USB or other hardware support based only on
+  user-facing feature preferences; preserve dependencies until proven safe.
+
+## 5. Evidence gaps / next safe investigation
+
+The complete text of the stock USB, baseband, factory and recovery rc files
+and their transitive imports/actions needs a fresh review from the preserved
+AVG5 ramdisk artifact. The current working container does not contain the
+previous extraction path, so this document records only facts already
+preserved in the project handoff and does not pretend to have re-read those
+files.
+
+Next review should obtain the preserved artifact again, extract the ramdisk
+to a new working directory, and produce a line-by-line action inventory.
+This is host-side inspection only; no ADB, flash or device changes are needed.
+
+## 6. Safety / current state
+
+No stock init fragment has been activated in the Android 10 device tree.
+No Android 10 ramdisk or boot image has been generated. No tablet partition,
+bootloader, recovery, firmware or user data has been changed.
