@@ -227,3 +227,10 @@ A focused CI step was added to emit only text metadata for the existing AVG5 gra
 The two push-triggered workflow runs associated with the attempted change ended in failure before any job was created (GitHub Actions jobs endpoint returned `total_count: 0`). Consequently, this attempt produced no new gralloc metadata and does not establish the module API version. This is a CI/workflow execution issue, not evidence of a tablet or gralloc failure.
 
 The prior preserved artifact remains the only verified source for this binary's ELF class, dependencies, and dynamic symbol names. The module API version and callback table remain unresolved. No system image was re-extracted, no proprietary binary was committed, and the tablet was not modified.
+
+
+## CI failure diagnosis correction — 2026-12-21
+
+The raw workflow file was re-read through the GitHub Contents API. Its final lines end cleanly at `compression-level: 9`; there is no trailing `|| true` in the actual file. An earlier combined tool display made unrelated text appear appended, so the prior suspicion of a stray trailing token was incorrect.
+
+The two workflow runs associated with the targeted audit edits report failure with zero jobs/check runs. This indicates failure before a job was created, but the available GitHub run/job endpoints do not expose a diagnostic message. The exact cause is therefore undetermined; do not attribute it to the workflow's final line or claim the YAML has been validated. The workflow is marked active. Next step is to validate the complete workflow syntax and trigger configuration independently before another full system-image download.
