@@ -1,5 +1,7 @@
 # TEMPLATE ONLY — NOT ACTIVE
-# Enable only after lineage_matisse10wifikx.mk is complete.
+# Enable only after the Android 10 product makefile and device tree are complete.
+# Do not add PRODUCT_MAKEFILES until BoardConfig, device.mk, vendor mapping,
+# init/fstab, SELinux policy and Android 10 dependencies are verified.
 
 # PRODUCT_MAKEFILES := \
 #     $(LOCAL_DIR)/lineage_matisse10wifikx.mk
