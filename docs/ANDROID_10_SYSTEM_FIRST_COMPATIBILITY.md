@@ -38,6 +38,15 @@ Reference repository: https://github.com/Valera1978/android_device_samsung_gtaxl
 4. Device product makefiles separate framework packages, init/ramdisk files, graphics services, Wi-Fi, Bluetooth, audio and other HAL dependencies. This is a useful structure for an SM-T536-specific compatibility inventory.
 5. The reference uses a Samsung Exynos 7870 platform family and 3.18-era kernel conventions. That is architectural guidance only; its board, DTB, boot image and hardware settings are not transferable.
 
+## Target HAL / ABI matrix
+
+A subsystem-by-subsystem evidence matrix and initial ABI direction are recorded
+in `docs/SM_T536_ANDROID10_HAL_ABI_MATRIX.md`. Its conservative working
+hypothesis is to investigate a 32-bit ARM primary userspace first, because the
+exact AVG5 userspace, zygote and audited graphics binaries are 32-bit. This is
+not yet an enabled build setting: Android 10 source-tree support, binder width
+and every HAL service dependency must be checked first.
+
 ## Target-specific blockers and decisions still open
 
 ### Graphics / memory
