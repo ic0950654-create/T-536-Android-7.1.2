@@ -157,3 +157,14 @@ Interpretation:
 
 This update changes documentation only; no firmware download, tablet
 connection, or device-side operation was performed.
+
+
+## Additional PIT-host lead review — 2026-12-22
+
+A public page at AndroidDataHost advertises an archive named `SM-T536_PIT_File.zip`, with a listed size of approximately 1.30 KB. This is only a filename/size claim. The page does not expose a trustworthy cryptographic hash, the PIT's internal header/entries, a verified source firmware build, or evidence that the payload is the same `MATISSE10WIFI_KOR_OPEN.pit` documented in the APD1 KOO archive.
+
+Decision: do not treat this host listing as an accepted PIT source. Do not download or use it for partition decisions unless its archive can be independently authenticated and the extracted PIT can be parsed read-only and cross-checked. A tiny ZIP size alone does not establish integrity or correctness. A GitHub code search for the exact PIT filename returned no indexed repository result in this check; that is not proof the file is unavailable elsewhere.
+
+The strongest public provenance found remains the APD1 KOO archive inventory, which explicitly lists `MATISSE10WIFI_KOR_OPEN.pit`. However, it is an older APD1 package, not AVG5. No PIT bytes have been obtained or parsed, and no partition sizes, offsets or BoardConfig image limits are approved. The AVG5 partition gate remains blocked.
+
+Reference reviewed: https://androiddatahost.com/juefe (listing metadata only; not approved as a source).
