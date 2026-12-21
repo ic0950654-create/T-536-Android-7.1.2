@@ -44,8 +44,14 @@ jobs:
           export SUBARCH=arm64
           export CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-"
           make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" matisse10wifi_00_defconfig
+          # Build probe only: the source tree references Samsung's proprietary
+          # init/vmm.elf, which is not present in the public source checkout.
+          # Disable TIMA_RKP only for this compile diagnostic; this is NOT a
+          # production/security configuration for an Android 10 ROM.
+          kernel/scripts/config --file out/.config --disable TIMA_RKP
+          make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" olddefconfig
           test -s out/.config
-          grep -E 'CONFIG_(SOC_EXYNOS7870|CNSS_SDIO|QCOM_WIFI|TOUCHSCREEN_FTS7|SECURITY_SELINUX)=' out/.config || true
+          grep -E 'CONFIG_(SOC_EXYNOS7870|CNSS_SDIO|QCOM_WIFI|TOUCHSCREEN_FTS7|SECURITY_SELINUX|TIMA_RKP)=' out/.config || true
 
       - name: Build baseline kernel only (not Android 10 patched)
         run: |
