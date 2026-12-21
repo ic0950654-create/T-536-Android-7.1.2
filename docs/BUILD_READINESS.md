@@ -1,5 +1,7 @@
 # Build readiness tracker
 
+> **Active target changed on 2026-12-21: direct Android 10 / LineageOS 17.1 candidate.** Any Android 7.1.2-specific checklist below is historical/reference evidence, not the active release target. Android 7/8/9 are not prerequisites.
+
 Last updated: 2026-12-21
 
 ## Current state
@@ -21,7 +23,7 @@ Last updated: 2026-12-21
 | Boot format | Header, page size, offsets, DTB arrangement | Pending |
 | Partitions | Exact names, sizes, filesystem types | Pending |
 | Kernel | Source/config/toolchain match and successful host build | Pending |
-| Device tree | Complete Android 7.1.2 product and board config | Pending |
+| Device tree | Complete Android 10 product and board config | Pending |
 | Vendor | Compatible HALs/blobs with provenance and license | Pending |
 | Recovery | Verified stock restore path | Pending |
 | ROM | Reproducible host build and artifact validation | Blocked |
@@ -375,3 +377,21 @@ Updated gates:
 - **New high-priority FTS blocker:** the common STM FTS driver requires `stm,regulator_dvdd` and `stm,regulator_avdd` in DT, but the inspected common touchscreen node does not declare them; it declares `stm,regulator_en`. This must be resolved against the stock rev03 FDT and regulator wiring before the touchscreen driver can be considered probe-ready. Do not guess rail names.
 - Corrected the AVG5 DTBH analysis: the table occupies 2,048 bytes, not 288; four revision entries point to DTB allocations at offsets 2,048 / 116,736 / 231,424 / 346,112 within the 460,800-byte area.
 - No compile, ROM build, boot test, or flash has occurred. These remain research findings only.
+
+
+## Direct Android 10 target status — 2026-12-21
+
+The active goal is now a direct Android 10 port for SM-T536 (`matisse10wifikx`), with LineageOS 17.1 as a candidate base only. No Android 7.1.2/8.1/9 intermediate release is required.
+
+- [x] Target decision recorded in `docs/ANDROID_10_DIRECT_PORT_PLAN.md`.
+- [x] README updated to identify Android 10 as the active target.
+- [ ] Run and verify the read-only AVG5 system image audit workflow.
+- [ ] Reconcile earlier ADB observations (including WLAN, Bluetooth, audio, touch, ABI and Treble properties) against exact AVG5 DTB/kernel evidence.
+- [ ] Resolve STM FTS regulator binding mismatch against stock rev03 FDT.
+- [ ] Verify active Wi-Fi/Bluetooth chipset path and collect exact firmware/HAL dependency inventory.
+- [ ] Determine whether the stock 3.18 kernel can be adapted and built for Android 10.
+- [ ] Build a complete Android 10 device tree, vendor integration, init/fstab and SELinux policy.
+- [ ] Complete reproducible Android 10 ROM build and non-flashing artifact checks.
+- [ ] Verify complete stock restore procedure before any device-side test.
+
+Current release state remains **not flashable**. No Android 10 ROM, recovery or boot image has been built. No tablet partitions or firmware have been changed.
