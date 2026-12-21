@@ -380,3 +380,22 @@ recovery/display values are expressly excluded from reuse. T536's exact
 AVG5 PIT and boot packaging still govern those decisions.
 
 The BoardConfig template remains inactive; Stage 2 is not complete.
+
+
+## Exact AVG5 boot packaging evidence follow-up — 2026-12-22
+
+The exact KOO AVG5 boot image's v0-style header, 2 KiB image page size,
+kernel/ramdisk load addresses and offsets, and Samsung DTBH v2 four-slot
+DTB container are now consolidated in the boot-flow plan. A key distinction
+is recorded: boot-image page size is 2048 bytes, whereas the ARM64 kernel
+defconfig uses 4 KiB kernel pages. These are not interchangeable.
+
+This narrows the boot packaging investigation but does not finish it:
+Android 10 mkbootimg output must reproduce or deliberately replace Samsung
+DTBH packaging and the trailing SEANDROIDENFORCE marker. The SM-T580 custom
+mkbootimg/DTB tool remains reference-only. No test boot image was generated.
+
+Architecture notes are also reconciled: the active hypothesis is 64-bit
+Android userspace with 32-bit compatibility, based on LOS17.1 Exynos7870
+reference and exact-device newer tree, while AVG5's stock HALs/zygote are
+32-bit. This still requires Android 10 build and vendor ABI validation.
