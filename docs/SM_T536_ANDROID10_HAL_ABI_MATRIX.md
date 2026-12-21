@@ -125,3 +125,54 @@ Android userspace is 32-bit, but the pinned kernel is **64-bit ARM with
 The defconfig values are source-level evidence only; they do not establish
 that the running tablet currently uses this exact kernel build or that
 Android 10 boots with it.
+
+
+## LineageOS 17.1 build-system source check (2026-12-21)
+
+The following public LineageOS branch files were fetched directly for source
+inspection:
+
+- `LineageOS/android`, branch `lineage-17.1`, `default.xml` blob
+  `9b7c9e24cd7de730302193856503bd020893a23d`: default project revision is
+  `refs/heads/lineage-17.1`; AOSP remote baseline is
+  `refs/tags/android-10.0.0_r41`.
+- `LineageOS/android_build`, branch `lineage-17.1`, `core/board_config.mk`
+  blob `333653cc52717f9f76aabab66446d7364b29abcf`: board configuration
+  requires `TARGET_ARCH`; secondary architecture is separately optional.
+- `LineageOS/android_build`, `core/combo/TARGET_linux-arm.mk` and
+  `TARGET_linux-arm64.mk`: ARM and ARM64 userspace toolchain selections are
+  separate build paths.
+- `LineageOS/android_device_wingtech_wt88047`, branch `lineage-17.1`,
+  `BoardConfig.mk` blob `dacaef071f04b59179496cb2335b56d0525a862e`
+  contains `FORCE_32_BIT := true`. This confirms that a 32-bit-only device
+  configuration pattern was used in a LineageOS 17.1 device tree.
+
+Important limits:
+- The WT88047 is a different Qualcomm device; its board values, partition
+  sizes, kernel, blobs and inherited common makefiles are not transferable.
+- This source inspection did not fully trace every consumer of
+  `FORCE_32_BIT` through the Android 10 build tree. Treat it as a known
+  reference pattern, not a confirmed SM-T536 setting.
+- The manifest branch points at a moving branch name; a reproducible build
+  still requires recording the resolved commit SHAs of all synced projects.
+- No complete LineageOS source checkout was synced in this task, and no
+  product configuration or make/ninja build was run.
+
+### Candidate architecture split for SM-T536
+
+Subject to build-tree validation, the candidate configuration is:
+
+- Android userspace: ARM 32-bit (`TARGET_ARCH := arm`,
+  `TARGET_ARCH_VARIANT := armv7-a-neon` if the CPU feature audit confirms
+  NEON support).
+- Secondary userspace ABI: initially omit a 64-bit secondary architecture;
+  stock AVG5 vendor HAL evidence is ELF32 only.
+- Kernel: retain the existing ARM64 kernel source/configuration with
+  `CONFIG_COMPAT=y`, `CONFIG_COMPAT_BINFMT_ELF=y`,
+  `CONFIG_ANDROID_BINDER_IPC_32BIT=y` and `CONFIG_ASHMEM=y`.
+- Do not copy the WT88047's Qualcomm-specific BoardConfig or device packages.
+
+These are candidate values for a future active BoardConfig, not enabled
+settings. Confirm CPU features, the branch's 32-bit product mechanism,
+vendor linker namespaces, binder device setup and kernel/userspace boot
+compatibility before activation.
