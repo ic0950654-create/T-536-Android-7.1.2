@@ -480,3 +480,37 @@ The remaining four stages were reviewed together and the current status was cons
 The main repository Actions artifact inventory was rechecked (27 artifacts). It includes boot/ramdisk preservation, source/reference collections, system path/hash/ELF inventory, graphics/ION audits and kernel build probes; it contains no PIT and no complete AVG5 AP archive. The system audit is metadata/inventory, not a complete proprietary blob set.
 
 No tablet-side command, unlock, wipe, repartition, recovery change or flash was performed. No flashable ROM exists.
+
+
+## Run 7 cgroup compatibility probe update — 2026-12-21
+
+The follow-up CI probe (run #7, Actions run ID `50819696740`) completed
+successfully. It applied Android 10 cgroup options to the generated
+out-of-tree kernel configuration only, without modifying the pinned
+upstream source or tracked stock-era defconfig:
+
+- `CONFIG_CPUSETS=y`
+- `CONFIG_MEMCG=y`
+- `CONFIG_BLK_CGROUP=y`
+
+The kernel compiled to `Image.gz` and the artifact was uploaded
+successfully (artifact ID `17444893501`). This is a positive kernel
+configuration/build result, not a full Android 10 kernel integration test.
+
+The device-tree research scaffold remains non-buildable. The exact-device
+LineageOS 22.1 tree is available as a structural reference only; the
+LineageOS 17.1 SM-T580 tree is a related Exynos7870 Android 10 comparison,
+not an SM-T536 substitute. No active BoardConfig/product files were enabled.
+
+The following release blockers remain unchanged:
+- Exact SM-T536 PIT/partition capacities and offsets.
+- Full AVG5 proprietary blob payloads and verified Android 10 HAL dependency
+  closure.
+- WLAN module source/rebuild compatibility and Bluetooth transport/firmware.
+- Samsung DTBH-aware boot image packaging and first-stage mount/AVB/encryption.
+- Physical board revision/DTB selection confirmation.
+- Active Android 10 device configuration and enforcing SELinux policy.
+- Full LineageOS 17.1 source sync, resolved source revisions and ROM build.
+
+No flashable ROM, recovery or boot image exists. No tablet-side changes were
+made. Do not flash either kernel probe artifact.
