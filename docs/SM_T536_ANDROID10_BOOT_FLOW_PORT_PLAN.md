@@ -568,3 +568,69 @@ established v2-header support or `androidboot.dtb_idx` behavior.
 Until these gates are satisfied, boot-image packaging is a hard blocker
 for stage 4. No boot image was created, no device was changed, and no
 bootloader compatibility is claimed.
+
+
+## Android 10 mkbootimg source cross-check — 2026-12-22
+
+The Android 10 release branch header definition was checked directly in
+AOSP `platform/system/core/mkbootimg/include/bootimg/bootimg.h`,
+blob `9ee786927291e597de1b790b764938ed0af70377`.
+
+Confirmed source details:
+- Header v0 contains the legacy kernel/ramdisk/second sizes and load
+  addresses, tags address, page size, header-version word, OS version,
+  product name, command line, image ID and extra command line.
+- Header v1 extends v0 with recovery-DTBO size, 64-bit offset and header
+  size.
+- Header v2 extends v1 with `dtb_size` and 64-bit `dtb_addr`.
+- The documented v2 image order is header, kernel, ramdisk, optional
+  second stage, recovery DTBO/ACPIO, then the standard DTB image. The DTB
+  is a separately sized/addressed boot-image component, not an opaque
+  Samsung DTBH table hidden after the ramdisk.
+
+AOSP's Android 10 boot-image guidance states that Android 10 devices use
+header version 2 and that bootloaders must support the updated format.
+This is an Android platform/VTS requirement, not evidence that the
+SM-T536's existing Samsung S-BOOT implementation supports v2. The
+available AVG5 sample only proves the stock image is v0-style with a
+Samsung DTBH block; it does not prove how S-BOOT reacts to a v2 header.
+
+### Compatibility decision: two independent requirements
+
+1. **Android 10 platform conformance:** the intended Android 10 image
+   should satisfy the v2 header requirement and its standard DTB fields.
+2. **Existing Samsung boot chain:** the actual tablet bootloader must
+   recognize the chosen header, DTB representation, offsets, and any
+   Samsung-specific trailer/verification convention.
+
+These requirements must not be conflated. Forcing a v0-style image may
+look closer to AVG5 but could fail Android 10's boot-image conformance.
+Forcing a standard v2 image may satisfy the Android 10 format contract
+but still fail on an older bootloader expecting Samsung's legacy layout
+or DTBH selector. A third-party reference or another Exynos device's
+mkbootimg script cannot resolve this device-specific question.
+
+### Required host-side design gates
+
+- Obtain and identify the exact bootloader/S-BOOT version associated
+  with the AVG5 firmware; inspect available public source or metadata
+  for header-version and DTB-selection behavior. No S-BOOT source or
+  binary analysis has yet established v2 support.
+- Verify whether S-BOOT selects DTBs from Samsung DTBH metadata, accepts
+  standard v2 `dtb_size`/`dtb_addr`, or supports both.
+- Determine how the four board-revision ranges are selected. Do not assume
+  Android 10's `androidboot.dtb_idx` mechanism exists on this
+  device without evidence.
+- Treat the trailing `SEANDROIDENFORCE` bytes as a separate Samsung
+  image-format concern. They are outside the standard AOSP v2 component
+  list; their exact validation/placement semantics must be established
+  before any repacking design.
+- Build a host-only parser/repacker test only after the above inputs are
+  established. Require byte-level round-trip tests and independent
+  parsing of header, DTBH/DTB, image ID and trailer. Do not write to or
+  flash the tablet.
+
+Status: the Android 10 v2 structure is now source-backed. S-BOOT v2
+compatibility, standard-vs-Samsung DTB selection, trailer handling and
+a compliant T536 packaging strategy remain unresolved. No image was
+generated and no device was changed.
