@@ -132,13 +132,30 @@ jobs:
               } >> work/report/graphics-symbols.txt
             done
 
-            # Targeted gralloc module metadata: capture HMI symbol placement,
-            # its containing section bytes, and relocations without uploading binaries.
+            # Targeted gralloc module metadata; text output only.
             GRALLOC="work/mnt/lib/hw/gralloc.exynos5.so"
             if [ -f "$GRALLOC" ]; then
               {
                 echo "===== gralloc HMI symbol ====="
-                readelf --syms --wide "$GRALLOC" 2>&1 | grep -E '(^|[[:space:]])HMI            # The proprietary module itself is never uploaded.
+                readelf --syms --wide "$GRALLOC" 2>&1 | grep " HMI" || true
+                echo
+                echo "===== ELF sections ====="
+                readelf -SW "$GRALLOC" 2>&1 || true
+                echo
+                echo "===== Dynamic relocations ====="
+                readelf -rW "$GRALLOC" 2>&1 || true
+                echo
+                echo "===== Data section bytes ====="
+                arm-linux-gnueabi-objdump -s -j .data "$GRALLOC" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .data.rel.ro "$GRALLOC" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .rodata "$GRALLOC" 2>&1 || true
+                echo
+                echo "===== Dynamic symbols ====="
+                readelf --dyn-syms --wide "$GRALLOC" 2>&1 || true
+              } > work/report/gralloc-module-metadata.txt
+            fi
+
+            # Preserve a read-only disassembly/symbol report for the legacy HWC module.
             HWC="work/mnt/lib/hw/hwcomposer.exynos5.so"
             if [ -f "$HWC" ]; then
               {
