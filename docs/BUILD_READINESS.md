@@ -345,3 +345,14 @@ Updated gates:
 - Confirmed QCOM_WIFI/CNSS_SDIO/WCNSS_MEM_PRE_ALLOC Kconfig options. This does not yet prove the QCA6174 CLD driver, firmware/NVRAM, module ABI or Android Wi-Fi HAL are complete. CNSS_SDIO is modular.
 - Confirmed Exynos FIMC-IS2 and DECON 7870 Kconfig linkage. Panel, camera tuning and proprietary userspace compatibility remain unverified.
 - No kernel build, ROM build, boot test or flash performed; tablet remains unchanged.
+
+
+## AVG5 stock Wi-Fi module audit — 2026-12-21
+
+- Added `docs/AVG5_WIFI_MODULE_AUDIT.md` after re-opening preserved AVG5 boot artifact `17421315347`.
+- Confirmed stock ramdisk includes `/lib/modules/cnss_sdio.ko` (38,504 bytes) and `ansi_cprng.ko` (9,160 bytes).
+- Stock CNSS module vermagic: `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`; OF alias includes `qcom,cnss_sdio`.
+- Stock `init.wifi.rc` loads `/lib/modules/cnss_sdio.ko` during boot and configures wlan0, supplicant/P2P services and Wi-Fi data/EFS permissions.
+- Exact-device pinned kernel source contains `drivers/net/wireless/cnss/cnss_sdio.c`; candidate defconfig selects `CONFIG_CNSS_SDIO=m`. This is source-level alignment, not binary compatibility proof.
+- Limitation: preserved artifact is a boot/ramdisk artifact, not the complete AP package or `system.img`. QCA6174 CLD driver, firmware/NVRAM, Wi-Fi HAL and other system-side assets remain uninspected.
+- No build, boot test or flash performed; tablet unchanged.
