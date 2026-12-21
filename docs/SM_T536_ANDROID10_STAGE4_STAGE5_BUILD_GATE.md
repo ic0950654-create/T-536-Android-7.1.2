@@ -431,3 +431,20 @@ The helper's legacy v0 DT append and header image-ID patching are useful
 reference concepts, but its handling of the T536 SEANDROIDENFORCE tail,
 S-BOOT and AVB remains unproven. Byte-for-byte host-side comparison of
 DTBH records/slots and boot header remains open. No boot image was built.
+
+
+## DTBH tool safety and scope gate — 2026-12-22
+
+The inspected public T536-family `dtbgen.sh` is a DTB/DTBH generation
+helper, not a complete Android boot-image builder. It assumes a fixed local
+Linaro toolchain path and removes all files in its generated DTB output
+folder before compiling. Do not execute it directly in a shared or uncertain
+working directory. Any future test must be isolated in a disposable host
+worktree with a verified empty output directory and copied input DTBs.
+
+Its output alone cannot establish boot-image header/image-ID correctness,
+SEANDROIDENFORCE trailer handling, signing, AVB policy, S-BOOT acceptance,
+or partition fit. It also comes from a public Exynos7870 reference commit,
+not yet proven identical to the pinned T536 kernel source revision. The
+script and tool remain unexecuted; no boot image exists. Stage 4 remains
+blocked and Stage 5 remains not started.
