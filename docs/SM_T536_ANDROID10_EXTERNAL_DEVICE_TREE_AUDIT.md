@@ -64,3 +64,36 @@ Interpretation:
 - We currently have no verified Android 10 branch/device-tree baseline to adopt.
 - Do not treat the newer tree's BoardConfig.mk as an Android 10 config.
 - The safe route is to use the newer tree only as a reference and construct/backport a separate Android 10 device tree after pinning the correct Android 10 common/vendor/kernel branches and resolving the stock partition map and proprietary blobs.
+
+
+## Related Exynos 7870 Android 10 reference found (2026-12-21)
+
+A second, more useful reference was found for the closely related Samsung Galaxy Tab A6 / SM-T580 (gtaxlwifi), which also uses Exynos 7870:
+
+- Android 10-era device tree: https://github.com/TheGabrielHoward/android_device_samsung_gtaxlwifi/tree/ten
+- LineageOS 17.1 device tree: https://github.com/Valera1978/android_device_samsung_gtaxlwifi/tree/lineage-17.1
+- Matching LineageOS 17.0-era kernel repository: https://github.com/Valera1978/android_kernel_samsung_exynos7870/tree/lineage-17.0
+- LineageOS 17.1 vendor repository: https://github.com/Valera1978/android_vendor_samsung_gtaxlwifi/tree/lineage-17.1
+- Exynos 7870 Samsung hardware repository: https://github.com/achalmgucker/talu_android_hardware_samsung_slsi_exynos7870/tree/lineage-17.1
+
+### Reusable research candidates
+
+The T580 device trees confirm a plausible Android 10-era platform baseline:
+- Exynos 7870 / universal7870 platform naming.
+- ARM64 primary and ARM32 secondary ABI layout.
+- 3.18 kernel family and separated Exynos DTB boot flow.
+- Samsung/QCA WLAN and Samsung audio / graphics HAL integration patterns.
+- A first-stage-mount fstab using the same eMMC by-name namespace as the SM-T536 AVG5 evidence.
+- The proprietary-files inventory is textually identical to the inventory already found in the T536 LineageOS 22.1 candidate. This suggests a shared extraction baseline, but does NOT prove the binaries are identical or interchangeable.
+
+### Critical limits
+
+- SM-T580 (gtaxlwifi) is not SM-T536 (matisse10wifikx). Display, touch, panel, sensors, board revision, partition map, DTB, battery/power configuration and other peripherals may differ.
+- The T580 BoardConfig contains hard-coded partition sizes (including 32 MiB boot, 38 MiB recovery, 3,072,000,000-byte system and 200 MiB cache). These are not verified for SM-T536 and must not be copied.
+- The T580 tree's Android 10 kernel config, DTB and boot image settings are only comparison material until reconciled with the SM-T536 kernel and AVG5 boot image.
+- The gtaxlwifi vendor blobs must not be copied to vendor/samsung/matisse10wifikx without binary-level compatibility checks and correct SM-T536 extraction.
+- No direct SM-T536 LineageOS 17.1 device tree was found in the searches. The T580 tree is a related-platform reference, not a substitute.
+
+### Updated decision
+
+Use the T580 LineageOS 17.1 / Android 10 repositories as the primary comparison baseline for common Exynos 7870 Android 10 components. Keep SM-T536-specific board files, DTB, fstab, peripheral configuration, partition geometry and vendor extraction separate. No external device tree has been imported into the project build tree, and no flashing/build output was produced.
