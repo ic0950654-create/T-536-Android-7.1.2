@@ -147,3 +147,27 @@ This checksum is a useful identity record, not a substitute for the image itself
 - The workflow is configured to download only the exact SM-T536 KOO `T536KXU1AVG5` AP package, extract `boot.img`, verify the AP archive MD5, parse legacy Android boot header fields, split kernel and ramdisk, and upload a compact 14-day artifact without retaining the full 1.4GB AP archive.
 - At the time of this update, the run is in progress at the Samsung downloader installation step. No new artifact has been confirmed yet.
 - This workflow does not flash the tablet or modify device partitions. Its header parser records observed values without assuming a particular page size or board name.
+
+
+## Correction: compact AVG5 boot extraction and parsing completed — 2026-12-21
+
+The earlier statements above that the AVG5 boot header and kernel/ramdisk had not been inspected were accurate at the time they were written, but have since been superseded by a successful workflow in this repository.
+
+- Workflow run [50759806450](https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/50759806450) completed successfully.
+- Exact SM-T536 KOO AVG5 AP package was downloaded; archive MD5 verification completed.
+- `boot.img` was extracted (17,348,896 bytes; SHA-256 `d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762`).
+- Header parsing recorded a 2,048-byte page size, 14,176,944-byte kernel, 2,706,141-byte gzip-signature ramdisk, and board name `SRPOL30A000KU`.
+- Kernel and ramdisk components were split and included in artifact `sm-t536-avg5-boot-preserved`, ID `17421315347`. The 18,656,745-byte artifact was downloaded and inspected. Its ZIP SHA-256 is `964e3f46f569463e7127ef24f20e550d3d270ebd1d6e260e546aed23e4c412d3`; scheduled expiry is 2027-01-04 08:37:34 UTC.
+
+Important caveat: the parser recorded the raw 32-bit value at header offset 40 as 460,800, but its interpretation as a DTB-size field is not yet independently validated. DTB placement/layout remains an open gate. See [AVG5_BOOT_ANALYSIS.md](AVG5_BOOT_ANALYSIS.md) for detailed evidence and limitations.
+
+Updated gates:
+| Gate | Status |
+| --- | --- |
+| Exact AVG5 AP download and archive MD5 verification | Verified |
+| AVG5 boot.img extraction and SHA-256 | Verified |
+| Basic boot header fields, kernel/ramdisk split | Parsed; independent format review still required |
+| DTB/DTBO placement and contents | Pending |
+| Partition geometry / PIT | Pending |
+| Kernel build and boot validation | Pending |
+| Device tree, vendor, recovery, and ROM build | Pending |
