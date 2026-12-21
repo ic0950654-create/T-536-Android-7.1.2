@@ -23,6 +23,135 @@ def align(value: int, page: int) -> int:
     return (value + page - 1) // page * page
 
 
+
+def parse_fdt_root_metadata(fdt: bytes) -> dict:
+    """Read Samsung model_info properties from the root FDT node."""
+    if len(fdt) < 40 or fdt[:4] != FDT_MAGIC:
+        raise ValueError("invalid FDT header")
+    (magic, total, off_struct, off_strings, off_mem_rsvmap, version,
+     last_comp_version, boot_cpuid, size_strings, size_struct) = struct.unpack_from(">10I", fdt, 0)
+    if total > len(fdt) or total < 40:
+        raise ValueError("FDT totalsize is outside payload")
+    if version < 16 or last_comp_version > version:
+        raise ValueError("unsupported FDT version fields")
+    struct_end = off_struct + size_struct
+    strings_end = off_strings + size_strings
+    if off_struct < 40 or struct_end > total or off_strings < 40 or strings_end > total:
+        raise ValueError("FDT structure or strings block is out of bounds")
+    if off_mem_rsvmap < 40 or off_mem_rsvmap + 16 > total:
+        raise ValueError("FDT memory reservation map is out of bounds")
+
+    structure = fdt[off_struct:struct_end]
+    strings = fdt[off_strings:strings_end]
+    cursor = 0
+    depth = 0
+    root_props = {}
+    saw_root = False
+
+    def padded4(n):
+        return (n + 3) & ~3
+
+    while cursor + 4 <= len(structure):
+        token = struct.unpack_from(">I", structure, cursor)[0]
+        cursor += 4
+        if token == 1:  # FDT_BEGIN_NODE
+            end = structure.find(b"\\0", cursor)
+            if end < 0:
+                raise ValueError("unterminated FDT node name")
+            node_name = structure[cursor:end]
+            cursor += padded4(end - cursor + 1)
+            depth += 1
+            if depth == 1:
+                if node_name:
+                    raise ValueError("FDT root node name is not empty")
+                saw_root = True
+        elif token == 2:  # FDT_END_NODE
+            depth -= 1
+            if depth < 0:
+                raise ValueError("unbalanced FDT_END_NODE")
+        elif token == 3:  # FDT_PROP
+            if cursor + 8 > len(structure):
+                raise ValueError("truncated FDT property header")
+            length, nameoff = struct.unpack_from(">II", structure, cursor)
+            cursor += 8
+            if cursor + length > len(structure):
+                raise ValueError("FDT property data exceeds structure block")
+            value = structure[cursor:cursor + length]
+            cursor += padded4(length)
+            if nameoff >= len(strings):
+                raise ValueError("FDT property name offset is invalid")
+            name_end = strings.find(b"\\0", nameoff)
+            if name_end < 0:
+                raise ValueError("unterminated FDT property name")
+            if depth == 1:
+                name = strings[nameoff:name_end].decode("ascii", errors="strict")
+                root_props[name] = value
+        elif token == 4:  # FDT_NOP
+            continue
+        elif token == 9:  # FDT_END
+            break
+        else:
+            raise ValueError(f"unknown FDT structure token 0x{token:08x}")
+
+    if not saw_root:
+        raise ValueError("FDT root node is missing")
+
+    def u32(name):
+        value = root_props.get(name)
+        if value is None:
+            return None
+        if len(value) != 4:
+            raise ValueError(f"root property {name} is not one 32-bit cell")
+        return struct.unpack(">I", value)[0]
+
+    def string(name):
+        value = root_props.get(name)
+        if value is None:
+            return None
+        if not value.endswith(b"\\0"):
+            raise ValueError(f"root property {name} is not NUL-terminated")
+        return value[:-1].decode("ascii", errors="strict")
+
+    compatible = root_props.get("compatible")
+    compatible_list = []
+    if compatible is not None:
+        compatible_list = [part.decode("ascii", errors="strict")
+                           for part in compatible.rstrip(b"\\0").split(b"\\0")]
+
+    return {
+        "model_info_chip": u32("model_info-chip"),
+        "model_info_platform": string("model_info-platform"),
+        "model_info_subtype": string("model_info-subtype"),
+        "model_info_hw_rev": u32("model_info-hw_rev"),
+        "model_info_hw_rev_end": u32("model_info-hw_rev_end"),
+        "compatible": compatible_list,
+        "model": string("model"),
+    }
+
+
+def validate_entry_metadata(entry: dict, metadata: dict) -> str:
+    """Cross-check DTBH entry selectors against FDT root model_info values."""
+    platform_codes = {"android": 0x50A6}
+    subtype_codes = {"samsung": 0x217584DA}
+    expected = (
+        metadata["model_info_chip"] == entry["chip"]
+        and metadata["model_info_hw_rev"] == entry["hw_rev"]
+        and metadata["model_info_hw_rev_end"] == entry["hw_rev_end"]
+        and platform_codes.get(metadata["model_info_platform"]) == int(entry["platform"], 16)
+        and subtype_codes.get(metadata["model_info_subtype"]) == int(entry["subtype"], 16)
+    )
+    required = (
+        metadata["model_info_chip"] is not None
+        and metadata["model_info_hw_rev"] is not None
+        and metadata["model_info_hw_rev_end"] is not None
+        and metadata["model_info_platform"] is not None
+        and metadata["model_info_subtype"] is not None
+    )
+    if not required:
+        raise ValueError("FDT root is missing one or more Samsung model_info selector properties")
+    return "PASS" if expected else "FAIL"
+
+
 def inspect(path: Path, page: int) -> dict:
     data = path.read_bytes()
     if len(data) < HEADER.size:
@@ -68,7 +197,9 @@ def inspect(path: Path, page: int) -> dict:
         if fdt_size < 40 or fdt_size > size:
             raise ValueError(f"entry {index}: invalid FDT totalsize {fdt_size} for padded size {size}")
 
-        entries.append({
+        fdt = data[offset:offset + fdt_size]
+        metadata = parse_fdt_root_metadata(fdt)
+        entry = {
             "index": index,
             "chip": chip,
             "platform": f"0x{platform:08x}",
@@ -79,8 +210,11 @@ def inspect(path: Path, page: int) -> dict:
             "padded_size": size,
             "fdt_totalsize": fdt_size,
             "space": f"0x{space:08x}",
-            "fdt_sha256": hashlib.sha256(data[offset:offset + fdt_size]).hexdigest(),
-        })
+            "fdt_sha256": hashlib.sha256(fdt).hexdigest(),
+            "fdt_root_metadata": metadata,
+        }
+        entry["selector_metadata_check"] = validate_entry_metadata(entry, metadata)
+        entries.append(entry)
 
     # Validate that payload offsets are contiguous in table order, as emitted by
     # the inspected dtbtool implementation, and that the block has no truncation.
