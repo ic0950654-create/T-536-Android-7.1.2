@@ -460,3 +460,27 @@ DTBH from boot.img, and does not establish bootloader acceptance.
 No DTBs were compiled and no DTBH block was available for a real run. The
 tool was source-reviewed and its regular-expression escaping corrected;
 execution against actual artifacts remains pending.
+
+
+## Hash-guarded AVG5 DTBH extraction helper added — 2026-12-22
+
+Added `tools/extract_avg5_dtbh.py` for the preserved AVG5 boot image. It
+refuses extraction unless the complete input boot.img SHA-256 equals the
+recorded reference hash and the DTBH header at the recorded offset is
+`DTBH`, version 2, with four entries.
+
+The helper reads the DTBH table and determines the block end from each
+entry's payload offset and padded size. Important correction confirmed
+from the reference C implementation: entry payload offsets are relative
+to the beginning of the DTBH block, not absolute boot-image offsets.
+The extractor therefore adds the recorded boot-image DTBH offset only
+when checking file bounds, and extracts exactly the relative DTBH span.
+
+Usage:
+`python3 tools/extract_avg5_dtbh.py <exact-AVG5-boot.img> <new-output-dtbh.bin>`
+Then run `inspect_samsung_dtbh.py` and the DTB↔DTBH pair validator.
+
+The output path must not already exist. The original boot image is never
+modified. The script does not flash or repack anything. It has not been
+run because the preserved boot.img bytes are not currently available in
+the working session; extraction and all downstream comparisons remain pending.
