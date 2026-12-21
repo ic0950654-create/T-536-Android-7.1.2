@@ -171,3 +171,31 @@ Updated gates:
 | Partition geometry / PIT | Pending |
 | Kernel build and boot validation | Pending |
 | Device tree, vendor, recovery, and ROM build | Pending |
+
+
+## Follow-up: DTB and ramdisk inspection completed — 2026-12-21
+
+A direct local inspection of the downloaded compact AVG5 artifact supersedes the earlier DTB-pending note above:
+
+- The post-ramdisk region begins at offset 16,887,808 with Samsung `DTBH` magic.
+- A 288-byte DTBH header is followed by a 460,800-byte DTB payload.
+- Four bounded FDT blobs were identified for MATISSE10 WIFI KOR OPEN revisions 00, 01, 02, and 03. Their sizes are recorded in `docs/AVG5_BOOT_ANALYSIS.md`.
+- The ramdisk gzip integrity check passed; decompressed size is 5,467,648 bytes.
+- The ramdisk contains stock init scripts, fstab, SELinux policy/context files, and module files. It sets `ro.zygote=zygote32` and uses `init.zygote32.rc`.
+- Stock fstab provides partition *names* but not sizes or offsets. The DTB revision appropriate to the physical tablet is not yet known.
+
+The raw 460,800-byte header value is now corroborated as the DTB payload length in this image. The Samsung DTBH table semantics and bootloader board-revision selection still need validation. Full structured FDT decoding/node-by-node source comparison is pending because a device-tree compiler/libfdt validation has not yet been run.
+
+Updated evidence gates:
+| Gate | Status |
+| --- | --- |
+| AVG5 boot header, kernel and ramdisk split | Parsed and extracted |
+| Samsung DTBH container and four FDT blobs | Located and individually bounded/extracted |
+| Full DTBH table semantics / hardware revision selection | Pending |
+| Ramdisk gzip and file inventory | Verified |
+| Ramdisk init/fstab/SELinux compatibility for Android 7.1.2 | Audit pending |
+| Partition geometry / PIT | Pending |
+| Kernel build and boot validation | Pending |
+| Device tree, vendor, recovery, and ROM build | Pending |
+
+See [AVG5_BOOT_ANALYSIS.md](AVG5_BOOT_ANALYSIS.md) for the detailed findings. These are research results only; no flashable artifact has been produced or tested.
