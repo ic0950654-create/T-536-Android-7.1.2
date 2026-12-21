@@ -248,3 +248,23 @@ See [DTB_REVISION_COMPARISON.md](DTB_REVISION_COMPARISON.md) and [AVG5_BOOT_ANAL
 ## Hardware revision read-only identification plan
 
 Added [HARDWARE_REVISION_READONLY.md](HARDWARE_REVISION_READONLY.md). If Android boots and ADB is already authorized, the root device-tree property `model_info-hw_rev` may be read from `/proc/device-tree` or `/sys/firmware/devicetree/base`. This reports the revision encoded in the selected DTB, not an independent physical-board measurement, so it must be cross-checked. If the tablet cannot boot, keep the revision unknown and use a qualified repair technician / service documentation rather than opening or flashing the device.
+
+
+## Hardware revision read-only result — 2026-12-21
+
+- The user read `/proc/device-tree/model_info-hw_rev` on the booted SM-T536 through the already-authorized ADB shell.
+- `wc -c` returned 4 bytes.
+- `toybox od -An -t u4` returned decimal `50331648` (`0x03000000`). On this little-endian ARM64 device, this corresponds to device-tree big-endian cell bytes `00 00 00 03`.
+- Result: the **currently selected DTB reports rev03** (`model_info-hw_rev = 3`).
+- Qualification: this identifies the revision encoded in the selected DTB, not an independent physical PCB measurement. Treat rev03 as the current DTB selection evidence and cross-check touchscreen/controller or service/PCB markings before final hardware sign-off.
+- No tablet settings, partitions, bootloader, recovery, or firmware were modified. All checks were read-only.
+
+Updated gates:
+| Gate | Status |
+| --- | --- |
+| Running DTB `model_info-hw_rev` property | Read; reports rev03 |
+| Physical PCB revision independently confirmed | Pending |
+| rev03 DTB candidate selection for further porting work | Preferred candidate; not yet build/boot validated |
+| Android 7.1.2 device tree and kernel validation | Pending |
+
+Detailed command/result interpretation: [HARDWARE_REVISION_READONLY.md](HARDWARE_REVISION_READONLY.md).
