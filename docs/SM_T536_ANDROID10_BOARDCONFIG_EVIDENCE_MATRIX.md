@@ -18,7 +18,7 @@ phone/tablet partition sizes, boot offsets, or architecture settings.
 | Device codename | Exact SM-T536 project and stock firmware records | Keep product identity matisse10wifikx |
 | SoC | Exynos 7870 | TARGET_SOC may be exynos7870 after confirming LOS build-system use |
 | Kernel architecture | ARM64 kernel; defconfig enables ARM64 and 32-bit COMPAT/Binder | TARGET_KERNEL_ARCH arm64 is a candidate |
-| Stock userspace | AVG5 is 32-bit ARM (armeabi-v7a, armeabi) | Product must support 32-bit vendor/HAL; primary/secondary architecture not locked |
+| Stock userspace | AVG5 is 32-bit ARM (armeabi-v7a, armeabi); stock zygote is zygote32 | Preserve 32-bit vendor/HAL compatibility; product ABI still needs full audit |
 | CPU | Eight Cortex-A53 cores in exact-device DTS | Hardware supports Cortex-A53; ABI/variant needs build validation |
 | Boot page size | Preserved stock boot image page size 2048 | BOARD_KERNEL_PAGESIZE 2048 is a candidate; full mkbootimg args unverified |
 | Boot format | Legacy v0-style header with Samsung DTBH v2 and four FDT entries | Requires Samsung DTBH-aware packager; generic separated-DT settings not proven equivalent |
@@ -41,39 +41,52 @@ pattern existed, not that it is correct for SM-T536.
 ## Android 10 32-bit userspace assessment (2026-12-21)
 
 The exact AVG5 system audit identifies the shipped Android userspace and
-proprietary graphics modules as 32-bit ARM. The kernel is ARM64 and its
-defconfig already contains 32-bit compatibility/Binder support. These facts
-are compatible: a 64-bit kernel can run a 32-bit Android userspace.
+proprietary graphics modules as 32-bit ARM. The stock init configuration
+uses zygote32. The kernel is ARM64 and its defconfig already contains 32-bit
+compatibility/Binder support. These facts are compatible: a 64-bit kernel
+can run a 32-bit Android userspace.
 
-The LineageOS 17.1 kernel integration logic contains a specific case for
-KERNEL_ARCH=arm64 with TARGET_ARCH=arm: it adds
-CONFIG_ANDROID_BINDER_IPC_32BIT=y to the kernel config. This is useful
-framework evidence for a 32-bit userspace on a 64-bit kernel, not proof that
-the exact SM-T536 kernel build will take this path unchanged.
+The inspected LineageOS 17.1 kernel integration makefile contains an explicit
+case for KERNEL_ARCH=arm64 with TARGET_ARCH=arm: it adds
+CONFIG_ANDROID_BINDER_IPC_32BIT=y to the kernel config. This provides a
+specific framework-supported path for a 32-bit userspace on a 64-bit kernel.
+It is not proof that the exact SM-T536 kernel build will take this path
+unchanged; the actual build integration and resulting .config must be tested.
 
 Two architecture strategies remain distinct:
 
 1. 32-bit primary userspace (TARGET_ARCH=arm) with the ARM64 kernel. This
-   most closely matches the stock userspace and known 32-bit vendor blobs,
-   and the LOS 17.1 kernel integration has an explicit 32-bit Binder path.
-   It may limit 64-bit-only Android apps and requires validation of the
-   complete Android 10 product configuration and all vendor executables.
+   most closely matches the stock zygote and known 32-bit vendor blobs.
+   LOS 17.1 kernel integration has an explicit 32-bit Binder path. It may
+   limit 64-bit-only Android apps and requires validation of the complete
+   Android 10 product configuration and every required vendor executable.
 2. ARM64 primary plus ARM32 secondary userspace. This can support both app
-   ABIs, but it does not automatically make 32-bit-only vendor services,
+   ABIs, but does not automatically make 32-bit-only vendor services,
    graphics HALs, or proprietary dependencies compatible. Binder mode,
    service bitness and every required library/executable must be reconciled.
 
 Provisional engineering preference: test strategy 1 first because the
-verified stock proprietary baseline is 32-bit. Do not activate it yet.
-Do not add FORCE_32_BIT or final ABI variables until the full proprietary
-ELF inventory, Android 10 build-system behavior, and Binder configuration
-are checked together. The CPU's Cortex-A53 capability alone does not decide
-the Android userspace ABI.
+verified stock proprietary baseline and zygote are 32-bit. Do not activate
+it yet. Do not add FORCE_32_BIT or final ABI variables until the full
+proprietary ELF inventory, Android 10 build-system behavior, and Binder
+configuration are checked together. The CPU's Cortex-A53 capability alone
+does not decide the Android userspace ABI.
+
+## Vendor binary inventory completeness
+
+Confirmed examples include ELF32 ARM gralloc and HWC-related stock graphics
+components. The retained system audit also records module/firmware paths,
+but it is not a complete executable-by-executable inventory of every
+proprietary vendor binary, service, ELF dependency, and Android 10 HAL
+interface. In particular, the available summary does not prove that every
+required vendor executable is 32-bit or that all dependencies are present.
+Therefore the 32-bit primary strategy remains a provisional test direction,
+not a finalized ABI decision.
 
 ## Candidate settings: deliberately unresolved
 
 Keep these unset/commented until proven:
-- TARGET_ARCH, TARGET_ARCH_VARIANT, TARGET_CPU_ABI, TARGET_CPU_ABI2, FORCE_32_BIT
+- TARGET_ARCH, TARGET_ARCH_VARIANT, TARGET_CPU_ABI, TARGET_CPU_ABI2
 - TARGET_2ND_ARCH and all secondary ABI variables
 - TARGET_BOARD_PLATFORM, TARGET_BOOTLOADER_BOARD_NAME, TARGET_BOARD_SUFFIX
 - TARGET_USES_64_BIT_BINDER
