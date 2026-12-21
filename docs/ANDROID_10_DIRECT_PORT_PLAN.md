@@ -16,6 +16,10 @@ The project target is now **Android 10 directly**, not an Android 7.1.2 → 8.1 
 
 The repository name `T-536-Android-7.1.2` is retained for now to avoid changing repository identity without permission. Its active development target is Android 10.
 
+## Android 10 reference study
+
+The first system-first compatibility study is recorded in `docs/ANDROID_10_SYSTEM_FIRST_COMPATIBILITY.md`. It examines a LineageOS 17.1 Exynos 7870 reference device (SM-T585) only for reusable architecture patterns. Its board values, boot parameters, partition sizes, init/fstab, Wi-Fi paths and vendor blobs are explicitly not transferable to SM-T536.
+
 ## User clarification: system-first Android 10 upgrade
 
 The immediate implementation strategy is to bring up the Android 10 system first while preserving the existing SM-T536 kernel, device drivers, and hardware configuration wherever technically possible.
