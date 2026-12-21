@@ -316,3 +316,11 @@ Updated gates:
 | dtc compile and source round-trip | Pending |
 | Vendor pinctrl driver semantics for plural property | Pending |
 | Android 7.1.2 SELinux policy and enforcement port | Pending |
+
+
+### Pinctrl binding inconsistency found
+
+- The stock rev03 DTB and source both contain `samsung,pins-function` (plural) in the accelerometer interrupt pinctrl node.
+- The pinned Samsung pinctrl driver source reads `samsung,pin-function` (singular), and no parser for the plural spelling was found in that driver.
+- Status: unresolved stock DTS/driver inconsistency. Do not call it harmless and do not silently edit it. Trace the exact parser path and stock boot logs before deciding whether a port-side correction is justified.
+- Details: [REV03_KERNEL_DTS_AUDIT.md](REV03_KERNEL_DTS_AUDIT.md).
