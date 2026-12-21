@@ -5,15 +5,16 @@
 TARGET_BOOTLOADER_BOARD_NAME := matisse10wifikx
 TARGET_BOARD_PLATFORM := exynos7870
 
-# Architecture is intentionally not declared here.
-# Verify stock ro.product.cpu.abi, ro.product.cpu.abilist,
-# vendor library ELF class, and kernel/userspace compatibility first.
+# The exact AVG5 system image is 32-bit ARM userspace.
+# Final Android 10 primary/secondary ABI settings still require vendor,
+# kernel and framework compatibility checks before being enabled.
 
 # Boot image header, page size, base, offsets, cmdline, DTB handling,
 # partition sizes, filesystem types, and recovery properties are UNKNOWN.
 # Obtain these from the exact SM-T536 stock firmware before setting them.
 
-# Kernel source candidate is documented in docs/KERNEL_AUDIT.md.
-# It is not build-verified or confirmed compatible with Android 7.1.2.
+# The pinned stock-era kernel source/defconfig baseline compiled successfully.
+# Android 10 kernel adaptation, module ABI and boot compatibility are unverified.
+# See docs/KERNEL_AUDIT.md and docs/ANDROID_10_DIRECT_PORT_PLAN.md.
 
 # No flashable image can be produced from this template.
