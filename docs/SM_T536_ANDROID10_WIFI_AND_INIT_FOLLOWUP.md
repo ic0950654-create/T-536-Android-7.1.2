@@ -73,3 +73,99 @@ The same kernel tree contains the generic upstream ath6kl source directory, but 
 The likely firmware-name consumer is the proprietary qca_cld_wlan.ko found in the stock system image. The preserved audit artifact is a text inventory only and does not contain the module binary, so its embedded firmware strings, module aliases and dependencies cannot be extracted in this pass. Do not guess firmware names or create symlinks until that binary or exact matching vendor source is available.
 
 Conclusion: firmware assets are present, but exact runtime request mapping is unresolved. Next evidence needed is the raw AVG5 qca_cld_wlan.ko binary (or matching source/build metadata) and exact module load log/metadata already preserved, if any. No new device command is requested.
+
+## USB gadget and Wi-Fi Android 10 integration cross-check — 2026-12-21
+
+### USB gadget: kernel evidence is decisive for the current baseline
+
+The pinned SM-T536 kernel defconfig
+(`moooonje/matisse10wifikx_kernel:primary`,
+`arch/arm64/configs/matisse10wifi_00_defconfig`) contains:
+
+- `CONFIG_USB_GADGET=y`
+- `CONFIG_USB_ANDROID_SAMSUNG_COMPOSITE=y`
+- `CONFIG_USB_ANDROID_SAMSUNG_MTP=y`
+- `# CONFIG_USB_CONFIGFS is not set`
+- `# CONFIG_USB_FUNCTIONFS is not set`
+
+The kernel's `drivers/usb/gadget/Kconfig` has both the configfs and
+Samsung legacy composite options, so this is not merely a naming guess:
+the checked defconfig selects the Samsung legacy gadget stack and
+explicitly disables configfs and FunctionFS.
+
+Both the exact-device SM-T536 LineageOS 22.1 tree and the related
+SM-T580 LineageOS 17.1 reference set
+`TARGET_USES_LEGACY_ADB_INTERFACE := true`. The T580 reference also
+uses the old `/sys/class/android_usb/android0` control interface in
+its USB init fragment. This is consistent with the current kernel
+configuration, but it does not by itself prove all Android 10 USB
+functions work on the T536.
+
+**Decision:** Do not switch the current kernel to configfs or import the
+default configfs-based Android 10 USB init flow. Keep the legacy Samsung
+gadget path as the working hypothesis. Before enabling it, map each
+required Android 10 function (ADB, MTP, PTP and optional tethering) to
+the Samsung composite driver's actually compiled functions and the
+matching init/property interface. The kernel config currently shows MTP
+support, but the full function list and runtime behavior still need
+source-level and build validation.
+
+### Wi-Fi: exact-device newer-tree interface evidence
+
+The exact-device SM-T536 newer tree's BoardConfig declares:
+
+- `BOARD_WLAN_DEVICE := qcwcn`
+- NL80211 for hostapd and wpa_supplicant
+- `lib_driver_cmd_qcwcn` private libraries
+- `WIFI_DRIVER_MODULE_NAME := wlan`
+- `WIFI_DRIVER_MODULE_PATH := /vendor/lib/modules/wlan.ko`
+- `WPA_SUPPLICANT_VERSION := VER_0_8_X`
+- unified supplicant HIDL service entry enabled
+
+Its device package list includes wpa_supplicant and its configuration
+overlays. The related SM-T580 LOS17.1 tree uses the same broad qcwcn /
+NL80211 / private command-library arrangement and declares a vendor
+`wlan.ko` module path. Its init fragment creates
+`/data/vendor/wifi` paths, copies the supplicant configuration there,
+declares a HIDL wpa_supplicant service and starts a `macloader` helper.
+
+These findings establish an Android 10-era Qualcomm WLAN userspace
+integration pattern, not that its kernel module or blobs are compatible
+with SM-T536.
+
+### Cross-check against the stock AVG5 evidence and pinned kernel
+
+The stock AVG5 system audit found a 32-bit ARM
+`libbt-vendor.so` and a 64-bit AArch64
+`lib/modules/qca_cld/qca_cld_wlan.ko`. The module vermagic was
+`3.18.14-11698733 SMP preempt mod_unload modversions aarch64`.
+
+The pinned T536 kernel defconfig has `CONFIG_CNSS_SDIO=m` and
+`CONFIG_WCNSS_MEM_PRE_ALLOC=y`; its source contains the CNSS SDIO
+transport code. However, the pinned source tree does not contain the
+Qualcomm CLD WLAN driver source needed to rebuild the stock module.
+The generated kernel image's release string also differs from the stock
+module vermagic. Therefore, the stock module cannot be assumed loadable
+with the current kernel build.
+
+**Decision:** Keep the Android 10 WLAN service and module packaging
+unresolved. Do not assume that the newer-tree `wlan.ko` is the same
+binary as the stock `qca_cld_wlan.ko`; do not rename one to the other;
+do not hard-code an `insmod` action. The next acceptance evidence must
+identify the exact module ELF, source/build provenance, firmware/config
+files, kernel vermagic and HAL/private-library ABI as one consistent set.
+
+### Updated blockers
+
+1. **USB:** legacy Samsung composite is selected; configfs is disabled.
+   Legacy USB integration is the candidate, but Android 10 function
+   mapping and runtime validation remain open.
+2. **Wi-Fi:** qcwcn/NL80211 Android 10 userspace pattern is identified,
+   but the matching T536 kernel WLAN module and vendor dependency set
+   are not yet proven.
+3. **Bluetooth:** separate from WLAN; QCA Bluetooth UART/rfkill and
+   service ownership still require their own verified mapping.
+
+No kernel source or tracked defconfig was changed. No active device-tree
+configuration was enabled. No ROM image was built and no tablet-side
+operation was performed.
