@@ -82,3 +82,12 @@ Also unresolved:
 ## Safety status
 
 This is static analysis only. No ROM, Android 10 kernel, recovery or boot image was built by this audit. No tablet partition, bootloader, recovery or firmware was modified. The project remains **not flashable**.
+
+
+## Follow-up command-path audit queued
+
+After the first audit, workflow coverage was improved in commit `3b808d0603a90d59d6e3e14bf705c3d03f6a6ef7`:
+- Search the full `arch/arm64/boot/dts` tree (the first report's narrower `.../dts/exynos` path missed the common DTSI).
+- Include defined dynamic symbols and ARM disassembly around `ioctl` call sites in the exact AVG5 `libion.so` and `gralloc.exynos5.so`.
+
+Follow-up run: `50800696713` (run 2; in progress at the time of this update). Its artifact must be reviewed before claiming the proprietary ioctl command usage is known.
