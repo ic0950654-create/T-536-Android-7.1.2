@@ -82,3 +82,10 @@ No binary from APF4 was imported into the Android 10 tree, no proprietary file w
 ## Decision
 
 Use APF4 only as an exact-model reference source. Do not treat APF4 as AVG5, do not copy its WLAN firmware or init file into the target tree, and do not infer PIT sizes from boot/recovery file sizes.
+
+
+## WLAN config file content check — follow-up
+
+The APF4 `system/etc/firmware/wlan/qcom_cfg.ini` was fetched as base64 because the GitHub connector could not decode the file response as UTF-8. Its decoded visible text contains static example values for multiple interface MAC addresses and a SoftAP MAC address (for example, `Intf0MacAddress`, `Intf1MacAddress`, `Intf2MacAddress`, `Intf3MacAddress`, and `gAPMacAddr`). These are configuration defaults, not verified per-device MAC identity. Do not reuse them in a T536 Android 10 build. The file also contains numerous WLAN tuning parameters; those must not be copied blindly because the APF4 driver/firmware pairing and target board calibration have not been validated.
+
+The APF4 `WCNSS_cfg.dat` was inventoried but not decoded or validated. No WLAN firmware or boarddata payload has been imported.
