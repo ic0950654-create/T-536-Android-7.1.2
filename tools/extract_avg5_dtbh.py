@@ -75,11 +75,11 @@ def main() -> int:
         if size == 0 or size % page:
             print(f"FAIL: entry {index} has invalid padded size {size}", file=sys.stderr)
             return 1
-        if payload_offset % page or payload_offset < offset + page:
+        if payload_offset % page or payload_offset < page:
             print(f"FAIL: entry {index} has invalid payload offset {payload_offset}", file=sys.stderr)
             return 1
         end = payload_offset + size
-        if end > len(data):
+        if offset + end > len(data):
             print(f"FAIL: entry {index} extends beyond boot image", file=sys.stderr)
             return 1
         entries.append((payload_offset, end, chip, platform, subtype,
@@ -88,7 +88,7 @@ def main() -> int:
     start = offset
     end = max(item[1] for item in entries)
     ordered = sorted(entries, key=lambda item: item[0])
-    cursor = offset + page
+    cursor = page
     for index, item in enumerate(ordered):
         if item[0] != cursor:
             print(f"FAIL: non-contiguous payload region before sorted entry {index}",
@@ -99,7 +99,7 @@ def main() -> int:
         print("FAIL: inconsistent DTBH end calculation", file=sys.stderr)
         return 1
 
-    block = data[start:end]
+    block = data[start:start + end]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(block)
     print(f"PASS extracted {len(block)} bytes")
