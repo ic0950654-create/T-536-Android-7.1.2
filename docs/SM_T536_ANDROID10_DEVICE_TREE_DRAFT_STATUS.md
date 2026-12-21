@@ -206,3 +206,28 @@ recovery fragment contents need a fresh line-by-line review from the
 preserved AVG5 artifact; the old extraction directory was not present in the
 current working container, so this pass records only verified handoff facts.
 No Android 10 ramdisk/boot image was generated and no device was modified.
+
+
+## Fresh AVG5 init line audit completed (2026-12-21)
+
+Re-downloaded preserved artifact `17421315347`, decompressed
+`stock-ramdisk.img`, and inspected the CPIO archive and device init fragments.
+Detailed report: `docs/SM_T536_ANDROID10_AVG5_INIT_LINE_AUDIT.md`.
+
+New findings:
+- Main device init imports USB, baseband, Wi-Fi, factory and recovery-related
+  rc files; the factory and remove-recovery filenames are not present in the
+  54-entry ramdisk archive and remain unresolved.
+- Baseband rc references a RADIO partition and `/sbin/cbd`; hold until PIT/AP
+  evidence confirms hardware/partition on this Wi-Fi model.
+- Wi-Fi rc inserts `cnss_sdio.ko` and defines legacy supplicant/DHCP/test
+  services, but earlier `ar6k_wlan` / `0271:0701` evidence remains unresolved.
+- USB rc uses legacy `/sys/class/android_usb/android0` gadget controls;
+  redesign for Android 10 after checking kernel configfs/function support.
+- Main Samsung rc contains fixed sensor IIO paths, panel/touch/GPS/camera
+  sysfs permissions, legacy partition mounts and Samsung services. Port
+  selectively only after kernel, partition and SELinux validation.
+
+The earlier preliminary audit's statement that a fresh extraction was still
+needed is superseded by this new line audit. No init fragment was activated,
+no boot image was generated, and the tablet was not modified.
