@@ -84,3 +84,90 @@ This document is a research map only. It does not activate any init service,
 copy proprietary files into an Android 10 tree, change kernel config, or
 create a flashable image. No Android build was run and no device partition,
 bootloader, recovery, firmware or user data was changed.
+
+
+## Exact AVG5 audio/sensors/Bluetooth ELF inventory update (2026-12-21)
+
+The latest preserved exact-device system audit artifact
+`sm-t536-avg5-system-audit` (artifact ID `17438534170`) was inspected.
+It reports the AVG5 system image SHA-256 as
+`ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0`.
+The artifact contains paths, SHA256 hashes and ELF metadata only; it does
+not redistribute proprietary binaries.
+
+### Audio
+
+Exact stock module:
+- `/system/lib/hw/audio.primary.universal7870.so`
+- ELF32 ARM EABI5; SONAME `audio.primary.universal7870.so`
+- SHA-256 `556661600b9ac2dcf19820e3f22fd3f60df26625744cc6911b8fc1b01466924b`
+- Direct NEEDED libraries include `libtinyalsa.so`, `libtinycompress.so`,
+  `libaudioutils.so`, `libaudioroute.so`, `libaudio-ril.so`,
+  `libsecril-client.so`, Samsung post/pre-processing libraries and NXP
+  preprocessing.
+- `/system/lib/hw/audio_policy.default.so` is also ELF32 ARM;
+  SHA-256 `f3f867984cfb46c8d940fb9d1999b8a454f46c54613067726961fafa6f50a30b`.
+- Legacy policy/effect configuration files exist:
+  `/system/etc/audio_policy.conf` and
+  `/system/etc/audio_effects.conf`.
+
+Interpretation: this is a Samsung/Exynos 7870 legacy audio HAL stack with
+nontrivial vendor dependencies. Presence and ELF metadata do not prove it
+can run against Android 10 audio HIDL/framework interfaces. The
+`libaudio-ril.so` dependency is a dependency clue only, not proof of cellular
+hardware in this Wi-Fi model. Audio policy and mixer/control routing still
+need source/config inspection and Android 10 compatibility analysis.
+
+### Sensors
+
+Exact stock module:
+- `/system/lib/hw/sensors.universal7870.so`
+- ELF32 ARM EABI5; SONAME `sensors.universal7870.so`
+- SHA-256 `f65c5c534520cd49ef016f8a28013d0dd05f10eeb7eb9e1bfe31a660b6b617e0`
+- Direct NEEDED libraries: liblog, libcutils, libdl, libutils, libc++,
+  libc and libm.
+
+Interpretation: a device-specific Exynos 7870 sensors module is present.
+This does not reveal its complete sensor list, sysfs/input nodes, calibration
+files or Android 10 service interface. Match it to the previously audited
+sensor/IIO permissions and exact kernel nodes before considering reuse.
+
+### Bluetooth
+
+Exact stock modules:
+- `/system/lib/hw/bluetooth.default.so`
+- ELF32 ARM EABI5; SHA-256
+  `a8e5362cdb137904fb931e9a6a92ede85441cf0a21873f15e35d2c4269b09d40`
+- Direct NEEDED includes libpower, libbt-iopdb, libedmnativehelper and
+  Samsung native-feature support.
+- `/system/lib/libbt-vendor.so`
+- ELF32 ARM EABI5; SHA-256
+  `df47c3038434206fae37a4bc6239f396f3c1b9462039d2a0936cee4e531529c4`
+- Direct NEEDED includes libcutils, liblog, libc++, libdl, libc and libm.
+
+Interpretation: the stock image has a legacy Bluetooth HAL module plus a
+vendor library. This establishes the stock userspace path, but not the
+controller chip, transport, firmware protocol or Android 10 HIDL
+compatibility. Do not assume that the stock legacy HAL can simply be
+registered as an Android 10 Bluetooth service.
+
+### Power and GPS cross-check
+
+The audit also identifies `power.exynos5.so` (ELF32 ARM, SHA-256
+`f792385a8dd6c866cbd1ef8f7e0ecce0a903c066aa20f440809d5b898b9f6fe3`)
+and `gps.default.so` (ELF32 ARM, SHA-256
+`346472f6ea0118bb5f4eed243337003b49cf7bc19d436a73df02513474eea5b4`).
+The GPS module SONAME is `gps.samsungT0EVOLightandroid.so`; it is not
+evidence by itself that GPS hardware is populated or functional.
+
+### ABI and packaging implications
+
+The candidate device-specific audio, sensors, Bluetooth, power and GPS
+modules found in this audit are ELF32 ARM. The candidate dependency-path
+inventory did not list matching `/system/lib64/hw` copies of these
+device-specific modules. This supports continuing the provisional
+32-bit-primary-userspace investigation, but it is not a complete system-wide
+ABI inventory and does not settle Android 10 VNDK/vendor placement.
+
+No proprietary binary was copied into a device tree, no service or manifest
+was enabled, and no Android 10 runtime compatibility test was performed.
