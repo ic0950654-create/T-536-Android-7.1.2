@@ -63,3 +63,35 @@ Before choosing a DTB for any test:
 The four AVG5 DTBs strongly correspond to the four exact-device Korean board DTS variants in the collected kernel source. The most important confirmed difference is the touchscreen-controller change between rev00 (Atmel) and rev01–03 (STM FTS), alongside many pinctrl/GPIO changes.
 
 This substantially improves the board-revision understanding, but it does **not** identify which revision the user's physical tablet uses, validate the complete DTBH selection logic, or prove Android 7.1.2 compatibility. No kernel was built and no tablet was flashed.
+
+
+## Correction: exact DTBH record table decoded from AVG5
+
+A byte-level re-check of the original AVG5 `boot.img` at the DTB payload start corrected an earlier offset interpretation. The DTBH container begins at image offset `16,887,808`; the DTB area size recorded in the Android boot header is `460,800` bytes. The DTBH table itself occupies the first 2,048 bytes of that area (the earlier note describing a 288-byte DTBH header was incorrect).
+
+Decoded little-endian DTBH fields:
+
+- Magic: `DTBH`
+- Version: `2`
+- Record count: `4`
+- Each record: 8 × 32-bit words
+- Platform code: `0x50a6`
+- Subtype code: `0x217584da`
+- Chip code: `7870` (Exynos7870)
+- Record delimiter/space field: `0x20`
+- Table is padded to 2,048 bytes; DTB records are each allocated 114,688 bytes (56 × 2,048).
+
+| Record | Chip | Platform | Subtype | HW rev start | HW rev end | DTB offset in DTBH area | Allocated size |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 7870 | 0x50a6 | 0x217584da | 0 | 0 | 2,048 | 114,688 |
+| 1 | 7870 | 0x50a6 | 0x217584da | 1 | 1 | 116,736 | 114,688 |
+| 2 | 7870 | 0x50a6 | 0x217584da | 2 | 2 | 231,424 | 114,688 |
+| 3 | 7870 | 0x50a6 | 0x217584da | 3 | 255 | 346,112 | 114,688 |
+
+Each record's FDT begins exactly at its declared offset. Its FDT `totalsize` is smaller than the allocated record area; the remainder is page padding. The 288 bytes after the boot-header-declared 460,800-byte DTBH area begin with `SEANDROIDENFORCE`; they are outside the DTBH table and are not part of its header.
+
+This directly verifies that the stock image packages the four revision ranges in DTBH metadata. It does **not** independently prove the precise S-BOOT matching algorithm or reveal the physical unit's revision. The record ranges are strong evidence of intended matching, not a reason to flash a guessed DTB.
+
+## Corrected DTB offsets
+
+The FDT offsets within the DTBH area are `2,048`, `116,736`, `231,424`, and `346,112`. Earlier provisional offsets in this document (1,760 / 116,448 / 231,136 / 345,824) were incorrect and are superseded by the table above.
