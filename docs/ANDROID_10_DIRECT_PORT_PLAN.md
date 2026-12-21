@@ -407,3 +407,14 @@ The detailed report `docs/EXYNOS_ION_RESERVED_MEMORY_AUDIT.md` was corrected to 
 - The unselected `exynos_ion_v2.c` does register `exynos5433-ion,` names including `mfc_fw` and `mfc_nfw`.
 - Therefore the source/config combination contains a concrete ION reserved-memory binding mismatch candidate. The exact stock rev03 FDT has already been parsed and confirms the two unmatched MFC nodes; what remains unknown is whether stock/Android 10 userspace requests these heaps and whether probe/heap behavior creates a functional dependency.
 - No kernel source/config was changed. Do not switch Makefile branches or alter DT compatibles until userspace heap masks/call paths and the relevant MFC dependencies are understood.
+
+
+## ION reserved-memory core/probe semantics clarified — 2026-12-21
+
+Read-only inspection of the pinned kernel's `drivers/of/of_reserved_mem.c` and `drivers/staging/android/ion/exynos/exynos_ion.c` clarified the existing rev03 result:
+- Generic reserved-memory processing saves/reserves the FDT ranges independently of vendor-specific callbacks.
+- Only matching `RESERVEDMEM_OF_DECLARE` callbacks populate Exynos ION heap metadata.
+- The selected Exynos ION driver starts with one system heap; the six matching rev03 Exynos8890 nodes add six reserved heaps. The two unmatched MFC nodes remain generic reserved ranges but are not registered as ION heaps by this source path.
+- The ION platform probe creates and populates the system + matching heaps, but successful runtime probe is not established by static source inspection.
+
+This does not establish a display failure. Remaining work is to map actual stock/Android 10 allocation heap IDs/masks and determine whether MFC heaps are requested by required media or display paths. No source code or tablet setting was modified.
