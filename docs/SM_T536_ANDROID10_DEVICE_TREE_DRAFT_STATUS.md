@@ -5,104 +5,83 @@ Target: SM-T536 / matisse10wifikx / Exynos 7870 / AVG5
 
 ## Draft created
 
-The following research-only templates have been added under
-`device/samsung/matisse10wifikx/`:
-
+Research-only templates under `device/samsung/matisse10wifikx/`:
 - `init.matisse10wifikx.rc.template`
 - `fstab.samsungexynos7870.template`
 - `sepolicy/README.md`
 - `overlay/README.md`
 
-Existing BoardConfig, product and proprietary-file templates remain unchanged
-in their conservative state.
+The BoardConfig, product and proprietary-file templates remain conservative.
+Nothing in this directory is an active build configuration.
 
-## Verified values safe to identify
+## Verified device facts
 
-- Product/device identity: SM-T536 / matisse10wifikx.
-- Platform family: Exynos 7870.
-- Stock userspace: 32-bit ARM; stock zygote is zygote32.
-- Stock fstab partition labels: SYSTEM, CACHE, USERDATA, EFS, HIDDEN under
-  /dev/block/platform/13540000.dwmmc0/by-name/.
-- Existing stock-era kernel baseline: Linux 3.18.14.
-- Preserved boot image uses legacy Android boot header and Samsung DTBH with
+- Product/device: SM-T536 / matisse10wifikx; SoC family Exynos 7870.
+- Stock userspace is 32-bit ARM and stock zygote is zygote32.
+- Stock kernel baseline: Linux 3.18.14.
+- Preserved boot image is legacy Android boot format with Samsung DTBH and
   four candidate FDT entries.
+- Exact stock block namespace:
+  `/dev/block/platform/13540000.dwmmc0/by-name/`.
+- Exact stock fstab labels/mounts: SYSTEM->/system, CACHE->/cache,
+  USERDATA->/data, EFS->/efs, HIDDEN->/preload.
+- Stock Wi-Fi init loads `/lib/modules/cnss_sdio.ko` and sets wlan0.
 
-## Deliberately not guessed
+## Exact AVG5 ramdisk inspection
 
-- Boot/recovery partition sizes, PIT offsets and image capacities.
-- Active fstab block-device paths, filesystem types and mount flags.
-- AVB/vbmeta and userdata encryption configuration.
-- Primary/secondary ABI and binder width.
-- Kernel command line and boot image build recipe.
-- Exact module load order, firmware paths and Wi-Fi HAL implementation.
-- HWC/gralloc/Mali service configuration.
-- SELinux policy rules and enforcing readiness.
-- Physical board revision selection and DTB matching.
+The preserved GitHub Actions artifact `sm-t536-avg5-boot-preserved` (ID
+`17421315347`) was downloaded and inspected; no firmware re-extraction was
+needed. `stock-ramdisk.img` is gzip-compressed (2,706,141 bytes), expands to
+5,467,648 bytes and contains a newc CPIO archive.
+
+### Fstab
+
+The exact stock entries and flags are recorded, commented, in
+`fstab.samsungexynos7870.template`. Stock flags include:
+- SYSTEM: ext4, ro, errors=panic; wait,verify
+- CACHE: ext4; wait,check
+- USERDATA: ext4; wait,check,encryptable=footer
+- EFS: ext4, defaults,rw; wait
+- HIDDEN: ext4, voldmanaged=preload:auto
+- SD and USB removable-storage device paths are also recorded there.
+
+These are Android 6.0.1 stock definitions only. They do not prove PIT sizes,
+offsets, Android 10 first-stage mount suitability, AVB design or Android 10
+encryption compatibility.
+
+### Init
+
+- `init.samsungexynos7870.rc` imports USB, baseband and Wi-Fi init files.
+- `init.wifi.rc` creates Wi-Fi data directories, loads
+  `/lib/modules/cnss_sdio.ko` on boot and sets `wifi.interface=wlan0`.
+- Stock wpa_supplicant and P2P supplicant are disabled oneshot services using
+  nl80211; Android 10 service ownership must be reconciled.
+- Device init has extensive Exynos devfreq/CPU sysfs permissions, Bluetooth
+  UART/rfkill permissions, sensor/IIO permissions and EFS actions.
+  Revalidate individually with Android 10 kernel nodes and SELinux.
+- Do not copy the full Android 6 init.rc into Android 10.
+
+## Still unknown / not verified
+
+- PIT partition sizes, offsets, image capacity and full boot/recovery layout.
+- Android 10 first-stage mount and verified-boot/AVB strategy.
+- Android 10 userdata encryption and recovery compatibility.
+- Android 10 primary/secondary ABI and binder architecture.
+- Final kernel command line and boot image build recipe.
+- Exact WLAN module/vendor HAL runtime pairing and all firmware dependencies.
+- HWC/gralloc/Mali runtime compatibility.
+- SELinux policy and enforcing readiness.
+- Physical PCB revision and correct DTB selection.
 
 ## Build status
 
-NOT BUILDABLE. These files are documentation/templates only. They must not be
-renamed into active Android build files or included in a flashable package.
+NOT BUILDABLE. These files are research templates only. No flashable image
+exists; no tablet partition, bootloader, recovery or firmware was modified.
 
-## Next gates
+## Next work gates
 
-1. Read exact AVG5 init/fstab contents from the preserved artifact.
-2. Parse PIT and establish partition geometry.
-3. Complete vendor/HAL and ELF ABI dependency mapping.
-4. Decide 32-bit Android 10 build architecture from actual framework and kernel
-   support.
-5. Implement verified init/fstab/sepolicy and product configuration.
-6. Run a clean LineageOS 17.1 host build and validate images before any device
-   test.
-
-No tablet partition, bootloader, recovery or firmware has been modified.
-
-
-## Exact AVG5 ramdisk review completed (2026-12-21)
-
-The preserved Actions artifact `sm-t536-avg5-boot-preserved` (artifact ID
-`17421315347`) was downloaded and inspected; no firmware re-extraction was
-needed. Its `stock-ramdisk.img` is gzip-compressed (2,706,141 bytes), expands
-to 5,467,648 bytes and contains a newc CPIO archive.
-
-### Exact stock fstab findings
-
-The actual `fstab.samsungexynos7870` defines:
-- SYSTEM -> /system, ext4, read-only, wait + verify.
-- CACHE -> /cache, ext4, wait + check.
-- USERDATA -> /data, ext4, wait + check + encryptable=footer.
-- EFS -> /efs, ext4, wait.
-- HIDDEN -> /preload, ext4, vold-managed.
-- SD card path under dwmmc2; USB path under the Exynos DWC3/xHCI tree.
-
-All four named internal partitions use
-`/dev/block/platform/13540000.dwmmc0/by-name/`.
-These are confirmed Android 6.0.1 stock values only. They do not prove PIT
-sizes, offsets, Android 10 first-stage mount suitability, AVB design, or
-Android 10 encryption compatibility.
-
-### Exact stock init findings
-
-- Stock `default.prop` sets `ro.zygote=zygote32`.
-- `init.samsungexynos7870.rc` imports USB, baseband and Wi-Fi init files.
-- Stock Wi-Fi init creates the expected data directories, loads
-  `/lib/modules/cnss_sdio.ko` on boot and sets `wlan0`.
-- Stock wpa_supplicant and P2P supplicant are disabled oneshot init services
-  using nl80211.
-- Device-specific init contains extensive Exynos devfreq/CPU sysfs permissions,
-  Bluetooth UART/rfkill permissions, sensor/IIO permissions and EFS actions.
-  These must be selectively ported and SELinux-labeled, not bulk-copied.
-- Stock init.rc includes compatibility imports and Android 6-era cgroup,
-  storage and mount setup. Do not copy the entire file into Android 10.
-
-### Next unresolved items
-
-1. Confirm the exact PIT partition geometry and boot/recovery image limits.
-2. Establish Android 10 first-stage mount and verified-boot strategy for this
-   legacy Samsung boot image.
-3. Verify exact Android 10 32-bit build target and vendor/HAL ABI.
-4. Port only necessary init actions and build enforcing SELinux policy.
-5. Complete vendor/HAL compatibility and host build validation.
-
-The new init/fstab files remain templates, not active build inputs. No
-flashable image exists and no tablet partition has been modified.
+1. Parse exact PIT and establish partition geometry/image limits.
+2. Establish Android 10 first-stage mount and boot/AVB strategy.
+3. Verify Android 10 32-bit build architecture and vendor/HAL ABI.
+4. Port necessary init actions and build enforcing SELinux policy.
+5. Complete vendor/HAL compatibility, then attempt a clean host build.
