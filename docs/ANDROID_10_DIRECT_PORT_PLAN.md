@@ -332,3 +332,24 @@ Confirmed from the exact AVG5 image and pinned device kernel source:
 Interpretation: this is positive static evidence that the stock 32-bit graphics stack has a plausible legacy ION kernel path on the ARM64 device kernel. It is not a runtime compatibility result. We still need to identify the actual ioctl commands used inside proprietary libion/gralloc/Mali, verify heap masks and reserved-memory definitions against the exact rev03 FDT, and prove Android 10 allocator/mapper and Mali/HWC integration.
 
 The audit workflow was then corrected to search the complete DTS directory and to add text-only ARM disassembly around libion/gralloc ioctl call sites. The follow-up workflow run must be checked before claiming those command paths are resolved. No ROM was built or flashed; the tablet remains unchanged.
+
+
+## Exact 32-bit ION compat follow-up completed — 2026-12-21
+
+The second focused static audit completed successfully:
+- Workflow run: `50800696713` (success).
+- Artifact: `sm-t536-graphics-ion-bridge-audit`, ID `17437678004`.
+- Detailed follow-up: `docs/GRAPHICS_ION_COMPAT_FOLLOWUP.md`.
+
+Direct inspection of the pinned kernel's `drivers/staging/android/ion/compat_ion.c` confirms:
+- Explicit 32-bit structure conversion exists for ION allocation, free, custom and preload allocation.
+- Share, map, import and full-sync commands are forwarded to the native ION ioctl using `compat_ptr(arg)`.
+- `ION_IOC_SYNC_PARTIAL` is not explicitly handled by the compat switch; unknown commands return `-ENOIOCTLCMD`. This is a potential blocker if a required stock userspace path calls it.
+- The exact stock HWC object imports `ion_sync_fd_partial`, but a dynamic import alone does not prove the function is called on the normal display path. Its call graph still needs mapping.
+- The Exynos ION device's custom ioctl callback remains a separate concern; the source inspection found a NULL callback, so do not assume device-specific custom commands work.
+
+The audit also corrected an earlier summary: the pinned compat source does contain a `COMPAT_ION_IOC_PRELOAD_ALLOC` conversion and dispatch case.
+
+Assessment: kernel-side 32-bit ION support is plausible for the stock graphics stack, but partial-sync use, exact call-site mapping, heap masks/reserved-memory layout, Android 10 allocator/mapper integration, and runtime behavior remain unresolved. This is not a runtime test and does not establish graphics compatibility.
+
+No Android 10 ROM, boot image or recovery was built. No tablet-side operation or flashing occurred; the tablet remains unchanged.
