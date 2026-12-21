@@ -677,3 +677,8 @@ References: Samsung `https://doc.samsungmobile.com/SM-T536/000191170327/kor.html
 - Related SM-T580 LineageOS 17.1 Exynos7870 device tree declares Keymaster HIDL 3.0 and packages android.hardware.keymaster@3.0-impl/service.
 - Newer exact SM-T536 device tree independently declares Keymaster HIDL 3.0 and packages the same 3.0 service pair.
 - This narrows the Android 10 candidate service interface, but does not prove AVG5's legacy Keymaster/TrustZone binaries or trusted applications can back it. Gatekeeper and FDE/FBE compatibility remain separate unresolved items. No APF4 security payload was copied; Stage 4 remains blocked.
+### Keymaster/Gatekeeper source-tree detail — 2026-12-21
+
+- Exact-device newer tree packages Keymaster HIDL 3.0 implementation/service and declares the 3.0 interface. Its SELinux tree contains hal_keymaster_default and gatekeeperd policy files.
+- The inspected exact-device proprietary-files.txt has no entries whose filenames mention keymaster, gatekeeper, secure_storage, TrustZone or TEE; this is not proof that no secure-world dependency exists, only that the inspected extraction manifest does not enumerate one under those names.
+- Gatekeeper's hardware implementation and the Keymaster 3.0 backing/TEE chain are not traced. APF4 security binaries remain reference-only; no payload reuse is approved.
