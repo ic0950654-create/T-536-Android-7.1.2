@@ -466,3 +466,12 @@ The exact AVG5 image's word at byte offset 40 is 460,800. A fresh read confirms 
 A same-SoC Exynos 7870 DTBH generator reference and the generic LineageOS Samsung DTBH implementation both use the observed v2 record shape, platform/subtype codes, 0x20 entry delimiter, 2,048-byte page padding and DTB payload layout. These are format references only, not proof of the exact source revision used for AVG5. Generic LineageOS boot rules append a 16-byte SEANDROIDENFORCE marker, while AVG5 contains a 288-byte suffix with additional opaque bytes; the target suffix must not be simplified based on that generic rule.
 
 Latest synthetic parser CI run 50922380138 passed. Stage 4 remains blocked before full ROM build; Stage 5 remains not started.
+
+
+## Exact AVG5 DTB root selector cross-check — 2026-12-22
+
+A fresh read-only parse of the four FDT payloads inside the preserved exact AVG5 boot image confirmed that every DTBH entry matches its FDT root selector properties. The actual payloads identify MATISSE10 WIFI KOR rev00, rev01, rev02 and rev03; their chip property is 7870 / 0x1ebe, platform is android, subtype is samsung, and revision ranges are 0..0, 1..1, 2..2 and 3..255. The root compatible strings include the matching revision-specific board name and samsung,exynos7870.
+
+This resolves the static DTBH-entry-to-FDT selector consistency question for AVG5. It does not reveal the tablet's physical board revision, bootloader's live selection decision, Samsung signature validation, or successful boot behavior.
+
+The DTBH inspector now parses FDT root selector properties and compares them with DTBH entry fields; mismatches are intended to fail inspection. Synthetic tests cover a valid matching block and a deliberately mismatched selector. Latest CI is pending, so the code change is not yet marked passed.
