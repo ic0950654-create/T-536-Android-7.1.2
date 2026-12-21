@@ -18,9 +18,20 @@ Test whether the pinned exact-device Linux 3.18.14 source and its matching ARM64
 - Intended output: `arch/arm64/boot/Image.gz`
 - Host container: Ubuntu 18.04 on GitHub Actions Ubuntu 22.04 runner
 
-## Status
+## Status — successful kernel-only build recorded
 
-At creation, GitHub Actions accepted the workflow and queued run `50783524143`. No build result is available yet.
+A later preserved successful kernel-only probe is artifact `17430943867`.
+It used the pinned source commit and defconfig above, and produced
+`Image.gz` with SHA-256
+`9b1b8b755ae0a8afdb43ad95aa43cc25a08b06ade47176f00ca3d72b205f9737`.
+The build log reaches the Image and gzip steps and exits normally. No
+warning/error/fatal/undefined-reference matches were found in the captured
+log. The artifact contains only the log and summary, not the Image.gz binary.
+
+This is a successful baseline kernel compile. It is not an Android 10
+kernel integration build, DTB packaging test, boot-image build or device
+boot test. See
+`docs/SM_T536_ANDROID10_KERNEL_BUILD_BASELINE_STATUS.md`.
 
 ## Interpretation limits
 
