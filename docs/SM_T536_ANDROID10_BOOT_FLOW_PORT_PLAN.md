@@ -168,3 +168,46 @@ Remaining packaging checks include tool provenance/version pinning,
 byte-for-byte DTBH record comparison against stock, kernel/ramdisk padding,
 boot header image-ID/checksum, SEANDROIDENFORCE trailer handling, and
 actual boot partition capacity from a verified PIT. No boot image exists.
+
+
+## DTBH generator implementation audit — 2026-12-22
+
+The exact-device source lead was followed into the actual C implementation
+(`scripts/dtbTool/dtbtool.c`, public Exynos7870 kernel source). The source
+confirms the binary layout rather than only naming the format:
+
+- Magic `DTBH`, version 2, followed by a 32-bit entry count.
+- Each entry is eight 32-bit words (32 bytes): chip, platform, subtype,
+  hw_rev, hw_rev_end, offset, padded size, and a space delimiter.
+- The tool reads the DTB root properties `model_info-chip`,
+  `model_info-hw_rev`, `model_info-hw_rev_end`, and `compatible`.
+- Each FDT is padded to the selected page size; the header and each blob
+  are placed on page boundaries.
+- The T536-specific `dtbgen.sh` supplies page size 2048 and platform /
+  subtype codes `0x50a6` / `0x217584da`.
+
+This matches the broad structure measured in AVG5 (DTBH v2, four entries,
+2 KiB-aligned slots). It does not yet establish byte-for-byte equivalence:
+the exact tool revision, DTB source hashes, entry ordering, and stock
+reserved-space values must be compared in a host-only test.
+
+### Critical ramdisk-compression correction
+
+The pinned T536 kernel defconfig explicitly has `CONFIG_RD_GZIP=y` and
+`CONFIG_RD_LZMA` disabled. The stock AVG5 ramdisk is gzip. Therefore the
+newer SM-T580 recovery helper `mkbootimg-dt` must NOT be copied as-is:
+that script's documented assumptions require an LZMA-only kernel and it
+rejects gzip ramdisks. For the T536 Android 10 candidate, gzip is the
+currently evidenced compatible format unless a deliberate kernel
+configuration change is separately designed and built.
+
+The newer T580 helper also demonstrates one possible legacy-header
+mechanism: append DTBH after the ordinary v0 image, store the padded DT
+section size in the header word at offset 40, and recompute the SHA-1
+image ID. This is a reference implementation only. It does not handle
+or prove the T536 `SEANDROIDENFORCE` trailing area, S-BOOT acceptance,
+or AVB/signature requirements. Do not adopt it wholesale.
+
+Status: DTBH v2 layout and 2 KiB packing algorithm are now source-backed.
+A safe host-only reproduction/comparison remains unperformed. No boot
+image was generated and no device was touched.
