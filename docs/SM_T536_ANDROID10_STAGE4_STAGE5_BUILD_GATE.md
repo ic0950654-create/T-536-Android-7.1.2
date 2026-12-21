@@ -157,3 +157,12 @@ A source-level cross-check narrowed the Android 10 security-service target:
 - The APF4 inventory, by contrast, only establishes the presence of legacy-looking Keymaster 1-era userspace libraries and Samsung secure-storage components by filename/size. It does not show that those APF4 binaries expose the HIDL 3.0 service interface.
 
 Decision: treat Keymaster 3.0 as a source-backed Android 10 candidate for the T536 target, not as a proven working implementation. Determine whether the AVG5 Keymaster/TEE stack can back the 3.0 service, whether required trusted applications and firmware are available, and whether Gatekeeper is separately supported. No APF4 security binary or metadata is to be copied. The encryption and build gates remain blocked pending exact AVG5 payload analysis and runtime validation.
+## Keymaster/Gatekeeper source-tree detail — 2026-12-21
+
+Further inspection of the newer exact-device T536 tree found:
+- device.mk packages android.hardware.keymaster@3.0-impl and android.hardware.keymaster@3.0-service; manifest.xml declares android.hardware.keymaster HIDL 3.0.
+- sepolicy contains hal_keymaster_default.te and gatekeeperd.te. The latter only provides a small set of allow rules; it does not identify the Gatekeeper hardware implementation or prove enrollment/unlock operation.
+- The inspected proprietary-files.txt contains no filenames matching keymaster, gatekeeper, secure_storage, TrustZone or TEE. This does not prove no such dependency exists: it may be supplied through another package, extraction source, or platform path not visible from this manifest.
+- The related SM-T580 LOS17.1 tree also contains a gatekeeperd SELinux policy and the Keymaster 3.0 package pair.
+
+Interpretation: Keymaster 3.0 is the strongest source-backed interface candidate so far, but its backing implementation and secure-world dependency chain remain untraced. Gatekeeper remains a separate open item. Do not assume the APF4 gatekeeper.exynos7870.so or libtlc_tz_keystore.so are usable on AVG5/Android 10.
