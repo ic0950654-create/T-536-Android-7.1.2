@@ -535,3 +535,34 @@ Do not convert the kernel to 32-bit. The conservative port direction remains
 32-bit ARM userspace over the existing ARM64 kernel, subject to exact
 LineageOS 17.1 product/build-system validation. No active product files have
 been generated and no build configuration has been tested yet.
+
+
+## LineageOS 17.1 build-system architecture inspection (2026-12-21)
+
+The upstream LineageOS manifest branch was inspected directly:
+`LineageOS/android/default.xml` on `lineage-17.1` declares the default
+project revision as `refs/heads/lineage-17.1` and the AOSP remote baseline
+as `android-10.0.0_r41`. This is a source reference, not a pinned,
+reproducible checkout; resolved commit SHAs must be captured when syncing.
+
+The same branch's build configuration requires `TARGET_ARCH` and handles
+the optional secondary architecture separately. A different LineageOS 17.1
+device tree (Wingtech WT88047) uses `FORCE_32_BIT := true`, confirming a
+historical 32-bit-only product pattern. That device is not hardware-compatible
+with SM-T536 and none of its board, kernel, partition or vendor settings may
+be copied.
+
+### SM-T536 candidate architecture (not activated)
+
+- Android userspace candidate: 32-bit ARM, matching AVG5 ELF32 HALs.
+- Kernel: preserve the existing 64-bit ARM kernel with 32-bit COMPAT,
+  32-bit Binder and ashmem options already present in its defconfig.
+- Candidate BoardConfig annotations are recorded in
+  `device/samsung/matisse10wifikx/BoardConfig.mk.template` but remain
+  commented and inactive.
+- The exact 32-bit product mechanism, ARMv7/NEON CPU feature support,
+  linker namespaces and binder integration still require validation against
+  a synced LineageOS 17.1 tree.
+
+No LineageOS source checkout was synced, no active device/product makefiles
+were enabled, and no product configuration or Android build was run.
