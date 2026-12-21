@@ -292,3 +292,27 @@ Updated gates:
 | Full rev03 DTS-to-stock-FDT comparison and dtc validation | Pending |
 | Kernel config/driver/module/firmware dependency map | Pending |
 | Android 7.1.2 SELinux, vendor HAL and kernel integration | Pending |
+
+
+## AVG5 rev03 stock-FDT focused comparison — 2026-12-21
+
+- Extracted the rev03 FDT from the preserved AVG5 stock boot image on the host; FDT totalsize is 113,418 bytes.
+- Focused parser inspection found 589 nodes and 4,044 properties.
+- Root model, compatible strings, `model_info-hw_rev=3`, and `model_info-hw_rev_end=255` match the pinned rev03 DTS.
+- The binary confirms STM FTS touchscreen at I²C 0x49, SM5703 MFD at I²C 0x49, SM5703 fuel gauge at I²C 0x71, K2HH accelerometer at I²C 0x1d, and Samsung sec-battery node.
+- The unusual `samsung,pins-function` property on the rev03 accelerometer interrupt pinctrl node is present in the stock binary as well as source. It is not to be "corrected" without tracing the vendor driver.
+- Stock `/chosen/bootargs` contains `androidboot.selinux=disabled`; do not blindly reuse this for Android 7.1.2.
+- This is a focused comparison only, not an exhaustive all-properties comparison or dtc round-trip.
+
+Detailed evidence and limitations: [REV03_KERNEL_DTS_AUDIT.md](REV03_KERNEL_DTS_AUDIT.md).
+
+Updated gates:
+| Gate | Status |
+| --- | --- |
+| AVG5 rev03 FDT extraction | Completed on host; read-only |
+| Root identity and revision fields vs pinned rev03 DTS | Focused match |
+| Touchscreen / SM5703 / fuel gauge / accelerometer / battery key nodes | Focused match |
+| All-node/all-property semantic comparison | Pending |
+| dtc compile and source round-trip | Pending |
+| Vendor pinctrl driver semantics for plural property | Pending |
+| Android 7.1.2 SELinux policy and enforcement port | Pending |
