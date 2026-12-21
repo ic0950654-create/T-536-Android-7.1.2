@@ -117,3 +117,34 @@ This report consolidates the current evidence without upgrading any unverified a
 - A third-party firmware index lists the matching AP, BL and CSC archive names and a package MD5, but this is listing metadata; the archive bytes have not been downloaded and independently verified in this pass.
 - Public PIT indexes list the model-specific filename `MATISSE10WIFI_KOR_OPEN.pit`. The actual PIT binary has not been obtained, parsed or hash-verified. A filename listing is not partition geometry evidence.
 - Therefore this search does not close the PIT gate. Continue to require the exact PIT binary from a trusted matching firmware source and parse it read-only before assigning any partition-size variables.
+
+
+## Further exact-device public-source audit (2026-12-21)
+
+### Exact SM-T536 postmarketOS device package found
+
+A public postmarketOS device package exists for the exact codename `matisse10wifikx`:
+- Repository: `Roynas-Android-Playground/pmaports-matisse10wifikx`.
+- Device package identifies Samsung Galaxy Tab Advanced 4, ARM64, 1280x800, external storage, and the DTB name `exynos/exynos7870-matisse10wifikx`.
+- It explicitly sets generic boot-image generation to false and warns that SM-T536 requires preserving the stock four-entry DTBH revision table; its note says a generic single-DTB `dtbTool-exynos` output cannot preserve that table. A device-specific external packager is required.
+- The package records 2048-byte flash page size and legacy boot offsets. These are useful corroborating boot-layout clues, not a replacement for exact stock bootloader validation or PIT partition geometry.
+- The package depends on a mainline Exynos7870 Linux kernel and simple DRM/Mesa path. It is a postmarketOS/Linux device package, not an Android 10 ROM or proof that the same kernel can run Android 10 vendor HALs.
+
+### Exynos7870 mainline kernel source packaging found
+
+A related public postmarketOS kernel package pins Linux 6.11.6 and an Exynos7870 mainline patch set, including externally supplied device-tree sources. This proves that newer mainline-kernel work exists for the SoC family, but does not establish Android 10 compatibility for SM-T536. The existing T536 Linux 3.18.14 Android kernel remains the only exact-device Android kernel baseline in this project; do not replace it with the mainline kernel for the Android ROM.
+
+### Exact PIT package source lead
+
+A public archive listing for the earlier exact Korean SM-T536 firmware T536KXU1APD1 names the archive contents as AP, BL, CSC and `MATISSE10WIFI_KOR_OPEN.pit`. Separate PIT indexes also list that exact PIT filename for SM-T536. This is a concrete acquisition lead, but the PIT binary has not been downloaded, hash-verified or parsed. It does not yet authorize partition-size values. The later AVG5 firmware listing confirms the matching model/CSC/build metadata and package MD5, but likewise the firmware bytes were not extracted in this audit.
+
+### Android ROM availability warning
+
+A recent community discussion for the Tab 4 family reports that the Korean SM-T536 has no known unofficial Android 10/11 ROM and warns against flashing ROMs for the other Tab 4 variants because their hardware differs. This is community testimony, not a definitive proof that no private build exists. It reinforces the need to treat SM-T536 as an independent bring-up rather than reusing T530/T580 images.
+
+## Updated engineering decision
+
+- Stage 1 gains better exact-device evidence for display dimensions, ARM64 kernel architecture, DTB identity and the unusual four-entry DTBH boot packaging requirement. PIT geometry and full stock binary extraction remain open.
+- Stage 2 remains blocked: no validated Android 10 T536 product configuration, vendor split or HAL compatibility result has been produced.
+- Stage 3 gains an independently documented boot-packaging constraint. The known 3.18.14 kernel-only compile remains the Android-kernel baseline; the 6.11.6 mainline package is reference-only and must not be substituted into the Android 10 build without a separate Android-kernel port and HAL validation.
+- No flashable ROM, boot image or recovery was generated; no device was modified.
