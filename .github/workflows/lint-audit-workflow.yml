@@ -1,0 +1,29 @@
+name: Validate AVG5 audit workflow syntax
+on:
+  push:
+    paths:
+      - ".github/workflows/lint-audit-workflow.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check audit workflow YAML syntax and structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby - <<'RUBY'
+          require 'yaml'
+          path = '.github/workflows/audit-avg5-system.yml'
+          doc = YAML.load_file(path)
+          abort 'workflow root is not a mapping' unless doc.is_a?(Hash)
+          jobs = doc['jobs']
+          abort 'jobs mapping is missing' unless jobs.is_a?(Hash)
+          job = jobs['audit-avg5-system']
+          abort 'audit job is missing' unless job.is_a?(Hash)
+          steps = job['steps']
+          abort 'steps list is missing' unless steps.is_a?(Array) && !steps.empty?
+          puts 'YAML syntax and expected job structure: OK'
+          RUBY
