@@ -1,16 +1,36 @@
 # TEMPLATE ONLY — NOT ACTIVE AND NOT SAFE TO INSTALL
-# Translate only verified SM-T536 AVG5 services into Android 10 init syntax.
-# Do not copy the stock init scripts wholesale.
+# Source reviewed: exact preserved SM-T536 T536KXU1AVG5 ramdisk.
 #
-# TODO: preserve verified module load order from AVG5:
-#   - ansi_cprng.ko
-#   - cnss_sdio.ko
-#   - exact dependencies and firmware paths still need confirmation
+# Confirmed stock import chain in init.samsungexynos7870.rc:
+#   init.samsungexynos7870.usb.rc
+#   init.baseband.rc
+#   init.wifi.rc
+# Stock init.rc also imports init.${ro.hardware}.rc and init.${ro.zygote}.rc.
+# Stock default.prop sets ro.zygote=zygote32.
 #
-# TODO: map stock init.samsungexynos7870.rc service/property triggers.
-# TODO: map init.wifi.rc to Android 10 Wi-Fi HAL/supplicant expectations.
-# TODO: add correct SELinux labels/domains and service contexts.
-# TODO: confirm permissions, ownership, sysfs nodes and device nodes from
-#       exact SM-T536 evidence before adding any write/chown/chmod action.
+# Confirmed stock Wi-Fi actions:
+#   - post-fs-data creates /data/misc/wifi, sockets and DHCP directories.
+#   - boot insmods /lib/modules/cnss_sdio.ko.
+#   - wifi.interface is set to wlan0.
+#   - wpa_supplicant and p2p_supplicant are declared as disabled oneshot
+#     services using nl80211.
+# This does NOT yet prove which vendor WLAN HAL/module combination is the
+# correct Android 10 runtime path. Preserve CNSS/QCA investigation as pending.
 #
-# No service or command is intentionally enabled in this template.
+# Confirmed stock device-specific init also sets permissions for:
+#   - Exynos devfreq and CPU frequency sysfs controls
+#   - Bluetooth UART /dev/ttySAC0 and rfkill
+#   - sensor sysfs and IIO devices
+#   - EFS and calibration files
+# These Android 6-era chmod/chown actions must be individually revalidated
+# against Android 10 kernel nodes and SELinux labels. Do not bulk-copy them.
+#
+# Android 10 migration TODO:
+# 1. Reconcile first-stage init and legacy boot image layout.
+# 2. Port only required verified actions/services, with correct SELinux labels.
+# 3. Confirm exact module path, dependencies, firmware and module load order.
+# 4. Confirm Android 10 supplicant/HAL service ownership; avoid duplicate
+#    legacy supplicant services if framework starts them itself.
+# 5. Revalidate every sysfs/proc/dev node and remove obsolete stock actions.
+#
+# No active service/action is intentionally defined in this template.
