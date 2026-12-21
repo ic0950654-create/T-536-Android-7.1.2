@@ -5,9 +5,15 @@
 TARGET_BOOTLOADER_BOARD_NAME := matisse10wifikx
 TARGET_BOARD_PLATFORM := exynos7870
 
-# The exact AVG5 system image is 32-bit ARM userspace.
-# Final Android 10 primary/secondary ABI settings still require vendor,
-# kernel and framework compatibility checks before being enabled.
+# The exact AVG5 system image is 32-bit ARM userspace. The pinned kernel is
+# ARM64 with 32-bit COMPAT, 32-bit Binder and ashmem enabled.
+# Candidate only (NOT ENABLED):
+# TARGET_ARCH := arm
+# TARGET_ARCH_VARIANT := armv7-a-neon
+# FORCE_32_BIT := true
+# Do not uncomment until the exact LineageOS 17.1 build tree is synced and
+# the 32-bit product mechanism, CPU features and vendor ABI are validated.
+# Do not set TARGET_2ND_ARCH to arm64 for this ELF32-only vendor baseline.
 
 # Boot image header, page size, base, offsets, cmdline, DTB handling,
 # partition sizes, filesystem types, and recovery properties are UNKNOWN.
