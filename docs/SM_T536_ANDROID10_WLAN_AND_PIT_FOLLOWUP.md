@@ -156,3 +156,30 @@ The candidate's native SDIO ID table has now been resolved against its macro def
 - This exactly matches the previously observed T536 SDIO ID `0271:0701`.
 
 This closes the static SDIO vendor/product-ID matching question for this candidate revision. It does not prove the firmware, board data, power sequence, probe, suspend/resume, or Wi-Fi operation is compatible.
+
+
+## 11. Firmware/config and chipset identity cross-check
+
+Additional exact-device and candidate-source checks:
+
+### Candidate config is not safe to reuse
+- Candidate `firmware_bin/WCNSS_qcom_cfg.ini` contains fixed example addresses:
+  - `Intf0MacAddress=000AF58989FF`
+  - `Intf1MacAddress=000AF58989FE`
+  - `Intf2MacAddress=000AF58989FD`
+  - `Intf3MacAddress=000AF58989FC`
+  - and a fixed `gAPMacAddr`.
+- These are not established as this tablet's provisioned addresses. Do not ship this file unchanged or use those addresses as a substitute for EFS/OTP/provisioned MAC data.
+- The exact-device newer reference tree `ancalina/android_device_samsung_matisse10wifikx` also includes a `configs/wifi/qcom_cfg.ini` with the same sample address values. This is a reference configuration, not proof that those values are valid per-device values.
+- Candidate Android.mk uses platform-conditional copy logic for `WCNSS_cfg.dat` and `WCNSS_qcom_cfg.ini`; exact target platform path selection must be reviewed. Candidate Android.mk also symlinks `/persist/wlan_mac.bin`, so the Android10 product must deliberately define the correct MAC source and permissions rather than assume /persist exists or is provisioned.
+
+### Exact-device firmware inventory reference
+- The exact-device newer tree's proprietary manifest lists `lib/modules/qca_cld/qca_cld_wlan.ko` and Qualcomm WLAN firmware/data including `bdwlan30.bin`, `bdwlan32.bin`, `nvm_tlv*.bin`, `otp30.bin`, `qwlan30.bin`, `rampatch_tlv*.tlv`, `utf*.bin`, `WCNSS_cfg.dat`, and `qcom_cfg.ini`.
+- Its newer init file leaves direct `insmod /modules/qca_cld/qca_cld_wlan.ko` commented out, sets `wifi.interface=wlan0`, configures `/sys/module/wlan/parameters/fwpath`, and starts a `macloader` service. These are useful exact-device integration clues, but the tree is Android 15 and not a verified Android10 recipe.
+- The preserved AVG5 boot artifact independently confirms `cnss_sdio.ko` and its old init integration. It does not include the full AVG5 system.img, so it cannot by itself identify all stock CLD firmware/NVRAM files.
+
+### Chipset naming correction / confidence
+- The static SDIO ID `0271:0701` is identified by independent device-ID references as QCA9377. This supports QCA9377 as the leading chipset identification for the observed SDIO function.
+- Earlier readiness notes called the stock CLD stack “QCA6174” without a verified system.img/module identity basis. Treat that label as unconfirmed and superseded by the observed ID mapping; do not assert QCA6174 as established.
+- The exact-device newer tree's QCA CLD module and firmware inventory supports the family of integration assets but does not prove its binary blobs match the AVG5 build or the candidate Tab A6 qcacld revision.
+- Final hardware/firmware identity still requires a direct stock AVG5 system/vendor/firmware extraction or authoritative board-level evidence. The candidate source is a QCA9377 SDIO match at the ID-table level, not yet a proven complete port.
