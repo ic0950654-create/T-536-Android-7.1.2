@@ -249,3 +249,22 @@ However, this does not resolve the earlier `ar6k_wlan` / `0271:0701`
 device-side observation. Do not dismiss that evidence or activate Wi-Fi
 until actual module/SDIO binding, matching firmware and board DTS wiring
 are reconciled. No module, init fragment or firmware was changed.
+
+
+## CNSS board GPIO/regulator cross-check (2026-12-21)
+
+Created `docs/SM_T536_ANDROID10_CNSS_BOARD_POWER_AUDIT.md`.
+
+The four Matisse10 Wi-Fi KOR board DTS variants (rev00–rev03) each define
+`compatible = "qcom,cnss_sdio"`, `wlan-en-gpio = <&gpd3 6 0x1>`,
+`wlan-host-wake = <&gpa2 2 0>`, and
+`vdd-wlan-supply = <&cnss_dcdc_en>`. Their fixed regulator
+`cnss_dcdc_en` is active-high on `gpa0 6`. The shared DTSI defines
+matching WLAN_EN and host-wake pinctrl states. These property names and
+consumer supply match the CNSS driver source exactly.
+
+This makes the Qualcomm CNSS SDIO path strongly supported by both the
+target defconfig and board DTS. It is still not runtime proof: exact DTB
+selection, SDIO binding, the previous `ar6k_wlan` / `0271:0701`
+observation, and the matching CLD module/firmware set remain open.
+No DTS, driver, module, firmware or init file was changed.
