@@ -106,6 +106,7 @@ class InspectorTests(unittest.TestCase):
         second_entry_offset = INSPECTOR.HEADER.size + INSPECTOR.ENTRY.size
         values = list(INSPECTOR.ENTRY.unpack_from(data, second_entry_offset))
         values[3] = 7
+        values[4] = 7
         INSPECTOR.ENTRY.pack_into(data, second_entry_offset, *values)
         with self.assertRaisesRegex(ValueError, "selector metadata"):
             self.inspect_bytes(bytes(data))
