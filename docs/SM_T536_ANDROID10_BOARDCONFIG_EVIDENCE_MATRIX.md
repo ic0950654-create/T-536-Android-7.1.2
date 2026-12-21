@@ -115,3 +115,12 @@ AVG5 ELF/HAL inventory and exact LineageOS 17.1 build-system validation.
 No active BoardConfig was created. This step produced an evidence matrix
 and unresolved-setting list only. No Android build was run and no tablet
 partition, bootloader, recovery or firmware was changed.
+
+
+## New exact AVG5 ELF/module evidence (2026-12-21)
+
+The downloaded stock audit's ELF metadata now supplies direct dependency lists for the primary audio, graphics, sensors and Bluetooth modules. In particular, the 32-bit ARM audio HAL depends on tinyalsa/tinycompress, audioroute, Samsung post/pre-processing, NXP preprocessing and Samsung RIL-related libraries; gralloc depends on libion; HWC depends on the Exynos display/MPP/HWC library family. These dependencies make a single-file blob copy insufficient and reinforce the need for a complete dependency-closure review.
+
+The stock 64-bit `qca_cld_wlan.ko` reports vermagic `3.18.14-11698733 SMP preempt mod_unload modversions aarch64` and contains SDIO alias `sdio:c*v0271d0701*`. Thus the previously recorded `0271:0701` observation matches an alias explicitly supported by the stock CLD module. This narrows the source-level WLAN discrepancy but does not prove which driver is active on the physical tablet or that the module matches the Android 10 kernel build.
+
+ABI decision remains unchanged: 32-bit primary Android userspace is the first strategy worth testing, not a final selection. The exact stock ELF dependency closure and Android 10 linker/VNDK/HAL compatibility still need to be tested against a pinned LineageOS 17.1 source tree. Do not activate architecture or vendor variables yet.
