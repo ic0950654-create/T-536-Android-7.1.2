@@ -256,3 +256,23 @@ Findings:
 Engineering decision: there is currently no in-tree source in this pinned kernel repository from which to rebuild the exact stock `qca_cld_wlan.ko`. The earlier vermagic mismatch therefore cannot be solved merely by changing a version string. A correctly licensed, matching QCA CLD source package (or a different verified WLAN driver path for the actual hardware) is a missing Stage 3 input. Do not attempt to load the stock module against the current kernel, and do not fabricate a replacement module. Qualcomm source/firmware licensing must also be respected.
 
 This inspection is static repository/config analysis. It did not change the tablet, load a driver, or validate Wi-Fi at runtime.
+
+
+## Core hardware-driver coverage audit from the pinned kernel defconfig and source tree (2026-12-21)
+
+Inspected `arch/arm64/configs/matisse10wifi_00_defconfig`, the matching DTS directory, and relevant driver source directories in `moooonje/matisse10wifikx_kernel` at commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+
+Confirmed enabled kernel-side support:
+- Touch: `CONFIG_TOUCHSCREEN_FTS7=y`; source tree contains the FTS7 driver family. Runtime input events and Android Input HAL behavior remain untested.
+- Accelerometer: `CONFIG_SENSORS_K2HH=y`; `drivers/sensors/k2hh.c` exists. Other sensor devices/HAL mapping are not certified by this flag alone.
+- Audio: `CONFIG_SND_SOC_SAMSUNG_UNIVERSAL7870_RT5659=y` and `CONFIG_SND_SOC_RT5659=y`; Samsung ASoC and codec support exist. Android 10 audio HAL, mixer paths, routing, mic and speaker operation remain untested.
+- Display: Exynos DECON/DECON7870, MIPI DSI and framebuffer support are enabled; `CONFIG_DRM` is explicitly disabled. This is a legacy Samsung framebuffer/DECON path, not evidence of a working Android 10 Composer/HWC stack. Stock 32-bit graphics HAL compatibility needs separate validation.
+- Storage: Exynos DesignWare MMC/eMMC support is enabled. This does not resolve PIT partition geometry or prove Android 10 fstab/encryption compatibility.
+- ION and Exynos IOMMU support are enabled; Android 10 allocator/graphics userspace integration is not validated.
+
+Important caveats:
+- `CONFIG_BT_QCA9377=y` does not establish the Wi-Fi host driver; QCA CLD source absence and the stock-module vermagic mismatch remain blockers.
+- Camera-related Exynos media/FIMC options are enabled, but camera functionality remains low priority and is not a required acceptance item.
+- These are static kernel source/configuration findings only. No Android 10 HAL was built, no runtime test was performed, and no tablet was modified.
+
+Assessment: the pinned kernel contains device-specific touch, accelerometer, RT5659 audio, Exynos display, storage and ION/IOMMU support. Main integration risks are (1) WLAN CLD source/module compatibility, (2) Android 10 userspace HAL and graphics/allocator compatibility, (3) partition/boot packaging evidence, and (4) runtime validation. This advances the kernel evidence audit but does not complete Stage 3.
