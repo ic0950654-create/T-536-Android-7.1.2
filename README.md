@@ -33,6 +33,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 ## Important documents
 - [Direct Android 10 port plan](docs/ANDROID_10_DIRECT_PORT_PLAN.md)
 - [Build readiness tracker](docs/BUILD_READINESS.md)
+- [Stage 4/5 build and verification gate](docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md)
 - [Batch execution report — all remaining stages](docs/SM_T536_ANDROID10_BATCH_EXECUTION_REPORT.md)
 - [Device-tree draft status](docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md)
 - [Partition layout checklist](docs/SM_T536_ANDROID10_PARTITION_LAYOUT_CHECKLIST.md)
