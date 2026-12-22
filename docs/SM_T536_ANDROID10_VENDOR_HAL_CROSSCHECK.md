@@ -416,3 +416,14 @@ Still unverified for SM-T536: exact raw `camera.*.so` bytes and exports; module 
 No provider service, camera package, VINTF declaration, init rc, XML, firmware, ueventd permission or SELinux policy was created or enabled. Camera use is low priority for this user, but the HAL remains in the compatibility inventory and is not declared working. Status: Android 10 interface/wrapper research closed; target implementation/runtime validation blocked on exact AVG5 payload and sensor/kernel evidence.
 
 References: AOSP Camera HAL architecture (https://source.android.com/docs/core/camera/camera3); Camera HAL version history (https://source.android.com/docs/core/camera/versioning).
+
+
+## Android 10 GNSS / location compatibility boundary — 2026-12-23
+
+The preserved AVG5 location audit was reviewed; its package/config discovery was not repeated. It records the stock FusedLocation package/service, Samsung SLocation metadata and a legacy `gps.xml` with Broadcom UART/GPIO/LBS settings (including `/dev/ttySAC1` and a Samsung GPS power sysfs path). These are stock software/config references only: they do not prove that the Wi-Fi-only SM-T536 board has an installed GNSS receiver, that the referenced UART/GPIO nodes exist on this board, or that a compatible native GPS HAL is present. Treat the legacy config as a candidate artifact, not a wiring recipe.
+
+For Android 10, the relevant GNSS framework boundary is HIDL `android.hardware.gnss@2.0`, inheriting 1.1/1.0 interfaces; Android 10 AOSP source defines `IGnss` 2.0 and its service registration. The later HIDL 2.1 interface is not required merely because it exists in newer AOSP branches. A native GNSS HAL still requires an actual receiver/transport, matching vendor binary and dependencies, firmware/config, power/permission rules, and runtime callback/location validation. The fused network location provider is a separate software service and does not establish satellite GNSS hardware.
+
+No GNSS provider service, manifest/VINTF declaration, init rule, GPS config, firmware, permissions or SELinux policy was enabled or copied. GPS remains explicitly optional/deferred per user requirement; do not spend implementation effort unless the project goal changes or board evidence proves a receiver is required. No GPS function or location accuracy is claimed.
+
+References: Android 10 AOSP GNSS HIDL 2.0 interface (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-dev/gnss/2.0/IGnss.hal); AOSP HAL architecture and wrapped legacy HALs (https://source.android.com/docs/core/architecture/hal).
