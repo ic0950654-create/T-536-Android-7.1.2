@@ -1397,3 +1397,10 @@ Priority sequence: trusted PIT + exact vendor payload + board revision evidence 
 - Three-button template validation run 51067648634 succeeded. This is a static XML/value check only, not Android resource compilation or device validation.
 - Corrected gate commits: 3670fed2fa76d0c9ba3955473160e15d572ccd66; loop syntax fix: 5ec19c045359325548d8f02f41be150bf488fc50. Corrected gate run status remains pending.
 - No ROM build, source sync, product activation, or device operation was performed.
+
+
+## Corrected ROM preflight execution result — 2026-12-22
+
+- Corrected workflow run 51067877179 completed with the expected blocking exit code. Its logs now correctly identify all seven scaffold files as `TEMPLATE ONLY (not active)`, rather than falsely reporting them as absent; it also reports zero approved vendor payload files.
+- This is a successful diagnostic correction, not a passed ROM preflight. The gate must continue to block until the product files are properly implemented/activated after evidence gates and approved vendor payloads are available.
+- Three-button XML template workflow run 51067648634 remains successful. No product activation, full source sync, ROM build, flashing, ADB, or tablet operation occurred.
