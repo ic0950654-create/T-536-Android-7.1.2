@@ -42,8 +42,8 @@ A closed item must not be re-investigated just to produce another report. Re-ope
 | USB | Kernel config/source indicates Samsung Android USB gadget/MTP support; host/device mode, charging/data behavior not validated | PARTIAL |
 | Storage | eMMC, EXT4, microSD-related kernel support indicated; actual card, mount, fsck and encryption behavior not validated | PARTIAL |
 | GPS/RIL | Model is Wi-Fi-only; cellular RIL/modem path is not a product requirement unless exact hardware evidence contradicts this | NOT APPLICABLE (cellular RIL) |
-| Bluetooth | Stock clues point to UART/rfkill via `/dev/ttySAC0`, `wcnss_filter`, `rfkill0`, `BT_EN/WAKE/HOST_WAKE`; QCA6174 DT compatible is accepted by the power-control driver. Exact controller silicon, HCI sequence and TLV firmware request/pairing remain unresolved | PARTIAL / BLOCKED — INPUT |
-| Wi-Fi | Stock ramdisk loads `cnss_sdio.ko`; source contains CNSS SDIO; QCA CLD userspace/module/firmware/NVRAM identity and ABI closure remain incomplete | BLOCKED — INPUT |
+| Bluetooth | Stock clues point to UART/rfkill via `/dev/ttySAC0`, `wcnss_filter`, `rfkill0`, `BT_EN/WAKE/HOST_WAKE`; exact controller/HCI/firmware mapping remains unresolved. LOS22.1 reference uses QCOM Rome/HCI UART, but this is not verified for AVG5 | PARTIAL / BLOCKED — INPUT |
+| Wi-Fi | Stock ramdisk loads `cnss_sdio.ko`; stock QCA CLD module advertises SDIO alias `0271:0701` and ARM64 Linux 3.18.14 vermagic. Newer exact-codename LOS22.1 tree lists QCA firmware/config payloads but internally disagrees between `qca_cld_wlan.ko` and `wlan.ko`; init driver insertion is commented out. No exact AVG5 firmware/NVRAM-to-module pairing proven | BLOCKED — INPUT |
 
 ## C. Kernel and boot chain
 
@@ -77,7 +77,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Proprietary blobs | Path/hash/ELF inventory exists; actual approved complete blob set and reproducible extraction manifest are incomplete | BLOCKED — INPUT |
 | ELF dependencies | Seven dependency names remain candidates pending exact partition/path/symlink closure; not confirmed loader failures | BLOCKED — INPUT |
 | Security/provisioning blobs | Gatekeeper/Keystore/Trustonic/MobiCore and secure-storage payloads are quarantined; do not copy into provisional vendor tree | CLOSED (scope restriction) |
-| Audio XML/config | Audio policy, mixer paths, effects and calibration payload contents are not fully retained/verified | BLOCKED — INPUT |
+| Audio XML/config | Stock HAL dependency family is known (tinyalsa/tinycompress, audioroute, Samsung post/pre-processing, NXP); full exact AVG5 policy/mixer/effect payload and Android 10 interface compatibility remain unverified. LOS22.1 HIDL 5.0 config is reference-only | BLOCKED — INPUT |
 | Wi-Fi firmware/config | Exact firmware/NVRAM and QCA CLD dependency set not fully available | BLOCKED — INPUT |
 | Bluetooth firmware/config | Exact HCI transport and firmware request map not available | BLOCKED — INPUT |
 
