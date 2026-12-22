@@ -111,6 +111,22 @@ this CI environment. It does not validate S-Boot acceptance, a boot image
 repack, Android 10 framework/HAL integration, or any runtime behavior. The
 artifact must not be treated as a flashable kernel/ROM.
 
+## Exact CNSS SDIO DTS/source property cross-check (2026-12-22)
+
+The exact-device `cnss_sdio.c` source was compared with all four Korean DTS
+variants. The required property names match:
+- `vdd-wlan` supply via `vdd-wlan-supply`
+- `wlan-en-gpio`
+- `wlan-host-wake`
+
+All variants use WLAN_EN GPIO GPD3_6, HOST_WAKE GPA2_2, and the fixed
+`cnss_dcdc_en` regulator on GPA0_6 (active-high, 4000-us startup delay).
+The driver requires the main supply and both GPIOs, optionally supports
+additional I/O/XTAL/SP2T/SOC supplies, raises WLAN_EN, waits 10 ms and then
+enumerates SDIO. This is source-level wiring consistency only; physical
+revision, runtime power behavior, and QCA CLD module registration/loading
+remain unverified.
+
 ## WLAN coupling remains unresolved
 
 The kernel source enables CNSS SDIO as a module. The stock ramdisk audit
