@@ -77,9 +77,9 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Proprietary blobs | Path/hash/ELF inventory exists; actual approved complete blob set and reproducible extraction manifest are incomplete | BLOCKED — INPUT |
 | ELF dependencies | Seven dependency names remain candidates pending exact partition/path/symlink closure; not confirmed loader failures | BLOCKED — INPUT |
 | Security/provisioning blobs | Gatekeeper/Keystore/Trustonic/MobiCore and secure-storage payloads are quarantined; do not copy into provisional vendor tree | CLOSED (scope restriction) |
-| Audio XML/config | Stock HAL dependency family is known (tinyalsa/tinycompress, audioroute, Samsung post/pre-processing, NXP); full exact AVG5 policy/mixer/effect payload and Android 10 interface compatibility remain unverified. LOS22.1 HIDL 5.0 config is reference-only | BLOCKED — INPUT |
-| Wi-Fi firmware/config | Exact firmware/NVRAM and QCA CLD dependency set not fully available | BLOCKED — INPUT |
-| Bluetooth firmware/config | Exact HCI transport and firmware request map not available | BLOCKED — INPUT |
+| Audio XML/config | Exact AVG5 `audio.primary.universal7870.so`, `audio_policy.default.so`, `audio_policy.conf`, `audio_effects.conf`, `mixer_paths.xml` and `mixer_paths_rev03.xml` paths/hashes confirmed; XML contents, route choice and Android 10 interface compatibility remain unverified | PARTIAL — CONTENT/ABI INPUT |
+| Wi-Fi firmware/config | Exact AVG5 QCA CLD module metadata confirms ELF64/AArch64, `depends: cnss_sdio`, SDIO alias `0271:0701`; candidate `bdwlan30/32`, `qwlan30`, `WCNSS_cfg.dat`, `qcom_cfg.ini` files/hashes inventoried. Runtime request/board-data selection and module symbol compatibility remain unproven | PARTIAL — RUNTIME/MAPPING INPUT |
+| Bluetooth firmware/config | Exact AVG5 `bluetooth.default.so`, `libbt-vendor.so`, `wcnss_filter`, UART clue and TLV/NVM/OTP candidate files inventoried; selected firmware pair and HCI attach/transport sequence remain unknown | PARTIAL — RUNTIME/MAPPING INPUT |
 
 ## E. Android 10 framework integration
 
@@ -99,7 +99,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Encryption | Stock `encryptable=footer` is not accepted as Android 10 FBE design; kernel crypto, metadata, vold and recovery behavior unproven | BLOCKED — INPUT/DEVICE TEST |
 | Graphics | Gralloc module API 0.2 confirmed; HWC1 family confirmed. A separate older summary says HWC1.5, but the retained exact API audit does not conclusively decode opened `hw_device_t.version`; treat exact HWC device version as unknown. EGL/GLES/ION closure and composition runtime remain incomplete | PARTIAL |
 | Audio | RT5659 is the best-supported machine-driver path; COD3026X is a declared codec node but not the enabled machine-card path. Exact module/device API, mixer/policy/effects XML contents and route selection remain incomplete | BLOCKED — INPUT |
-| Sensors | Android 10 wrapper requires legacy sensor API >=1.3; exact target module/device version remains unknown | BLOCKED — INPUT |
+| Sensors | Exact AVG5 `sensors.universal7870.so` ELF32 module confirmed; Android 10 wrapper API level and runtime sensor set remain unknown | PARTIAL — API/DEVICE TEST |
 | Power | `power.exynos5.so` exists; exact API/version and hint behavior unknown | BLOCKED — INPUT |
 | Thermal HAL | Kernel TMU path exists; Android 10 Thermal HAL 2.0 provider and runtime sensor/cooling mapping not implemented | NOT STARTED |
 | Health HAL | Kernel battery/charger path exists; Android 10 Health HAL 2.x provider and sysfs mapping not implemented | NOT STARTED |
