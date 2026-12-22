@@ -98,11 +98,11 @@ jobs:
                       modinfo -F srcversion "$f" 2>/dev/null | sed 's/^/srcversion: /' || true
                       modinfo -F alias "$f" 2>/dev/null | head -n 20 | sed 's/^/alias: /' || true
                       echo "-- firmware/board-data strings --"
-                      strings -a "$f" 2>/dev/null | grep -Ei 'firmware|rampatch|nvm|tlv|bdwlan|qwlan|board.?data|\\.bin|\\.dat|\\.tlv' | sort -u | head -n 120 || true
+                      strings -a "$f" 2>/dev/null | grep -Ei 'firmware|rampatch|nvm|tlv|bdwlan|qwlan|board.?data|\.bin|\.dat|\.tlv' | sort -u | head -n 120 || true
                     fi
                     if [[ "$f" == */wcnss_filter ]]; then
                       echo "-- WCNSS filter firmware/transport strings --"
-                      strings -a "$f" 2>/dev/null | grep -Ei 'firmware|rampatch|nvm|tlv|bdwlan|qwlan|board.?data|\\.bin|\\.dat|\\.tlv|ttySAC|hci|qca|wcnss' | sort -u | head -n 200 || true
+                      strings -a "$f" 2>/dev/null | grep -Ei 'firmware|rampatch|nvm|tlv|bdwlan|qwlan|board.?data|\.bin|\.dat|\.tlv|ttySAC|hci|qca|wcnss' | sort -u | head -n 200 || true
                     fi
                     echo
                   } >> work/report/elf-metadata.txt
