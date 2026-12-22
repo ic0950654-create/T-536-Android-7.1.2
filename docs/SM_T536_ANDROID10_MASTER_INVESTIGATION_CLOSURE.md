@@ -248,3 +248,12 @@ No new hardware test, ADB command, flash, wipe, repartition, proprietary blob co
 - Added `.github/workflows/validate-navigation-overlay-template.yml` to parse the inactive navigation resource template with Python's standard XML parser and assert the two intended resource values: `config_showNavigationBar=true` and `config_navBarInteractionMode=0`.
 - Workflow is scoped to changes in the template/workflow and can also be started manually. Its checks validate XML well-formedness and expected resource names/values only; they do not compile Android resources or activate the overlay.
 - Workflow definition was reviewed, but no matching Actions run was returned for its creation commit at documentation time. Treat automated execution as pending. No product wiring, build, flash or device operation occurred.
+
+
+## ROM preflight reporting correction — 2026-12-22
+
+- Reviewed GitHub Actions run 51067295010 for the ROM build gate. It correctly stopped before any source sync/build, but its output labeled all seven inactive scaffold files as simply MISSING even though corresponding `.template` files are intentionally present.
+- Updated `.github/workflows/android10-rom-build-gate.yml` to distinguish ACTIVE files, TEMPLATE ONLY files, and genuinely MISSING files. The gate still fails safely while templates are inactive or approved vendor payload files are absent; it does not activate templates, copy blobs, or start a ROM build.
+- The separate three-button template validation workflow run 51067648634 completed successfully. This validates XML syntax and the requested resource values only; it is not Android resource compilation or device runtime proof.
+- Workflow correction commits: 3670fed2fa76d0c9ba3955473160e15d572ccd66 and follow-up loop fix 5ec19c045359325548d8f02f41be150bf488fc50. A new run of the corrected ROM preflight is pending; do not report it as passed until Actions confirms the result.
+- Project remains NOT BUILDABLE / NOT FLASHABLE. No product activation, source sync, full build, flashing, ADB, or device operation occurred.
