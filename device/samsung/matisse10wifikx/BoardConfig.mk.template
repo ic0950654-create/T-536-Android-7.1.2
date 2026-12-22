@@ -5,38 +5,36 @@
 TARGET_BOOTLOADER_BOARD_NAME := matisse10wifikx
 TARGET_BOARD_PLATFORM := exynos7870
 
-# The exact AVG5 system image is 32-bit ARM userspace. The pinned kernel is
-# ARM64 with 32-bit COMPAT, 32-bit Binder and ashmem enabled.
-# Current Android 10 architecture hypothesis (NOT ENABLED):
-# TARGET_ARCH := arm64
+# Exact AVG5 stock userspace is 32-bit ARM (armeabi-v7a, armeabi),
+# while the pinned kernel is ARM64 and supports 32-bit COMPAT/Binder.
+# First Android 10 ABI strategy to TEST (NOT ENABLED):
+# TARGET_ARCH := arm
 # TARGET_ARCH_VARIANT := armv8-a
-# TARGET_CPU_ABI := arm64-v8a
+# TARGET_CPU_ABI := armeabi-v7a
+# TARGET_CPU_ABI2 := armeabi
 # TARGET_CPU_VARIANT := cortex-a53
-# TARGET_2ND_ARCH := arm
-# TARGET_2ND_ARCH_VARIANT := armv8-a
-# TARGET_2ND_CPU_ABI := armeabi-v7a
-# TARGET_2ND_CPU_ABI2 := armeabi
-# TARGET_2ND_CPU_VARIANT := cortex-a53
-# TARGET_USES_64_BIT_BINDER := true
-# Rationale: Android 10-era Exynos7870 SM-T580 LineageOS 17.1 and the newer
-# exact-codename T536 reference both inherit core_64_bit.mk; T536 stock AVG5
-# has 32-bit Samsung HALs, so retain 32-bit compatibility.
-# This is a stronger candidate than a 32-bit-only product, but not final:
-# resolve LOS17.1 build rules, all vendor ELF dependencies, binder ABI,
-# linker namespaces and HAL service multilib before activation.
+# Keep the ARM64 kernel; validate the LOS17.1 arm-userspace/arm64-kernel
+# integration and resulting 32-bit Binder config before activation.
+# This is a provisional test priority based on exact stock vendor evidence,
+# not a final architecture decision: inventory every vendor ELF/executable,
+# dependency, HAL service bitness and Android 10 linker namespace first.
 # Do not set FORCE_32_BIT or TARGET_SUPPORTS_64_BIT_APPS as a shortcut.
-# Other Android 10 reference candidates (NOT ENABLED):
-# TARGET_BOARD_PLATFORM := exynos5  # T580 LOS17.1; T536 must be confirmed
+# ARM64 primary + ARM32 secondary remains an alternative only if the complete
+# proprietary dependency graph and Binder/HAL arrangement prove it necessary.
+# Reference-only platform candidate (NOT ENABLED):
+# TARGET_BOARD_PLATFORM := exynos5  # used by T580 LOS17.1; T536 not proven
 # TARGET_SOC := exynos7870
 # TARGET_COPY_OUT_VENDOR := system/vendor  # T580 legacy vendor layout
 # Validate exact Android 10 branch expectations before adopting.
-# Keep all values commented until a synced Android 10 source tree validates
-# the complete system/vendor ABI arrangement.
+# Keep architecture/platform/vendor-layout values commented until a synced
+# Android 10 source tree and complete vendor inventory validate them.
 
 
 # Architecture audit update (2026-12-22):
-# The earlier 32-bit-only candidate is superseded by a 64-bit system +
-# 32-bit secondary-ABI working hypothesis. This template remains inactive.
+# The previous 64-bit-primary + 32-bit-secondary working hypothesis is
+# superseded as the FIRST test priority by 32-bit primary userspace, because
+# exact AVG5 stock userspace and known Samsung HALs are 32-bit. This remains
+# provisional; no architecture variables have been activated.
 
 # Boot image header, page size, base, offsets, cmdline, DTB handling,
 # partition sizes, filesystem types, and recovery properties are UNKNOWN.
