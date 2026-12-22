@@ -84,6 +84,9 @@ jobs:
         run: |
           cd reference/dtbhtool
           gcc -Wall -Wextra -Werror -Iinclude -Ilibdtbimg mkdtbimg.c dtbimg.c -lfdt -o "$GITHUB_WORKSPACE/dtbhtoolExynos"
+      - name: Validate hypothetical boot assembly without writing an image
+        run: |
+          python3 tools/validate_t536_boot_assembly_dryrun.py --boot avg5/boot.img --dtbh avg5/rebuilt-dtbh.bin
       - name: Rebuild and compare DTBH byte-for-byte
         run: |
           ./dtbhtoolExynos --dt_dir avg5/dtbs -s 2048 --output avg5/rebuilt-dtbh.bin
