@@ -33,6 +33,44 @@ The newer tree's `proprietary-files.txt` has 129 candidate paths: 25 app/TEE, 3 
 4. Its 64-bit primary + 32-bit secondary product conflicts with the known AVG5 zygote32 and 32-bit HAL baseline. The Android 10 ABI remains undecided pending full ELF/dependency closure.
 5. A proprietary file list is not a blob set. No binary payload was imported or copied from this reference.
 
+## Fresh exact AVG5 ELF audit artifact re-opened (2026-12-22)
+
+The existing CI artifact `sm-t536-avg5-system-audit` (artifact ID `17438534170`) was downloaded again and its text reports inspected directly. This avoids repeating the firmware download and does not require tablet access.
+
+### ELF class result
+
+The audit contains metadata for **543 candidate ELF/module objects** from the exact AVG5 SYSTEM image:
+- 541 are ELF32 / ARM.
+- 2 are ELF64 / AArch64: `lib/modules/qca_cld/qca_cld_wlan.ko` and `lib64/libSecMMCodec.so`.
+
+This strongly reinforces the stock 32-bit userspace baseline, but it is not a complete inventory of every runtime-loaded binary and does not alone decide Android 10's product ABI.
+
+### Confirmed core dependency groups
+
+- Audio primary HAL is ELF32 ARM and directly needs `libtinyalsa.so`, `libtinycompress.so`, `libaudioutils.so`, `libaudioroute.so`, Samsung audio processing libraries, NXP preprocessing, `libaudio-ril.so`, and Samsung RIL client libraries. Some RIL-named dependencies may be legacy Samsung audio integration; do not strip them without symbol/runtime evidence, even though this is a Wi-Fi-only tablet.
+- Camera HAL is ELF32 ARM and directly needs Exynos camera/V4L2/scaler/JPEG/ION and camera metadata libraries.
+- Gralloc is ELF32 ARM and directly needs `libion.so`.
+- HWC is ELF32 ARM and directly needs Exynos V4L2/utils, HWC utils, display, HDMI, MPP, GSCALER and virtual-display libraries.
+- Sensors HAL is ELF32 ARM and has a comparatively small direct dependency set (`liblog`, `libcutils`, `libdl`, `libutils`, `libc++`, `libc`, `libm`).
+- QCA CLD WLAN kernel module is ELF64 AArch64, with vermagic `3.18.14-11698733 SMP preempt mod_unload modversions aarch64` and SDIO alias `0271:0701`.
+
+### Candidate unresolved DT_NEEDED names
+
+A basename cross-check of the audited ELF `DT_NEEDED` entries against all paths in the retained AVG5 SYSTEM file list found seven names not present in that image:
+- `libloc_core.so` (4 references)
+- `libgps.utils.so` (4)
+- `liblbs_core.so` (3)
+- `libfrsdk.so` (1)
+- `libGLESv3.so` (1)
+- `libseckeyprov.so` (1)
+- `libloc_api_v02.so` (1)
+
+These are **candidate dependency-closure gaps, not confirmed loader failures**. Several are referenced by vendor location/FLP libraries, one by a face-detection filterpack, one by a vision library, and one by a SmartManager JNI library. They may be optional, unused on this Wi-Fi-only model, or loaded only in another feature path. The next step is to map each referring ELF to an enabled Android 10 service/package and check whether the library is provided elsewhere in the exact matching firmware set before deciding whether it is required.
+
+### Result
+
+This is new static evidence from the already preserved AVG5 artifact. It does not add binary payloads to the repository, and it does not validate runtime HAL behavior or Android 10 linker/VNDK compatibility.
+
 ## Next safe host-side gates
 
 - Obtain and inspect exact AVG5 system/vendor binaries, including module files and firmware, then record SHA-256 and source path.
