@@ -94,3 +94,21 @@ Not proven:
 - Android cgroups: https://github.com/LineageOS/android_system_core/blob/6d27634866be5b646a8cea1f9abeae902fd831e5/libprocessgroup/profiles/cgroups.json
 - Android task profiles: https://github.com/LineageOS/android_system_core/blob/6d27634866be5b646a8cea1f9abeae902fd831e5/libprocessgroup/profiles/task_profiles.json
 - Android init cgroup setup: https://github.com/LineageOS/android_system_core/blob/6d27634866be5b646a8cea1f9abeae902fd831e5/rootdir/init.rc
+
+
+## Follow-up: init.rc and profile-to-controller coupling
+
+The same Android 10 source revision's `rootdir/init.rc` was inspected after the initial controller comparison.
+
+- It explicitly states that cgroups are mounted immediately before `early-init` using `/etc/cgroups.json`.
+- It then assumes `/dev/memcg`, `/dev/blkio`, `/dev/stune`, `/dev/cpuctl` and `/dev/cpuset` exist, and creates controller-specific directories/files and permissions.
+- The init script writes blkio weights, creates schedtune groups, and creates cpuset groups for foreground/background/system-background/restricted/top-app.
+- Therefore, merely deleting unsupported controllers from `cgroups.json` is not sufficient: the matching init actions and any framework task-profile references must be reconciled too.
+- The generic Android 10 task profile file contains profile actions for cpuset, blkio, memory and schedtune, plus CPU uclamp attributes. The generic root init script contains additional references to memory and controller paths. A device-specific integration must audit all references across init RC, processgroup profiles, framework service calls and product inheritance before pruning anything.
+- The inspected generic source does not establish which profile calls are actually reachable in the final SM-T536 product. The product tree is still inactive and no complete resolved Android source tree exists, so the final set of safe omissions cannot yet be proven.
+
+### Updated research conclusion
+
+The upstream generic cgroup/task-profile/init contract is now mapped at source level. This closes the **generic requirement research**. It does not close the target integration: no device-specific cgroups.json, task_profiles.json, init RC edits or final kernel config diff should be committed until the product inheritance and all profile references are known.
+
+No kernel config or device files were changed; no build or device operation was performed.
