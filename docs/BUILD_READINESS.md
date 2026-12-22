@@ -1226,3 +1226,11 @@ activated, no tablet command was run, and no build/flash was performed.
 - The pinned SM-T536 kernel baseline is Linux 3.18.14, so it is outside the documented APEX support range. This is an APEX integration blocker, not proof that all Android 10 builds are impossible.
 - APEX kernel config/command-line details and exact Android 10 product dependencies remain to be inspected. Do not disable APEX packages or alter kernel configuration based on this review alone.
 - No kernel source/config/product changes, APEX package operations, ADB commands, device tests, wipes or flashing were performed.
+
+
+## Exact APEX config audit and flattened APEX clarification — 2026-12-22
+
+- Read-only inspection of the pinned kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` found AIO, loop, dm-verity, SHA-1, SHA-256 and device-mapper enabled; `CONFIG_BLK_DEV_LOOP_MIN_COUNT=8`, below the 16 required for non-flattened/updatable APEX. Built-in `CONFIG_CMDLINE` is empty; bootloader-supplied runtime parameters remain unknown.
+- Correction to earlier wording: Linux 3.18.14 is not automatically a blocker for Android 10 APEX. AOSP documents flattened APEX for legacy kernels; it avoids loop-device activation and is the Android build default unless the product inherits `updatable_apex.mk`.
+- Current device scaffold has no active product config, so exact LineageOS 17.1 inheritance is still unknown. Evaluate flattened APEX first; do not alter kernel config or APEX flags before confirming product inheritance.
+- No kernel/product changes or device actions were performed. Detailed evidence: `docs/SM_T536_ANDROID10_APEX_KERNEL_COMPATIBILITY.md`.
