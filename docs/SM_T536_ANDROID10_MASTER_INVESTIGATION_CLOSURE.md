@@ -161,3 +161,6 @@ Do not ask the user to upload a 1.4 GB firmware archive unless a specific missin
 
 
 - Android 10 Thermal HAL compatibility research: AOSP requires the HIDL Thermal HAL 2.0 contract to expose current temperatures, thresholds, throttling-change callbacks and cooling-device information. The stock kernel TMU/cooling source path is known, but exact runtime thermal zones, sensor mapping, trip thresholds, cooling-device states and sysfs semantics are not retained. No target Thermal HAL provider was found. Keep implementation NOT STARTED / BLOCKED ON INPUT; do not fabricate values or bypass thermal safeguards.
+
+
+- Android 10 Health HAL compatibility research: HIDL Health 2.0 (IHealth) is the Android 10 target; Health 2.1 is Android 11-era and is not the selected baseline. The AOSP 2.0 implementation depends on exact /sys/class/power_supply/* semantics and serves framework, off-mode charger and recovery. SM5703 driver source exists, but exact runtime power_supply names/attributes/units/state mapping are not established. Keep Health HAL NOT STARTED until those inputs are verified; recovery battery checks must not be stubbed as always healthy.
