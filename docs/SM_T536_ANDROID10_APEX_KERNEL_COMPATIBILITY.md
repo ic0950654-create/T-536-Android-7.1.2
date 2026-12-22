@@ -97,3 +97,41 @@ Important correction: the earlier summary described kernel 3.18.14 as an APEX bl
 - Do not change loop count or product APEX flags now. The safer candidate to evaluate first is the default flattened APEX path, subject to checking the exact LineageOS 17.1 product inheritance and build outputs.
 
 This narrows the issue from a general APEX blocker to a conditional updatable-APEX limitation. No kernel or product setting was changed.
+
+
+## LineageOS 17.1 product inheritance audit — 2026-12-22
+
+### Exact target scaffold status
+
+The repository tree was checked at its current `main` branch. The SM-T536 product files are still explicitly named `.template`:
+- `AndroidProducts.mk.template` is commented out and does not register a product.
+- `lineage_matisse10wifikx.mk.template` contains only PRODUCT_NAME/DEVICE/BRAND/MODEL and no inherited product makefiles.
+- `device.mk.template` is a placeholder.
+There is no active SM-T536 product makefile from which to resolve the final inherited product graph. The scaffold README continues to say NOT BUILDABLE.
+
+### LineageOS 17.1 reference chain reviewed
+
+Read-only review of the LineageOS 17.1 branch in `android_vendor_lineage` and `android_build` found:
+- `vendor/lineage/config/common_full_tablet_wifionly.mk` inherits `vendor/lineage/config/common_full.mk`.
+- `common_full.mk` inherits `vendor/lineage/config/common_mobile.mk`, which inherits `vendor/lineage/config/common.mk`.
+- Those common LineageOS makefiles do not themselves inherit `target/product/updatable_apex.mk` or `target/product/mainline_system.mk`.
+- `target/product/updatable_apex.mk` explicitly sets `ro.apex.updatable=true` and `TARGET_FLATTEN_APEX := false` (unless `OVERRIDE_TARGET_FLATTEN_APEX=true`).
+- `target/product/mainline_system.mk` explicitly inherits `updatable_apex.mk`.
+- The separate `mainline_system_arm64.mk` product inherits `mainline_system.mk`; its presence in the build repository's generic product list does not mean an SM-T536 product inherits it.
+- The ordinary generic no-telephony / full-base chain reviewed uses `handheld_system.mk` and `base_system.mk`; it does not directly inherit `mainline_system.mk`.
+
+### Decision and remaining uncertainty
+
+This reference chain supports **flattened APEX as the leading candidate** for a conventional LineageOS tablet product, and it does not show an automatic updatable-APEX opt-in from the common tablet Wi-Fi-only LineageOS makefile alone. However, the target product has not yet been activated and the exact eventual inheritance graph is therefore not proven. Device-specific makefiles, vendor additions, build variables or later product choices could still opt in.
+
+Do not conclude that the target is definitively flattened until an active product graph/build configuration is available. Do not change `TARGET_FLATTEN_APEX`, `OVERRIDE_TARGET_FLATTEN_APEX`, kernel loop count or package lists now.
+
+### Evidence references
+
+- LineageOS 17.1 `vendor/lineage/config/common_full_tablet_wifionly.mk`
+- LineageOS 17.1 `vendor/lineage/config/common_full.mk`, `common_mobile.mk`, `common.mk`
+- LineageOS 17.1 `build/make/target/product/updatable_apex.mk`
+- LineageOS 17.1 `build/make/target/product/mainline_system.mk`, `mainline_system_arm64.mk`, `generic_no_telephony.mk`, `full_base.mk`
+- Current project templates: `device/samsung/matisse10wifikx/AndroidProducts.mk.template`, `lineage_matisse10wifikx.mk.template`, `README.md`
+
+No product file was activated or modified. No build, device test, ADB command, wipe, partition change or flashing was performed.
