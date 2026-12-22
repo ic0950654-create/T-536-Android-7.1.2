@@ -44,6 +44,30 @@ The source tree itself contains signs that some files are inherited or stale:
 
 These are concrete reasons to treat the repository as a clue source, not as a trusted port recipe. Do not copy its vendor extraction script, fstab, package list or sepolicy.
 
+## Deeper driver/HAL inventory from the reference tree
+
+The repository README explicitly identifies the tree as LineageOS 22.1 and says proprietary blobs are excluded. Its `proprietary-files.txt` nevertheless provides a **129-path extraction checklist** (not the blob payload): 25 app/TEE files, 3 binaries, 33 etc/config/firmware files, 57 lib/module/OMX files and 11 vendor files.
+
+### What the list tells us
+
+- **Wi-Fi:** reference list includes `lib/modules/qca_cld/qca_cld_wlan.ko`, QCA firmware families (`rampatch_tlv*`, `nvm_tlv*`, `bdwlan*`, `qwlan*`, `otp30.bin`) and WCNSS/QCOM config files. The reference BoardConfig instead declares module `wlan` at `/vendor/lib/modules/wlan.ko`, and its Wi-Fi init fragment has the driver `insmod` lines commented out. This internal inconsistency means its WLAN setup is not a verified recipe. The retained AVG5 evidence for our project says the stock ramdisk loads `cnss_sdio.ko`, while the stock system audit records `qca_cld_wlan.ko` with SDIO alias `0271:0701` and kernel vermagic `3.18.14-11698733 ... aarch64`. Keep these as separate parts of a chain; do not rename modules or assume `wlan.ko` is equivalent.
+- **Bluetooth:** reference tree enables QCOM Rome and uses QTI `libbt-vendor` / `hci_uart` sources. Its bdroid config even labels the local name “Samsung Galaxy Tab A”. These are reference-only hints, not proof of the SM-T536's exact controller, transport, firmware or UART initialization.
+- **Audio:** the reference inventory includes `audio.primary.universal7870.so`, Samsung SoundAlive/post/pre-processing libraries, tinyalsa/tinycompress and audio route. Its Android 15 product config declares HIDL audio 5.0 services and XML policy/mixer configs. Do not infer that Android 10 can use the same HIDL version or configuration unchanged.
+- **Sensors:** reference inventory includes `sensors.universal7870.so`; its tree also adds a passthrough HIDL 1.0 wrapper service. This does not prove the exact AVG5 HAL exports or Android 10 compatibility.
+- **Graphics/media:** reference list includes 32-bit `gralloc.exynos5.so`, `libGLES_mali.so`, Exynos OMX modules and Mali/DRM components. The newer tree uses allocator 2.0, composer 2.1, mapper 2.1, and HWC1 adapter. Treat this as a candidate mapping only; Android 10 API compatibility and actual ELF dependencies remain untested.
+- **TEE/security:** the list contains McClient/McRegistry and many `mcRegistry/*.tlbin` plus `.drbin` files. Our project already quarantines security/provisioning blobs until exact trust-chain, version and redistribution review. Do not copy these into a draft vendor tree.
+
+### Product/boot configuration traps
+
+- The reference product selects ARM64 primary + ARM32 secondary, while the preserved AVG5 stock system is zygote32 and known core HALs are ELF32. This is an unresolved ABI conflict, not a reason to switch our Android 10 target.
+- The reference fstab declares first-stage SYSTEM mount but duplicates CACHE and USERDATA as ext4 and f2fs alternatives. It also sets `formattable`; none of these entries proves the exact SM-T536 PIT layout or Android 10 encryption behavior.
+- Its BoardConfig includes partition sizes and offsets. These are not copied because the retained AVG5 PIT is missing.
+- Its product file contains Android 15-era HIDL packages, modern Wi-Fi service, camera provider, keymaster, recovery and SELinux choices. These cannot be transplanted into LineageOS 17.1 without source-branch validation.
+
+### Android 10 project decision
+
+Use the 129-path list only as a **candidate checklist** to reconcile against the preserved AVG5 file/path/hash inventory. The immediate next useful work is not to import the Android 15 tree: it is to close the exact AVG5 WLAN module + firmware + board-data chain and verify each required HAL's ELF class, DT_NEEDED dependencies and Android 10 interface. No active product files or vendor payload were created from this reference.
+
 ## Android 10 decisions
 
 - Keep the current Android 10 BoardConfig as a template only.
