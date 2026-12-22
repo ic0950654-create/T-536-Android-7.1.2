@@ -30,6 +30,15 @@ Not safe to finalize:
 
 **Decision:** keep all templates as templates. Do not create active BoardConfig/product files with guessed values. See `docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_CROSSCHECK.md` for the new reference-only findings.
 
+Additional driver/HAL cross-check completed:
+- The exact-codename LineageOS 22.1 tree has a 129-path proprietary extraction manifest (25 app/TEE, 3 binaries, 33 etc/config/firmware, 57 lib/module/OMX, 11 vendor paths). The repository README says the blobs themselves are excluded.
+- WLAN cross-check exposed an internal inconsistency in that newer tree: its manifest lists `qca_cld_wlan.ko`, while BoardConfig names `wlan.ko`; the init fragment comments out driver insertion. This cannot be used as a known-good WLAN recipe.
+- Our exact AVG5 evidence remains: stock ramdisk inserts `cnss_sdio.ko`; the stock QCA CLD module advertises SDIO ID `0271:0701` and a 3.18.14 ARM64 vermagic. Firmware/NVRAM and module-to-kernel pairing remain unresolved.
+- Bluetooth QCOM Rome/HCI UART configuration in the newer tree is not accepted as proof of the exact AVG5 controller.
+- Audio/sensors/graphics HIDL choices in the Android 15 tree are reference-only; Android 10 interface compatibility is still open.
+
+See `docs/SM_T536_ANDROID10_VENDOR_HAL_CROSSCHECK.md` for the categorized evidence and next validation gates.
+
 ## Stage 3 — Kernel, boot and hardware integration
 
 **Result: kernel-only baseline compile passed; Android 10 integration remains blocked.**
