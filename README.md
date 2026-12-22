@@ -13,24 +13,27 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - Candidate base: LineageOS 17.1 (not yet validated for this exact device)
 
 ## Current work
-- [x] Exact-device AVG5 boot image preserved, parsed and ramdisk inspected
-- [x] Four stock DTB candidates extracted and compared; bootloader/physical revision selection remains unknown
+- [x] Exact-device AVG5 AP download and archive MD5 verification recorded in CI; boot image preserved and parsed
+- [x] Four stock DTB candidates decoded and compared; rev03 is the working candidate based on the selected-DTB property, not independent PCB proof
 - [x] Exact-device Linux 3.18.14 kernel source and target defconfig pinned
 - [x] Kernel-only CI build successfully produced `Image.gz` (not an Android 10 boot image)
-- [x] Stock system path/hash/ELF inventory and selected HAL dependencies audited
-- [x] Touchscreen driver/DTS property names cross-checked at source level; physical wiring and runtime remain untested
+- [x] Stock system path/hash/ELF inventory and selected HAL dependencies audited; retained artifact is metadata, not the complete proprietary blob payload
+- [x] Touchscreen driver/DTS property names cross-checked; regulator binding mismatch remains unresolved
 - [x] Sensor, Bluetooth, audio and Qualcomm CNSS WLAN source/init clues documented
-- [x] Direct Android 10 port plan, partition checklist, boot-flow plan and hardware dependency audits recorded
+- [x] HAL wrappers, VINTF patterns, fstab/encryption, boot flow, thermal and battery/charger kernel support investigated
+- [x] Master investigation closure matrix created to prevent duplicate research
 - [ ] Obtain exact AVG5 PIT and establish verified partition capacities/offsets
-- [ ] Obtain and inspect a complete exact AVG5 system/vendor binary extraction; approve a checksum-recorded proprietary file set
+- [ ] Obtain complete exact AVG5 system/vendor binary evidence and approve a checksum-recorded proprietary file set
 - [ ] Resolve WLAN runtime module/firmware pairing and Bluetooth HCI/firmware mapping
-- [ ] Verify audio mixer/HAL, graphics/ION/Mali, sensors and other vendor interfaces
-- [ ] Create active Android 10 device/product configuration after partition and vendor gates pass
-- [ ] Integrate kernel, Android 10 boot flow, init/fstab and enforcing SELinux
+- [ ] Resolve audio policy/mixer/effects, sensors API version, lights, thermal/health providers and remaining HAL ABI gates
+- [ ] Resolve physical board revision/DTB selection and the stock touchscreen/pinctrl binding anomalies
+- [ ] Create active Android 10 device/product configuration only after partition and vendor gates pass
+- [ ] Integrate Android 10 first-stage init/system-as-root, fstab, init services and enforcing SELinux
 - [ ] Sync/pin Android 10 source and run a reproducible full ROM build
-- [ ] Validate ROM/boot artifacts and preserve a complete verified stock restore route before device testing
+- [ ] Validate ROM/boot artifacts and preserve a complete verified stock restore route before any device testing
 
 ## Important documents
+- [Master investigation closure matrix — use this to avoid repeating completed research](docs/SM_T536_ANDROID10_MASTER_INVESTIGATION_CLOSURE.md)
 - [Direct Android 10 port plan](docs/ANDROID_10_DIRECT_PORT_PLAN.md)
 - [Build readiness tracker](docs/BUILD_READINESS.md)
 - [Stage 4/5 build and verification gate](docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md)
@@ -61,6 +64,5 @@ The repository began with Android 7.1.2 research. The active goal is now a **dir
 ## Contribution rule
 Every source, patch, and binary must record its origin, exact device compatibility, license, and verification status. Unverified files must never be presented as flashable.
 
-
-## Firmware source verification boundary
-The Samsung update-history page confirms the exact KOO AVG5 release metadata. A third-party firmware index publishes a matching package identifier and MD5, but the archive has not yet been downloaded and that MD5 has not been independently checked. The firmware is therefore identified but not yet locally verified or approved for extraction. See [build readiness](docs/BUILD_READINESS.md) for the source and verification notes.
+## Firmware verification boundary
+The exact KOO AVG5 AP archive was downloaded in a prior GitHub Actions run and its Samsung archive MD5 verification completed successfully. The boot image was extracted and preserved with a recorded SHA-256. However, this does **not** mean that a complete system/vendor blob set, exact PIT, partition geometry, or full stock restore package is available. The retained system audit artifact contains paths, hashes and ELF metadata rather than all proprietary file bytes and configuration payloads. See the [master investigation closure matrix](docs/SM_T536_ANDROID10_MASTER_INVESTIGATION_CLOSURE.md) and [build readiness](docs/BUILD_READINESS.md).
