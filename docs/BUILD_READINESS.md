@@ -858,3 +858,20 @@ copied. This is a static source audit only. Stage 2 remains incomplete;
 Stage 4 remains blocked before full build; Stage 5 remains not started.
 
 Detailed record: `docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md`.
+
+
+## BoardConfig ABI test-priority correction — 2026-12-22
+
+The inactive `device/samsung/matisse10wifikx/BoardConfig.mk.template` now
+records 32-bit primary Android userspace with the ARM64 kernel as the FIRST
+strategy to test. This reflects exact AVG5 evidence: stock zygote32 and
+known 32-bit Samsung HAL binaries, alongside an ARM64 kernel with 32-bit
+compatibility/Binder support. The earlier ARM64-primary + ARM32-secondary
+hypothesis is retained only as an alternative if the complete vendor
+executable/dependency inventory requires it.
+
+This is a documentation/template correction only. No architecture variable
+was activated, no Android source tree was synced, and no ROM build was run.
+The full vendor ELF/dependency inventory, Android 10 linker/HAL validation,
+PIT geometry and active device configuration remain outstanding. Stage 4
+remains blocked before full ROM compilation; Stage 5 remains not started.
