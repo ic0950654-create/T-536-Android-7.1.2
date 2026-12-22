@@ -1123,3 +1123,34 @@ started.
 Static inspection of the preserved Exynos7870 kernel source found enabled Exynos TMU/thermal framework support, CPUCL0/CPUCL1/G3D thermal DTS nodes, and enabled SM5703 fuel-gauge/charger plus Samsung battery framework support. This refines the earlier inventory-only finding: kernel-side thermal and battery hardware paths do exist in source. It does **not** establish Android 10 userspace HAL compatibility or runtime behavior. The TMU DTS nodes share the same register base and IRQ, so their independent operation must not be assumed. Runtime thermal-zone/cooling-device and power_supply names, units, mappings, and behavior remain unverified. See `docs/SM_T536_ANDROID10_THERMAL_POWER_SUPPLY_AUDIT.md`.
 
 Status: kernel-side source support identified; Android 10 Thermal/Health HAL integration remains blocked pending verified runtime interfaces and adapter design. No active config, HAL, init, VINTF, SELinux, kernel modification, build, or flash was performed.
+
+
+## Master investigation closure index — 2026-12-22
+
+The consolidated no-repeat source of truth is now
+[SM_T536_ANDROID10_MASTER_INVESTIGATION_CLOSURE.md](SM_T536_ANDROID10_MASTER_INVESTIGATION_CLOSURE.md).
+It separates closed static investigations from missing-input blockers,
+device-test blockers, and implementation work. Do not repeat closed
+investigations unless new source/binary/hardware evidence appears.
+
+Corrections incorporated into the master matrix:
+- Bluetooth stock path clues already narrow to UART/rfkill (`ttySAC0`,
+  `wcnss_filter`, `rfkill0`, BT GPIOs); exact controller/HCI sequence and
+  TLV firmware request mapping remain unresolved.
+- RT5659 is the best-supported audio machine-driver path; COD3026X is not
+  the enabled machine-card path. Mixer/policy/effects contents remain absent
+  from the retained metadata artifact.
+- Gralloc module API 0.2 and HWC1 family are confirmed. Exact opened HWC
+  device API version remains unknown; do not treat the older HWC1.5 summary
+  as conclusively decoded.
+- K2HH accelerometer path is supported; generic IIO permissions do not
+  prove gyro/proximity/light sensors.
+- Kernel TMU and SM5703 battery/charger support exist statically; Android 10
+  Thermal/Health providers and runtime sysfs mappings are not implemented.
+- Android 10 Health integration must include recovery considerations for
+  this non-A/B legacy layout.
+
+The exact AVG5 AP download and boot extraction are verified in CI, but this
+does not provide the exact PIT, complete system/vendor payload, complete
+restore set, or runtime validation. The ROM remains not build-ready and
+not flashable.
