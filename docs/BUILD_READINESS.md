@@ -1382,3 +1382,9 @@ Priority sequence: trusted PIT + exact vendor payload + board revision evidence 
 - AOSP Android 10 `config.xml` defines `config_showNavigationBar=true` for a software navigation bar and `config_navBarInteractionMode=0` for three-button Back/Home/Overview mode (1=two-button, 2=gestural).
 - Added an inactive resource template at `device/samsung/matisse10wifikx/overlay/frameworks/base/core/res/res/values/config.xml.template` and updated overlay/device documentation to reflect the confirmed three-button preference.
 - Template is not activated or added to product overlay paths because the device/product configuration remains incomplete. No display density/orientation lock was guessed. No build or device operation occurred.
+
+
+## Navigation overlay template validation gate — 2026-12-22
+
+- Added `.github/workflows/validate-navigation-overlay-template.yml` to parse the inactive XML template and assert the requested three-button resource values. This is a static template guard only, not Android resource compilation or product integration.
+- Workflow commit: `f7eca3730d4d803dfe2fe41946c2945a7fdc331f`. No matching Actions run was available at the time of this update; automated run status remains pending. The template remains inactive and the ROM remains NOT BUILDABLE / NOT FLASHABLE.
