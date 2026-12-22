@@ -59,3 +59,29 @@ Status: unresolved blocker. Preserve user data and avoid any destructive test.
 5. Run a full Android 10 build only after active device configuration and required vendor dependencies are resolved; then perform controlled runtime tests with adult supervision.
 
 This audit is research evidence only. It does not establish a bootable Android 10 ROM or working hardware.
+
+## 6. Power init sysfs-to-kernel source cross-check — 2026-12-22
+
+Reviewed the exact-codename reference `ramdisk/init.power.rc` against the pinned T536 kernel source at `moooonje/matisse10wifikx_kernel:primary`.
+
+### CPU interactive governor
+
+- The pinned kernel contains `drivers/cpufreq/cpufreq_interactive.c`; its implementation defines the interactive tunables used by the reference init fragment, including `target_loads`, `above_hispeed_delay`, `hispeed_freq`, `min_sample_time`, `timer_rate`, `timer_slack`, `boostpulse_duration` and `io_is_busy`.
+- The reference init writes these tunables for cpu0 and cpu4 and sets the Samsung hotplug enable node before applying them.
+- This confirms the governor implementation and the named tunable family exist in the pinned source. It does **not** yet prove the live policy directory layout (/cpu0 and /cpu4), hotplug sysfs provider/path, exact OPP table on the target board, or that all values are valid after the Android 10 kernel adaptation.
+- The init fragment also writes `go_hispeed_load` and `boost`; those exact attribute registrations and the hotplug provider were not proven by this pass. Do not mark the whole fragment safe to transplant.
+
+### Mali GPU
+
+- The reference init writes `/sys/devices/11400000.mali/highspeed_load` and `highspeed_clock`.
+- The pinned source contains the Mali T83x driver tree, but this pass did not locate authoritative registration of those exact sysfs attributes or confirm that the expected device path is created on the selected DTB/driver configuration.
+- Treat both GPU writes as **unverified**. Do not copy them into the target init configuration until the exact driver source path and attribute callbacks are located.
+
+### Result
+
+- CPU interactive governor source family: **confirmed**.
+- Exact CPU policy paths, hotplug node/provider, OPP values and complete attribute set: **partial / not validated**.
+- Mali sysfs path and two high-speed attributes: **unverified**.
+- No target init file or product configuration was changed; no build or tablet operation was performed.
+
+Next proof required: trace Samsung hotplug sysfs registration and the exact Mali `highspeed_load` / `highspeed_clock` attribute callbacks in the pinned source, then validate the selected board's CPU frequency table. Until then, retain the existing power configuration as reference-only.
