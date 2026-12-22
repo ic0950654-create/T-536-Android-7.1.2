@@ -77,7 +77,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Proprietary blobs | Path/hash/ELF inventory exists; actual approved complete blob set and reproducible extraction manifest are incomplete | BLOCKED — INPUT |
 | ELF dependencies | Seven dependency names remain candidates pending exact partition/path/symlink closure; not confirmed loader failures | BLOCKED — INPUT |
 | Security/provisioning blobs | Gatekeeper/Keystore/Trustonic/MobiCore and secure-storage payloads are quarantined; do not copy into provisional vendor tree | CLOSED (scope restriction) |
-| Audio XML/config | Exact AVG5 `audio.primary.universal7870.so`, `audio_policy.default.so`, `audio_policy.conf`, `audio_effects.conf`, `mixer_paths.xml` and `mixer_paths_rev03.xml` paths/hashes confirmed; XML contents, route choice and Android 10 interface compatibility remain unverified | PARTIAL — CONTENT/ABI INPUT |
+| Audio XML/config | Exact AVG5 audio HAL and legacy config paths/hashes confirmed; AOSP Android 10 removes legacy `audio_policy.conf` support, so a target `audio_policy_configuration.xml` migration is mandatory. Mixer XML contents and route selection remain unavailable | PARTIAL — CONTENT/ABI INPUT |
 | Wi-Fi firmware/config | Exact AVG5 QCA CLD module metadata confirms ELF64/AArch64, `depends: cnss_sdio`, SDIO alias `0271:0701`; candidate `bdwlan30/32`, `qwlan30`, `WCNSS_cfg.dat`, `qcom_cfg.ini` files/hashes inventoried. Runtime request/board-data selection and module symbol compatibility remain unproven | PARTIAL — RUNTIME/MAPPING INPUT |
 | Bluetooth firmware/config | Exact AVG5 `bluetooth.default.so`, `libbt-vendor.so`, `wcnss_filter`, UART clue and TLV/NVM/OTP candidate files inventoried; selected firmware pair and HCI attach/transport sequence remain unknown | PARTIAL — RUNTIME/MAPPING INPUT |
 
@@ -98,7 +98,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | SELinux policy implementation | No target policy rules, contexts, compile or neverallow validation yet | NOT STARTED |
 | Encryption | Stock `encryptable=footer` is not accepted as Android 10 FBE design; kernel crypto, metadata, vold and recovery behavior unproven | BLOCKED — INPUT/DEVICE TEST |
 | Graphics | Gralloc module API 0.2 confirmed; HWC1 family confirmed. A separate older summary says HWC1.5, but the retained exact API audit does not conclusively decode opened `hw_device_t.version`; treat exact HWC device version as unknown. EGL/GLES/ION closure and composition runtime remain incomplete | PARTIAL |
-| Audio | RT5659 is the best-supported machine-driver path; COD3026X is a declared codec node but not the enabled machine-card path. Exact AVG5 `audio.primary.universal7870.so` and mixer/policy/effects paths confirmed; all 19 direct ELF dependencies are present in the retained SYSTEM inventory. XML contents, route selection, Android 10 HAL API compatibility and runtime remain incomplete | PARTIAL / BLOCKED — INPUT |
+| Audio | RT5659 is the best-supported machine-driver path; COD3026X is not the enabled machine-card path. All 19 direct ELF dependencies of the exact AVG5 primary HAL are present by basename. AOSP confirms Android 10 removed `audio_policy.conf` support, requiring XML policy migration; mixer XML contents, routes, effects, legacy-HAL ABI compatibility and runtime remain unverified | PARTIAL / BLOCKED — INPUT |
 | Sensors | Exact AVG5 `sensors.universal7870.so` ELF32 module confirmed; Android 10 wrapper API level and runtime sensor set remain unknown | PARTIAL — API/DEVICE TEST |
 | Power | `power.exynos5.so` exists; exact API/version and hint behavior unknown | BLOCKED — INPUT |
 | Thermal HAL | Kernel TMU path exists; Android 10 Thermal HAL 2.0 provider and runtime sensor/cooling mapping not implemented | NOT STARTED |
@@ -149,3 +149,6 @@ Do not ask the user to upload a 1.4 GB firmware archive unless a specific missin
 - The project is **not build-ready and not flashable** until all hard gates are passed.
 - No tablet-side commands, unlocks, wipes, repartitioning, recovery changes or flashing are part of this research plan.
 - Never disable SELinux, thermal protections, battery safeguards, or required hardware drivers to force a boot.
+
+
+- Android 10 audio-policy compatibility was checked against AOSP documentation: legacy `audio_policy.conf` support and the `USE_XML_AUDIO_POLICY_CONF` flag were removed in Android 10. Do not copy the AVG5 CONF file as active configuration; migrate only from verified topology into XML and validate against the Android 10 schema. AOSP's default HIDL Core HAL wrapper can wrap legacy shared-library HALs, but this does not prove the specific Samsung audio HAL ABI/runtime compatibility.
