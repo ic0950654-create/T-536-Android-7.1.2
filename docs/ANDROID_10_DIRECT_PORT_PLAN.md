@@ -587,3 +587,14 @@ support remain the baseline.
 Until that validation is complete, architecture values in BoardConfig remain
 commented. Do not interpret either earlier 32-bit-only notes or the newer
 64-bit hypothesis as a tested build configuration.
+
+
+## User interface preference — portrait and software navigation — 2026-12-22
+
+- User confirms the preferred default experience is portrait/vertical, phone-like UI with a persistent on-screen three-button navigation bar: Back, Home and Recents.
+- Do not rely on physical Back/Home/Recents keys for ordinary navigation. This is a UI preference; do not remove or remap physical keys until the complete input/keylayout behavior and recovery implications are understood. Keep Power and Volume keys available for power and recovery/boot functions.
+- Android 10 AOSP PhoneWindowManager reads `config_showNavigationBar` from framework resources to determine whether the software navigation bar exists; the device framework resource overlay is the intended build-time configuration point. The emulator-only `qemu.hw.mainkeys` override is not the preferred product configuration.
+- Keep gesture navigation optional/later; the requested baseline is visible three-button software navigation.
+- Portrait is the default experience, not a hard lock: preserve normal app-requested orientation behavior unless a separate display/rotation audit shows a hardware limitation.
+- GPS is explicitly low priority because the user does not use it. Defer GNSS/FLP/SLocation implementation unless a verified mandatory dependency appears; focus first on boot, display/touch, Wi-Fi, audio, charging/power and core Android framework compatibility.
+- This is a product requirement/documentation update only. No product overlay, keylayout, source code, build or device setting was changed.
