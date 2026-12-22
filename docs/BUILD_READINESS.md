@@ -892,3 +892,39 @@ No binaries were acquired or copied, no vendor makefile was activated, and
 no ROM build was run. Vendor gate remains blocked pending exact AVG5 payload
 and complete hash/ELF/dependency/HAL compatibility audit. Stage 4 remains
 blocked before full ROM compilation; Stage 5 remains not started.
+
+
+
+## Exact AVG5 system-image ELF ABI and HAL dependency audit — 2026-12-22
+
+Re-analysed the preserved read-only system audit artifact (workflow run
+`50805191248`, artifact `17438534170`). The recorded system.img SHA-256 is
+`ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0`.
+
+The audit metadata contains 543 ELF records:
+- 541 ELF32 ARM objects.
+- 2 ELF64 AArch64 objects: `lib/modules/qca_cld/qca_cld_wlan.ko` and
+  `lib64/libSecMMCodec.so`.
+- The inspected audio, graphics, Bluetooth, GPS, sensors, power, camera,
+  Gatekeeper and keystore HAL objects are ELF32 ARM.
+
+The exact AVG5 evidence therefore strengthens the 32-bit ARM primary
+userspace as the first Android 10 product configuration to test, while
+retaining the ARM64 kernel. This is still a static ABI conclusion, not a
+completed LineageOS 17.1 product configuration or runtime compatibility
+result.
+
+The direct dependency map was expanded for audio, graphics/HWC, Mali, ION,
+Bluetooth, GPS, sensors, power and security HALs. A rough basename comparison
+found seven candidate unresolved dependency names:
+`libloc_core.so`, `libgps.utils.so`, `liblbs_core.so`,
+`libfrsdk.so`, `libGLESv3.so`, `libseckeyprov.so` and
+`libloc_api_v02.so`. These require exact path/symlink/partition resolution;
+they are not yet confirmed loader failures.
+
+Detailed report: `docs/AVG5_ANDROID10_ELF_ABI_DEPENDENCY_AUDIT.md`.
+
+No proprietary payload was committed or redistributed, no active device
+configuration was enabled, no full ROM build was run, and no tablet operation
+was performed. Stage 2 remains incomplete, Stage 4 remains blocked, and
+Stage 5 remains not started.
