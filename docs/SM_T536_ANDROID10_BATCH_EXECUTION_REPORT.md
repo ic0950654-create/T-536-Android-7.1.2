@@ -188,3 +188,12 @@ AOSP Android 10 documentation was checked against the retained SM-T536 kernel an
 The SM-T536 investigation has established the Exynos TMU/thermal framework and CPU/GPU cooling source paths, but exact runtime thermal-zone enumeration, sensor type/name mapping, trip thresholds, cooling-device states and sysfs control semantics remain unknown. No target Thermal HAL provider was identified in the retained SYSTEM inventory. Therefore no provider, threshold table, or sysfs mapping was invented; implementation remains blocked on exact kernel/runtime evidence and later controlled validation. Thermal throttling and shutdown protections must remain enabled.
 
 Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 Thermal HAL interface-selection research boundary; implementation and device validation remain open.
+
+
+## Android 10 Health HAL compatibility check (2026-12-22)
+
+AOSP Health documentation was checked against the SM-T536 kernel/SYSTEM evidence. Android 10's target is HIDL Health 2.0 (IHealth), which replaces the older healthd battery-properties path with callbacks and battery/charging information queries. Health 2.1 is an Android 11-era interface and is not the baseline for this Android 10 port. AOSP's Health 2.0 implementation reads /sys/class/power_supply/* and can be reused when the board's actual sysfs interface is known.
+
+The SM-T536 has an identified SM5703 fuel-gauge/charger driver path, but the retained evidence does not establish the actual runtime power_supply names, attributes, units, sign conventions or charging-state mapping. No target Health HAL provider was found in the retained SYSTEM inventory. The normal framework, off-mode charger and recovery must all use correct battery information; in particular, recovery battery checks must not be replaced with an always-healthy stub.
+
+Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 Health HAL version-selection research boundary; implementation, SELinux/VINTF integration and controlled battery/charging validation remain open.
