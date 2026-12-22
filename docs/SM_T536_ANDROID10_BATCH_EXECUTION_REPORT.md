@@ -170,3 +170,12 @@ AOSP Sensors HAL documentation was checked against the retained AVG5 module inve
 For this pre-Treble SM-T536, the safe first candidate is to retain `sensors.universal7870.so` and investigate the HIDL 1.0 passthrough wrapper, rather than relabeling the binary as HAL 2.0. The exact module bytes/exported symbols, sensor list/handles, calibration and runtime behavior are not present in the retained artifact, so wrapper compatibility is not yet proven. The exact K2HH accelerometer path remains the only established sensor hardware path; no additional sensor types are inferred.
 
 Updated the vendor/HAL cross-check and master investigation matrix. This closes the Android 10 sensor HAL version-selection research boundary only; implementation and device validation remain open.
+
+
+## Android 10 Power HAL compatibility check (2026-12-22)
+
+The exact AVG5 audit identifies `power.exynos5.so` as an ELF32 ARM legacy power-module candidate. Android 10-era AOSP FCM level 4 allows HIDL Power HAL versions 1.0–1.3 as optional, and AOSP's default HIDL Power 1.0 implementation wraps a legacy `power_module_t`. The standard wrapper is therefore the first integration candidate to investigate.
+
+The retained artifact does not contain the raw module bytes or exported symbols, so it is not yet proven that this Samsung binary exposes a compatible module interface. Exact sysfs nodes, CPU/GPU hint operations, service registration, SELinux policy and runtime behavior are also unverified. No frequencies, governor controls or boost values have been guessed. Thermal and battery protections must remain enabled.
+
+Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 interface-selection research boundary; Power HAL implementation remains blocked on exact binary/source evidence and controlled validation.
