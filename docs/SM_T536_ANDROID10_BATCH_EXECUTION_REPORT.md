@@ -45,6 +45,7 @@ Additional driver/HAL cross-check completed:
 - Our exact AVG5 evidence remains: stock ramdisk inserts `cnss_sdio.ko`; the stock QCA CLD module advertises SDIO ID `0271:0701` and a 3.18.14 ARM64 vermagic. Firmware/NVRAM and module-to-kernel pairing remain unresolved.
 - The exact CNSS source was compared with all four SM-T536 DTS variants: required `vdd-wlan-supply`, `wlan-en-gpio` and `wlan-host-wake` property names match. All four variants use WLAN_EN GPD3_6, HOST_WAKE GPA2_2 and active-high `cnss_dcdc_en` on GPA0_6. The source raises WLAN_EN, waits 10 ms and enumerates SDIO. This closes the static property-name check only; physical/runtime behavior and QCA CLD load order remain open.
 - Bluetooth QCOM Rome/HCI UART configuration in the newer tree is not accepted as proof of the exact AVG5 controller.
+- Exact AVG5 DTS identifies QCA6174, and the pinned kernel power-controller match table accepts `qca,qca6174`; GPIO order maps BT_EN GPD4_0, BT_WAKE GPA1_2 and HOST_WAKE GPA1_6. The defconfig enables the QCA9377 rfkill/power driver but disables HCIUART, so the Bluetooth HCI transport/firmware path is still unresolved and the newer tree's UART recipe is rejected.
 - Audio/sensors/graphics HIDL choices in the Android 15 tree are reference-only; Android 10 interface compatibility is still open.
 
 See `docs/SM_T536_ANDROID10_VENDOR_HAL_CROSSCHECK.md` for the categorized evidence and next validation gates.
