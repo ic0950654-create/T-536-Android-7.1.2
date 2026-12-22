@@ -1116,3 +1116,10 @@ active device configuration, VINTF/init/SELinux rule, full ROM build or
 tablet operation was performed. Vendor integration remains blocked; Stage
 2 remains incomplete, Stage 4 remains blocked, and Stage 5 remains not
 started.
+
+
+## Thermal and power-supply audit update (2026-12-22)
+
+Static inspection of the preserved Exynos7870 kernel source found enabled Exynos TMU/thermal framework support, CPUCL0/CPUCL1/G3D thermal DTS nodes, and enabled SM5703 fuel-gauge/charger plus Samsung battery framework support. This refines the earlier inventory-only finding: kernel-side thermal and battery hardware paths do exist in source. It does **not** establish Android 10 userspace HAL compatibility or runtime behavior. The TMU DTS nodes share the same register base and IRQ, so their independent operation must not be assumed. Runtime thermal-zone/cooling-device and power_supply names, units, mappings, and behavior remain unverified. See `docs/SM_T536_ANDROID10_THERMAL_POWER_SUPPLY_AUDIT.md`.
+
+Status: kernel-side source support identified; Android 10 Thermal/Health HAL integration remains blocked pending verified runtime interfaces and adapter design. No active config, HAL, init, VINTF, SELinux, kernel modification, build, or flash was performed.
