@@ -1287,3 +1287,7 @@ activated, no tablet command was run, and no build/flash was performed.
 - No separately named FLP/IZat/fused/geofence init daemon was found. The Fused Location Android service is separately declared in its APK manifest; do not conflate app service with init daemon.
 - Stock init links /vendor to /system/vendor; ro.zygote=zygote32. An import of init.fac.rc has no matching file in the ramdisk listing and remains unexplained.
 - Detailed evidence: docs/SM_T536_AVG5_BOOT_RAMDISK_AUDIT.md and docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md. Static inspection only; no device action.
+## init.fac.rc dangling import follow-up — 2026-12-22
+
+- Exact AVG5 ramdisk file/import inventory confirms `init.fac.rc` and `init.remove_recovery.rc` are imported by the board RC but absent from the CPIO archive. A related public 7870 reference tree repeats the `init.fac.rc` import but also lacks that file; no implementation source was recovered.
+- Treat factory-mode RC content as unresolved. Do not copy a different device's factory RC or fabricate a replacement. Confirmed `gpsd` mapping is unaffected.
