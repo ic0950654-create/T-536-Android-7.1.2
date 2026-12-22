@@ -16,7 +16,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [x] Exact-device AVG5 AP download and archive MD5 verification recorded in CI; boot image preserved and parsed
 - [x] Four stock DTB candidates decoded and compared; rev03 is the working candidate based on the selected-DTB property, not independent PCB proof
 - [x] Exact-device Linux 3.18.14 kernel source and target defconfig pinned
-- [x] Kernel-only CI build successfully produced `Image.gz` (not an Android 10 boot image)
+- [x] Kernel-only CI builds produced `Image.gz`; latest run `51007507259` passed with TIMA/RKP, CPUSETS, MEMCG and BLK_CGROUP enabled (still not an Android 10 boot image)
 - [x] Stock system path/hash/ELF inventory and selected HAL dependencies audited; retained artifact is metadata, not the complete proprietary blob payload
 - [x] Touchscreen driver/DTS property names cross-checked; source parser/property names match, while physical wiring and runtime touch remain unverified
 - [x] Sensor, Bluetooth, audio and Qualcomm CNSS WLAN source/init clues documented
