@@ -16,6 +16,7 @@ The active project target is Android 10 directly. Do not create intermediate And
 
 - Exact device identity and stock firmware are recorded in `docs/ANDROID_10_DIRECT_PORT_PLAN.md`.
 - Stock userspace is 32-bit ARM (`armeabi-v7a,armeabi`).
+- A public exact-codename LineageOS 22.1 tree uses ARM64 primary + ARM32 secondary. This conflicts with the stock baseline and is documented as reference-only; Android 10 userspace architecture remains undecided.
 - The preserved stock boot image uses a legacy boot header and Samsung DTBH/FDT container with four candidate board-revision DTBs.
 - The exact AVG5 ramdisk archive has now been opened; stock fstab mount definitions, zygote32 setting, Wi-Fi init module load and device-specific init categories are documented in `docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md`.
 - The pinned exact-device Linux 3.18.14 source and stock-era defconfig completed a baseline kernel build. This is not an Android 10-adapted kernel.
@@ -33,6 +34,10 @@ The active project target is Android 10 directly. Do not create intermediate And
 7. Parse the exact PIT and verify partition sizes, offsets, filesystem types, boot/recovery layout, and image-fit constraints.
 8. Create a complete Android 10 product/device configuration, init, fstab, sepolicy, overlays, and proprietary-files manifest.
 9. Verify a complete stock restore route before any device-side test.
+
+## External exact-codename reference cross-check
+
+See `docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_CROSSCHECK.md`. The newer LineageOS 22.1 tree is useful to identify candidate Exynos 7870 platform, partition and HAL choices, but its Android 15-era values are not copied into this Android 10 scaffold. Architecture and partition sizes remain unresolved.
 
 ## BoardConfig evidence matrix
 
