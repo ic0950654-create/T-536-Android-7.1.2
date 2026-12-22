@@ -1419,3 +1419,32 @@ Priority sequence: trusted PIT + exact vendor payload + board revision evidence 
 - Actions run `51068170807` for `.github/workflows/validate-device-scaffold.yml` completed successfully.
 - Verified: all seven inactive device-tree template files are present and non-empty; navigation overlay XML parses and asserts `config_showNavigationBar=true` and `config_navBarInteractionMode=0`; `tools/resolve-los17-manifest.sh` passes Bash syntax validation.
 - This is static scaffold validation only. No product templates were activated, no Android source sync or resolved manifest lock was produced, and no ROM build or device test occurred. The separate ROM preflight remains blocked on missing active product implementation and approved vendor payloads.
+
+
+## Android 10 system integration gate — VINTF / init / SELinux — 2026-12-23
+
+The existing HAL/VINTF dependency matrix, inactive device-tree templates, ramdisk/init notes and SELinux preparation README were reviewed first; no template was activated and no prior hardware or HAL discovery was repeated.
+
+### VINTF disposition
+- Android 10 VINTF uses paired device/framework manifests and compatibility matrices. They are checked at build time, OTA package generation, boot and VTS; a manifest entry only describes a declared service and does not implement or adapt a legacy `hw_get_module` module.
+- Android 10 supports HAL manifest fragments attached to the installed HAL service module. The service binary/package, init declaration, VINTF fragment, service instance/version and SELinux labels must be selected as one consistent unit.
+- Do not copy the newer SM-T536 or another device's manifest. Do not declare unproven HALs, and do not choose a target FCM `target-level` by assuming Android 10 target means level 4. This tablet launched on Android 6.0.1; AOSP permits old-device vendor upgrades to increment target FCM only after implementing all required HALs and removing deprecated interfaces. The target FCM level and exact manifest remain undecided until the Android 10 HAL set and source branch are pinned.
+- Do not enable `DEVICE_MANIFEST_FILE`, `DEVICE_MATRIX_FILE`, `PRODUCT_ENFORCE_VINTF_MANIFEST` or VINTF fragments yet. After a real source tree and selected service set exist, author the minimal manifest/matrix and run `assemble_vintf`, `checkvintf`/`check_vintf`, then service-registration and VTS checks.
+
+### Init disposition
+- Exact AVG5 boot ramdisk contents and stock init/fstab categories have been inspected and recorded; system.img-only RC inventory is not the complete stock service graph.
+- APF4 and newer-device init scripts are reference-only. No legacy service graph, GPS/Bluetooth/security daemon, property trigger, module load, or init import is copied into Android 10.
+- The Android 10 init graph is not authored or activated. Each retained service must be tied to an exact selected binary, dependency closure, device node/property/socket, user/group, class and SELinux domain before an rc entry is written.
+
+### SELinux disposition
+- Android 10 CDD requires SELinux global enforcing mode, all domains enforcing, and preservation of upstream neverallow rules. The stock DTB command line contains `androidboot.selinux=disabled`; this must not be inherited as a porting shortcut.
+- The current sepolicy directory is preparation-only. No device/vendor rules, file_contexts, service_contexts, property_contexts or hwservice_contexts have been approved. Do not create broad allow rules from guessed paths and do not use permissive mode to conceal missing policy.
+- Policy version compatibility depends on the pinned Android 10 platform policy and the target kernel policy version; no numeric `BOARD_SEPOLICY_VERS`/policy version is asserted yet. Verify kernel SELinux support and policy DB version from the actual adapted kernel/build before setting these values.
+
+### Current gate result
+- VINTF architecture research: CLOSED; target manifest/matrix implementation: BLOCKED.
+- Init architecture/evidence review: PARTIAL; target Android 10 service graph: NOT STARTED.
+- SELinux requirements research: CLOSED; target enforcing policy: BLOCKED.
+- The device-tree templates remain inactive. No active configuration, HAL service, VINTF fragment, init rc, SELinux rule, full build, flash or tablet-side test was performed.
+
+AOSP references: VINTF manifests and fragments (https://source.android.com/docs/core/architecture/vintf/objects); VINTF build/check tools (https://source.android.com/docs/core/architecture/vintf/resources); device manifest development and target FCM upgrades (https://source.android.com/docs/core/architecture/vintf/dm); VINTF/SEPolicy matching (https://source.android.com/docs/core/architecture/vintf/match-rules); Android 10 CDD SELinux requirements (https://source.android.google.cn/docs/compatibility/10/android-10-cdd.pdf).
