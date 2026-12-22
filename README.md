@@ -18,7 +18,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [x] Exact-device Linux 3.18.14 kernel source and target defconfig pinned
 - [x] Kernel-only CI build successfully produced `Image.gz` (not an Android 10 boot image)
 - [x] Stock system path/hash/ELF inventory and selected HAL dependencies audited; retained artifact is metadata, not the complete proprietary blob payload
-- [x] Touchscreen driver/DTS property names cross-checked; regulator binding mismatch remains unresolved
+- [x] Touchscreen driver/DTS property names cross-checked; source parser/property names match, while physical wiring and runtime touch remain unverified
 - [x] Sensor, Bluetooth, audio and Qualcomm CNSS WLAN source/init clues documented
 - [x] HAL wrappers, VINTF patterns, fstab/encryption, boot flow, thermal and battery/charger kernel support investigated
 - [x] Master investigation closure matrix created to prevent duplicate research
@@ -27,7 +27,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [ ] Resolve WLAN runtime module/firmware pairing and Bluetooth HCI/firmware mapping
 - [ ] Resolve audio policy/mixer/effects, sensors API version, lights, thermal/health providers and remaining HAL ABI gates
 - [ ] Resolve physical board revision/DTB selection and the stock touchscreen/pinctrl binding anomalies
-- [ ] Create active Android 10 device/product configuration only after partition and vendor gates pass
+- [x] Create Android 10 device-tree research scaffold and core templates (BoardConfig/product/device/fstab/init/proprietary inventory/overlay/SELinux notes)\n- [ ] Finalize and activate build configuration only after partition, vendor, ABI, boot and SELinux gates pass
 - [ ] Integrate Android 10 first-stage init/system-as-root, fstab, init services and enforcing SELinux
 - [ ] Sync/pin Android 10 source and run a reproducible full ROM build
 - [ ] Validate ROM/boot artifacts and preserve a complete verified stock restore route before any device testing
