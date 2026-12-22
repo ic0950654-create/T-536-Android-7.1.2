@@ -16,6 +16,9 @@ TARGET_SOC := exynos7870
 # The retained AVG5 audit reports 541/543 candidate ELF/module objects as
 # ELF32 ARM. The two ELF64 entries are the QCA kernel module and
 # lib64/libSecMMCodec.so; a 32-bit libSecMMCodec.so variant also exists.
+# No audited ELF has a direct DT_NEEDED reference to either codec copy, and
+# AVG5 build.prop advertises only armeabi-v7a/armeabi. Check Java/JNI dlopen
+# callers before deciding whether the 64-bit copy affects Android 10 ABI.
 # Exact AVG5 stock system and core vendor HALs are 32-bit ARM
 # (armeabi-v7a,armeabi), while the pinned kernel is ARM64 with COMPAT support.
 # A public exact-codename SM-T536 LineageOS 22.1 reference tree instead uses
