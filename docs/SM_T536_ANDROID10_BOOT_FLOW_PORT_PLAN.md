@@ -951,3 +951,18 @@ Verified from the exact preserved AVG5 `boot.img`:
 The regenerated DTBH output was also measured at exactly 460,800 bytes, matching the stock header's `dt_size`. Thus, substituting the regenerated DTBH would not move the existing suffix or change the image's total byte length, assuming all other sections remain unchanged.
 
 This is still an input/layout audit, **not** a repacked boot image. We have not altered the boot header image ID, appended a new DTBH to a boot image, recreated or validated the suffix, verified Samsung signatures, or established S-Boot acceptance. The next safe task is to build a host-only *dry-run assembly validator* that calculates expected output offsets and checks preservation rules without emitting a flashable image. Any real boot image generation remains blocked until suffix/signature behavior is understood and independently reviewed.
+
+
+## Read-only boot assembly dry-run — 2026-12-22
+
+A host-only validator was added at `tools/validate_t536_boot_assembly_dryrun.py` and run in CI `50987408604` (all workflow steps passed). It does not write or emit a boot image. It parses the exact AVG5 header, extracts the existing kernel/ramdisk section boundaries, checks the replacement DTBH length, and fingerprints the opaque suffix.
+
+Observed dry-run values:
+- page size 2048; kernel 14,176,944 bytes; ramdisk 2,706,141 bytes; second stage 0 bytes
+- computed DTBH offset 16,887,808; stock and regenerated DTBH are both 460,800 bytes
+- post-DTBH suffix remains 288 bytes; suffix SHA-256: `eacbf63c13bff9b535c211aa59a39a5630ad745c4360ed7382f3764a55d0dcde`
+- regenerated DTBH SHA-256: `0ccb5033a3d9c63acdee95c5e5ac35c51291e74fcc93e07f0398f88564470a9f`
+
+The validator calculated a hypothetical legacy mkbootimg-style SHA-1 image ID of `191b25dbc232ba51e090dba0055bb23f1a41c7c9`, while the stock header stores `126e75e00103c0decd7b3c6835b3e0e38f57f35c`. The recipe therefore does **not** reproduce the stock ID. This is an unresolved difference: the stock image may use a Samsung-specific ID recipe or other covered data, but the present evidence does not identify the reason. Do not overwrite the stock ID or claim the reference wrapper's recomputation is correct for AVG5 until the discrepancy is explained.
+
+The successful CI result means only that the dry-run parser, section arithmetic, DTBH-size check and suffix-preservation checks passed. It does not validate a repacked image, image-ID semantics, Samsung signature, or S-Boot acceptance. No boot image was generated or modified.
