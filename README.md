@@ -28,6 +28,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [ ] Resolve audio policy/mixer/effects, sensors API version, lights, thermal/health providers and remaining HAL ABI gates
 - [ ] Resolve physical board revision/DTB selection and verify physical touchscreen wiring/runtime behavior
 - [x] Create Android 10 device-tree research scaffold and core templates (BoardConfig/product/device/fstab/init/proprietary inventory/overlay/SELinux notes)
+- [x] Cross-check a public exact-codename SM-T536 LineageOS 22.1 tree; record architecture/partition/HAL evidence as reference-only, without copying Android 15 settings
 - [ ] Finalize and activate build configuration only after partition, vendor, ABI, boot and SELinux gates pass
 - [ ] Integrate Android 10 first-stage init/system-as-root, fstab, init services and enforcing SELinux
 - [ ] Sync/pin Android 10 source and run a reproducible full ROM build
@@ -40,6 +41,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [Stage 4/5 build and verification gate](docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md)
 - [Batch execution report — all remaining stages](docs/SM_T536_ANDROID10_BATCH_EXECUTION_REPORT.md)
 - [Device-tree draft status](docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md)
+- [Exact-codename newer device-tree cross-check (reference only)](docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_CROSSCHECK.md)
 - [Partition layout checklist](docs/SM_T536_ANDROID10_PARTITION_LAYOUT_CHECKLIST.md)
 - [Boot-flow port plan](docs/SM_T536_ANDROID10_BOOT_FLOW_PORT_PLAN.md)
 - [Hardware source/driver audit](docs/SM_T536_ANDROID10_HARDWARE_SOURCE_DRIVER_AUDIT.md)
