@@ -43,6 +43,7 @@ Additional driver/HAL cross-check completed:
 - The exact-codename LineageOS 22.1 tree has a 129-path proprietary extraction manifest (25 app/TEE, 3 binaries, 33 etc/config/firmware, 57 lib/module/OMX, 11 vendor paths). The repository README says the blobs themselves are excluded.
 - WLAN cross-check exposed an internal inconsistency in that newer tree: its manifest lists `qca_cld_wlan.ko`, while BoardConfig names `wlan.ko`; the init fragment comments out driver insertion. This cannot be used as a known-good WLAN recipe.
 - Our exact AVG5 evidence remains: stock ramdisk inserts `cnss_sdio.ko`; the stock QCA CLD module advertises SDIO ID `0271:0701` and a 3.18.14 ARM64 vermagic. Firmware/NVRAM and module-to-kernel pairing remain unresolved.
+- The exact CNSS source was compared with all four SM-T536 DTS variants: required `vdd-wlan-supply`, `wlan-en-gpio` and `wlan-host-wake` property names match. All four variants use WLAN_EN GPD3_6, HOST_WAKE GPA2_2 and active-high `cnss_dcdc_en` on GPA0_6. The source raises WLAN_EN, waits 10 ms and enumerates SDIO. This closes the static property-name check only; physical/runtime behavior and QCA CLD load order remain open.
 - Bluetooth QCOM Rome/HCI UART configuration in the newer tree is not accepted as proof of the exact AVG5 controller.
 - Audio/sensors/graphics HIDL choices in the Android 15 tree are reference-only; Android 10 interface compatibility is still open.
 
