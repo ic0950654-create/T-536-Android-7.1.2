@@ -47,6 +47,33 @@ jobs:
               (out / f"t536-rev{rev:02d}.dtb").write_bytes(block[:total])
           pathlib.Path("avg5/original-dtbh.bin").write_bytes(boot[base:base + 460800])
           PY
+      - name: Audit stock boot header, section offsets, and opaque suffix
+        run: |
+          python3 - <<'PY'
+          import pathlib, struct, hashlib
+          image = pathlib.Path("avg5/boot.img").read_bytes()
+          assert image[:8] == b"ANDROID!"
+          u32 = lambda off: struct.unpack_from("<I", image, off)[0]
+          kernel_size, ramdisk_size, second_size = u32(8), u32(16), u32(24)
+          page_size, dt_size = u32(36), u32(40)
+          assert page_size == 2048, f"unexpected page size: {page_size}"
+          def align(n): return (n + page_size - 1) & ~(page_size - 1)
+          kernel_off = page_size
+          ramdisk_off = align(kernel_off + kernel_size)
+          second_off = align(ramdisk_off + ramdisk_size)
+          dt_off = align(second_off + second_size)
+          assert dt_off == 16887808, f"computed DTBH offset {dt_off}"
+          assert dt_size == 460800, f"unexpected header dt_size {dt_size}"
+          assert image[dt_off:dt_off+4] == b"DTBH"
+          suffix = image[dt_off+dt_size:]
+          assert len(suffix) == 288, f"unexpected post-DTBH suffix size {len(suffix)}"
+          assert suffix[:16] == b"SEANDROIDENFORCE"
+          pathlib.Path("avg5/original-post-dtbh-suffix.bin").write_bytes(suffix)
+          print(f"PASS: v0 header layout; kernel={kernel_size}, ramdisk={ramdisk_size}, second={second_size}, page={page_size}")
+          print(f"PASS: DTBH starts at {dt_off}, header dt_size={dt_size}, suffix={len(suffix)} bytes")
+          print("Suffix preserved as opaque bytes; no signature or bootloader semantics inferred.")
+          print("boot.img SHA256:", hashlib.sha256(image).hexdigest())
+          PY
       - name: Disable unrelated upstream model-string filter
         run: |
           # The upstream Galaxy Tab A model filter is not a T536 identity check.
