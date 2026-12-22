@@ -207,3 +207,12 @@ Newly confirmed:
 - The only lights module identified is emulator-named `lights.goldfish.so`; no target Health/Thermal HAL provider was identified in this SYSTEM inventory.
 
 This advances the static inventory and closes the earlier absence of exact AVG5 QCA module metadata. It does **not** prove which firmware/NVM files are requested at runtime, which board-data variant is selected, Bluetooth HCI attach details, XML route contents, HAL API compatibility, or hardware operation. The artifact is metadata/path/hash output only; it does not redistribute proprietary binary or XML payloads. See `docs/SM_T536_ANDROID10_AVG5_DRIVER_FIRMWARE_AUDIT_20261222.md` for hashes and remaining gates.
+
+
+## Android 10 audio-policy compatibility finding (2026-12-22)
+
+AOSP's Android 10 audio-policy documentation explicitly states that support for the legacy `USE_XML_AUDIO_POLICY_CONF` build flag and the old `audio_policy.conf` format was removed in Android 10. Android 7 had introduced the XML topology format, and Android 10 requires the XML path. Therefore the AVG5 inventory entry `/system/etc/audio_policy.conf` is provenance/reference evidence only; it must not be copied as the active Android 10 policy configuration. A target `audio_policy_configuration.xml` must be authored from verified device topology and validated against the Android 10 schema/VTS expectations.
+
+AOSP's HIDL Audio HAL documentation also describes the default Core HAL implementation as a wrapper around pre-Treble legacy shared-library HALs. This establishes that a legacy vendor audio module is not automatically unusable solely because it is legacy; however, it does not prove this specific `audio.primary.universal7870.so` is compatible. Its ABI, required symbols/libraries, service registration, effects configuration and runtime behavior still need exact binary/source evidence and tests.
+
+For this target, no audio-policy routes or mixer controls are inferred from filenames. The exact contents of `mixer_paths.xml`, `mixer_paths_rev03.xml`, `mixer_gains.xml`, and `audio_effects.conf` are still absent from the retained audit artifact. Keep the active audio configuration blocked until those contents and the selected board revision are established. Do not activate the stock `audio_policy.conf` or fabricate an XML replacement.
