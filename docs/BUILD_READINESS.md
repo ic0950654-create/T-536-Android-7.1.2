@@ -1304,3 +1304,9 @@ activated, no tablet command was run, and no build/flash was performed.
 - Found an Exynos 7870-family common tree that packages `android.hardware.gnss@2.0-service` alongside A720 (Galaxy A7 2018) GNSS blobs and 64-bit paths. It is not T536-compatible evidence and cannot be copied as-is.
 - No verified T536-specific Android 10 GNSS 2.0 adapter wrapping the AVG5 32-bit GPS HAL/gpsd was identified. Do not add package/manifest/init/SELinux/proprietary entries until that bridge is demonstrated.
 - Detailed comparison and next evidence gate: `docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md`. GNSS remains unported; project remains NOT BUILDABLE / NOT FLASHABLE.
+## GNSS legacy-wrapper architecture follow-up — 2026-12-22
+
+- Stronger target-specific evidence found: the exact-codename public T536 device tree packages AOSP GNSS HIDL 1.0 `@1.0-impl` + `@1.0-service`, the same Broadcom GPS XML/UART/power-node lineage, and `gpsd_shim`; its SELinux policy explicitly models HIDL GNSS connecting to gpsd through `/dev/socket/gps`.
+- AOSP HIDL 1.0 default implementation is a legacy GPS HAL wrapper using `hw_get_module("gps")`, opening `gps_device_t`, and retrieving `GpsInterface`. Thus a credible architecture candidate exists: Android GNSS HIDL service → legacy wrapper → `gps.default.so` → gpsd IPC. The shim itself only provides SensorManager/OpenSSL compatibility symbols; its load mechanism is not yet proven.
+- This materially improves feasibility but is not proof the AVG5 binary matches the public tree or that HIDL 1.0 satisfies Android 10 framework/VINTF requirements. Keep target configuration unchanged until ABI exports/dependencies, shim loading, IPC and Android 10 compatibility are checked.
+- Details and evidence gates: `docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md`. No build or runtime validation; NOT BUILDABLE / NOT FLASHABLE.
