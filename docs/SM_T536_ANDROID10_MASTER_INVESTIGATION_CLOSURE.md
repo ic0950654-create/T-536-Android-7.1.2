@@ -400,3 +400,13 @@ References (official provider documentation):
 - The inspected generic makefile packages a kernel artifact but does not itself provide a T536 kernel compilation recipe. `core/tasks/kernel.mk` is absent at this commit. Therefore the T536 product must supply the kernel artifact through a separately verified build step/integration; the common `TARGET_KERNEL_SOURCE` / `TARGET_KERNEL_CONFIG` names are not accepted as proof of an invocation.
 - This closes one narrow source-level packaging-consumer check only. The actual reproducible kernel build invocation/toolchain pin, final kernel config, DTB/DTBH packager, product integration and ROM build remain open. No source tree sync, kernel/ROM build or device operation occurred.
 - Detailed evidence: `docs/SM_T536_ANDROID10_KERNEL_ANDROID_BUILD_INTEGRATION_AUDIT.md`.
+
+
+## Proven kernel-only build command and compiler — 2026-12-23
+
+- Existing GitHub Actions run `51007507259` completed successfully for pinned kernel source commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`; artifact `17525856072` was present and unexpired at review time.
+- Run logs prove Android AArch64 GCC `4.9.x 20150123 (prerelease)`; the workflow fetched the LineageOS GCC 4.9 toolchain from branch `lineage-19.1`. Its branch head inspected now is `5e030eafe024784a73cdf47e6936ac0dbfc763dc`, a candidate immutable pin; historical workflow did not itself pin this SHA.
+- The successful target was `Image.gz` only, with SHA-256 `73f4654d6981772ae57d7078cb889f87eca6ad5ae6350b333c0cca5e8d2b46a3`. This was a cgroup/TIMA compatibility probe: starting from the exact defconfig, it enabled CPUSETS/MEMCG/BLK_CGROUP and retained TIMA_RKP. It is not a final Android 10 kernel config.
+- The exact tested make form is `make -C kernel O="$GITHUB_WORKSPACE/out" ARCH=arm64 CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-" -j2 Image.gz`. The command-line CROSS_COMPILE override is required because the source Makefile contains a hardcoded developer-local path.
+- The source supports a separate `dtbs` target, but the successful run did not build DTBs. Baseline-only compile, DTB output, final config, modules, boot packaging and ROM remain open. Detailed command sequence and caveats: `docs/SM_T536_ANDROID10_KERNEL_ANDROID_BUILD_INTEGRATION_AUDIT.md`.
+- No workflow edit/re-run, no source/defconfig change, no Android ROM build and no device operation occurred.
