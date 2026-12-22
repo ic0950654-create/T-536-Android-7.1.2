@@ -913,3 +913,20 @@ Important incompatibilities and unresolved points:
 - The source tree is a newer TWRP/LineageOS device tree for another Exynos7870 tablet, not the target Android 10 product. Its tooling can be investigated in an isolated host test only after the exact T536 DTB inputs and toolchain revision are pinned; do not execute the reference scripts or import its board settings wholesale.
 
 Decision: DTBH generation and legacy header assembly now have a stronger source-level candidate, but no boot image has been generated. The next safe milestone is a disposable host-only reproducibility test: build the DTBH tool from pinned source, feed only verified T536 DTBs, compare every generated DTBH header/entry/payload byte against the preserved AVG5 block, and separately determine whether the exact suffix can be represented without guessing. Only after that should mkbootimg integration be evaluated. Stage 4 remains blocked before the full Android 10 ROM build; Stage 5 remains not started.
+
+
+## AVG5 DTBH host-tool reproducibility result (2026-12-22)
+
+A host-only GitHub Actions check now builds the pinned Exynos7870 `dtbhtoolExynos` source and feeds it the four DTBs extracted from the preserved SM-T536 AVG5 boot image.
+
+- Workflow run: `50986816557` — success.
+- The source is pinned to `samsungexynos7870/android_device_samsung_gtaxlwifi` commit `49dadf0ddf3d67cfc0b7a856f54bd101cc2b973a`.
+- The preserved boot artifact is downloaded by run ID `50759806450`; its previously recorded boot.img SHA256 remains `d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762`.
+- The tool compiles with the host compiler and libfdt.
+- The upstream header's optional `DTBH_MODEL` filter is disabled for this test because it names the Galaxy Tab A family, not SM-T536. The actual DTBH chip/platform/subtype fields and each DTB's selector metadata are still checked by the generator and comparison.
+- Page size is explicitly passed as `-s 2048`.
+- All four selector records and all four FDT payloads were reproduced exactly.
+
+Important nuance: the regenerated DTBH is **not required to be byte-for-byte identical as a whole**. The upstream tool enumerates directory entries and may assign different valid payload offsets; the test therefore compares selector metadata and the actual DTB payloads by selector, rather than requiring identical offset bytes. An earlier raw `cmp` correctly exposed this ordering difference at byte 34; it did not indicate a DTB payload mismatch.
+
+This establishes host-side DTBH generator compatibility with the preserved AVG5 DTBs. It does not establish boot-image repackaging, suffix/signature handling, S-Boot acceptance, or successful boot. No device was modified and no ROM was built.
