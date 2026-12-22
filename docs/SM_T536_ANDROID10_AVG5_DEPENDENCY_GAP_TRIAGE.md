@@ -91,3 +91,10 @@ Confirmed from the exact AVG5 system-image path and ELF metadata inventory:
 A follow-up read-only CI audit was added to capture all system-image init RC text, the GPS/location configuration and permission XML contents, and AAPT badging/permissions/manifest component output for the two location APKs. Workflow run `51024384512` is currently in progress; no manifest or service mapping is claimed until its artifact is reviewed.
 
 Safety: this is static inspection only. No proprietary payload is committed, and no device, ADB, flash, wipe, partition or runtime operation is performed.
+
+
+## Partition boundary discovered for init service declarations — 2026-12-22
+
+Review of the already completed exact AVG5 system-image file inventory confirms that the mounted `system.img` contains no `*.rc` files. The only init-named system paths in that inventory are `etc/init.goldfish.sh` and `etc/init.sec.boot.sh`. Therefore, the in-progress workflow's system-image `*.rc` collection cannot by itself establish the stock init service graph. The relevant init RC declarations are expected to require a separate read-only inspection of the exact AVG5 boot ramdisk (and any applicable other partition), rather than treating an empty system-image RC report as evidence that no services exist.
+
+The same inventory confirms these location-related system paths: `priv-app/FusedLocation/FusedLocation.apk`, `app/SLocation/SLocation.apk`, `lib/slocation/libsgeo.so`, `bin/gpsd`, `etc/gps.conf`, `etc/gps.xml`, `etc/permissions/android.hardware.location.gps.xml`, `etc/permissions/com.android.location.provider.xml`, and `etc/permissions/com.sec.feature.slocation_level10.xml`. This establishes presence only; manifest declarations and actual native-library loading remain unverified until the new report is reviewed.
