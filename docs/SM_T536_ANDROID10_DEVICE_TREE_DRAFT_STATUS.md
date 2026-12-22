@@ -348,10 +348,12 @@ Kernel-only baseline compile:
 - This is not an Android 10 integrated kernel, DTB-packaging test or device
   boot test. The artifact contains the build log and summary, not the image.
 
-Current status remains NOT BUILDABLE as an Android 10 product. No active
-BoardConfig/product/Android 10 device tree, full vendor set, verified PIT,
-first-stage init/AVB/encryption design, enforcing SELinux policy or ROM ZIP
-exists. No tablet modification or flashing occurred.
+Current status remains NOT BUILDABLE as an Android 10 product. The research-only
+device-tree scaffold and templates exist, but no active BoardConfig/product
+configuration or integrated Android 10 device tree has been finalized. A full
+vendor set, verified PIT, first-stage init/AVB/encryption design, enforcing
+SELinux policy and ROM ZIP are still absent. No tablet modification or
+flashing occurred.
 
 
 ## Run 7 cgroup kernel build probe and exact-device reference tree (2026-12-21)
