@@ -64,10 +64,13 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           export CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-"
-          mkdir -p out/firmware
+          mkdir -p out/firmware out/init
           cp kernel/firmware/gnss_firmware.bin out/firmware/gnss_firmware.bin
+          cp kernel/init/vmm.elf out/init/vmm.elf
           test -s out/firmware/gnss_firmware.bin
+          test -s out/init/vmm.elf
           sha256sum kernel/firmware/gnss_firmware.bin out/firmware/gnss_firmware.bin
+          sha256sum kernel/init/vmm.elf out/init/vmm.elf
           make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" -j2 Image.gz 2>&1 | tee kernel-build.log
           test -s out/arch/arm64/boot/Image.gz
 
