@@ -73,3 +73,21 @@ The fstab also defines vold-managed preload, microSD, and USB storage entries.
 ## Status
 
 Useful stock boot and ramdisk facts have now been recovered and verified host-side. This is a research input only: no active Android 10 product configuration, repacked boot image, flashable ROM, or runtime-tested build was produced by this audit.
+
+## Detailed init RC and GPS service inspection — 2026-12-22
+
+The already-preserved exact AVG5 boot artifact was downloaded and its gzip ramdisk was unpacked read-only for text inspection. The boot artifact identity remains run 50759806450, artifact 17421315347; ramdisk SHA-256 4e0f837a2d8a3dbf247fd8209e755103a7d5aabe9e7c780cf621fc8381f63488. No new firmware download or duplicate boot extraction was needed.
+
+Confirmed from the ramdisk CPIO:
+
+- The archive contains init.rc, init.samsungexynos7870.rc, init.wifi.rc, init.baseband.rc, and init.zygote32.rc, among other RC files.
+- init.rc imports /init.${ro.hardware}.rc and /init.${ro.zygote}.rc; init.samsungexynos7870.rc imports USB, baseband, Wi-Fi, factory and recovery-related RC files.
+- The board RC declares one explicit GNSS daemon: service gpsd /system/bin/gpsd -c /system/etc/gps.xml, class main, user gps, groups system inet net_raw. It also sets ownership/mode for /dev/ttySAC1 and /sys/class/sec/gps/GPS_PWR_EN/value, and creates /data/system/gps.
+- No init service named FLP, IZat, fused-location, or geofence was found in the extracted ramdisk RC service declarations. This does not mean those functions are absent: the FusedLocation APK independently declares its Android framework service, and native libraries may be loaded in-process rather than as init daemons.
+- default.prop confirms ro.zygote=zygote32; init.zygote32.rc declares the zygote service.
+- init.rc creates /vendor -> /system/vendor symlink, consistent with the legacy single-system-partition stock layout.
+- The board RC imports init.fac.rc, but that filename was not present in the ramdisk CPIO listing. Record this as an unresolved stock-image import reference; do not invent its contents or infer whether it is required for normal boot.
+
+Porting implication: preserve the distinction between the native gpsd init daemon, the Android com.android.location.fused.FusedLocationService package component, and Qualcomm FLP/IZat native library group. They are different layers. Android 10 service/HAL and linker integration remains unimplemented and unverified.
+
+This was host-side static inspection only. No device, ADB, flash, wipe, partition, runtime test, repacked image or proprietary binary redistribution occurred.
