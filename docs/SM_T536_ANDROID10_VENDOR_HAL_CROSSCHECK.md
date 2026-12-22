@@ -236,3 +236,14 @@ The retained exact AVG5 audit identifies `power.exynos5.so` as an ELF32 ARM lega
 AOSP's Android 10-era compatibility matrix (FCM level 4) lists `android.hardware.power@1.0-3` as an optional HIDL HAL. AOSP's default HIDL Power 1.0 implementation accepts a legacy `power_module_t*` and implements `setInteractive`, `powerHint`, `setFeature` and low-power-stat callbacks around that module. This gives a plausible migration route: preserve the stock module as a candidate and evaluate the standard HIDL Power 1.0 wrapper first, rather than inventing a new vendor Power HAL or assuming that the module itself is already a binderized service.
 
 This does not prove that `power.exynos5.so` exports a compatible `HAL_MODULE_INFO_SYM` / `power_module_t`, that its sysfs nodes still exist under the Android 10 kernel integration, or that its hint actions are safe and correct. Do not invent CPU/GPU frequencies, governor writes, boost values or sysfs paths. Exact binary symbol inspection, stock init/sysfs mapping, SELinux rules, service registration/VINTF and runtime tests remain open. Power hints must be conservative; never disable thermal or battery safeguards.
+
+
+## Android 10 Thermal HAL compatibility boundary (2026-12-22)
+
+AOSP's Android 10 thermal documentation specifies the HIDL Thermal HAL 2.0 contract for reporting device temperatures and throttling severity. The interface extends the 1.0 polling contract with current-temperature queries, static thresholds, thermal-change callbacks and current cooling-device information. Android 9-and-earlier Thermal HAL 1.0 exposes temperature polling but does not report current throttling severity, so it is not a complete substitute for the Android 10 thermal mitigation interface.
+
+For this SM-T536, the retained kernel/source investigation establishes an Exynos TMU/thermal framework path and CPU/GPU cooling-related source, but it does not establish the actual runtime thermal-zone names, sensor-to-type mapping, valid trip thresholds, cooling-device states or policy. No target Thermal HAL provider was found in the retained SYSTEM inventory. Therefore the appropriate Android 10 target is a real HIDL Thermal 2.0 provider backed by verified kernel thermal data, not a guessed generic provider or fabricated temperatures.
+
+Keep thermal integration blocked until exact zone/sysfs enumeration and semantics, sensor naming/type mapping, threshold/severity policy, cooling-device controls, permissions/SELinux and service/VINTF registration are established. Runtime behavior requires controlled device validation. Never disable or bypass kernel thermal throttling, framework thermal mitigation or shutdown safeguards.
+
+This closes the Android 10 interface/version-selection research boundary only; no Thermal HAL implementation or runtime compatibility is claimed.
