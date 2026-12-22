@@ -20,6 +20,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [x] Stock system path/hash/ELF inventory and selected HAL dependencies audited; retained artifact is metadata, not the complete proprietary blob payload
 - [x] Touchscreen driver/DTS property names cross-checked; source parser/property names match, while physical wiring and runtime touch remain unverified
 - [x] Sensor, Bluetooth, audio and Qualcomm CNSS WLAN source/init clues documented
+- [x] Exact AVG5 ELF inventory summarized (543 candidate objects; 541 ELF32 ARM) and CNSS DTS/source GPIO/regulator properties cross-checked
 - [x] HAL wrappers, VINTF patterns, fstab/encryption, boot flow, thermal and battery/charger kernel support investigated
 - [x] Master investigation closure matrix created to prevent duplicate research
 - [ ] Obtain exact AVG5 PIT and establish verified partition capacities/offsets
