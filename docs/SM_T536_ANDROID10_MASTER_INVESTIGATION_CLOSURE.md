@@ -52,6 +52,7 @@ A closed item must not be re-investigated just to produce another report. Re-ope
 | Kernel source | Pinned exact-device Linux 3.18.14 source commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` | CLOSED (source identity) |
 | Kernel baseline build | Kernel-only CI produced Image.gz; separate cgroup probe enabled CPUSETS, MEMCG, BLK_CGROUP and compiled | CLOSED (kernel-only build) |
 | Android 10 kernel integration | Kernel-only build is not Android 10 boot integration; binder/cgroups, init, modules and ABI still require integration validation | NOT STARTED |
+| Kernel/Android build contract audit | Exact ARM64 defconfig and output behavior reviewed: Image.gz plus separate DTBs; appended-DTB mode off; module versioning on; base defconfig lacks CPUSETS/MEMCG/BLK_CGROUP despite a separate successful probe | PARTIAL — kernel inputs mapped; Android build invocation, final cgroup config, toolchain pin and module CRC closure remain open |
 | Kernel module | CNSS SDIO is modular and stock ramdisk contains matching-name module; exact module vermagic/source/firmware compatibility is not fully proven | PARTIAL |
 | WLAN transplant warning | A different Exynos7870 device's newer kernel/driver is not a drop-in replacement for this 3.18.14 vendor kernel | CLOSED (do not transplant) |
 | Thermal kernel | Exynos TMU, thermal framework, CPU/GPU cooling, Samsung battery, SM5703 fuel gauge/charger options and source are present | CLOSED (static source) |
