@@ -95,6 +95,19 @@ The audio primary module's direct dependencies include tinyalsa, tinycompress, a
 | `etc/mixer_paths.xml` | `3fa7456acb6001563c4a46b2acc88417ab5f2a1bea1a9c44d8177322702c7374` |
 | `etc/mixer_paths_rev03.xml` | `b440ae3aabef6f8f3af5a609196bea1c4f4d4087b878b9e43f463901bb43b016` |
 
+
+## 7. Supplemental ELF dependency-closure check (latest repeated audit)
+
+A fresh read-only review of the latest identical-hash AVG5 SYSTEM audit artifact (artifact ID `17527307434`, workflow run `51011001303`) checked the direct ELF `DT_NEEDED` entries of three relevant binaries against the retained SYSTEM file inventory. This is a path-presence check, not a runtime loader test.
+
+- `bin/wcnss_filter`: all seven direct dependencies (`libutils.so`, `libcutils.so`, `liblog.so`, `libc++.so`, `libdl.so`, `libc.so`, `libm.so`) are present in the image inventory.
+- `lib/hw/audio.primary.universal7870.so`: all 19 direct dependencies are present in the image inventory, including `libtinyalsa.so`, `libtinycompress.so`, `libaudioroute.so`, Samsung processing libraries, `libaudio-ril.so`, and Samsung RIL client libraries.
+- `lib/hw/sensors.universal7870.so`: all seven direct dependencies are present in the image inventory.
+
+**Interpretation:** these three modules do not show a missing direct-dependency basename in the retained SYSTEM inventory. This does not prove Android 10 linker-namespace compatibility, transitive dependency closure, symbol/API compatibility, service registration, or runtime operation. Keep the full audio dependency family intact during initial integration analysis; do not remove RIL-named libraries merely because the target is Wi-Fi-only.
+
+The latest artifact repeated the same SYSTEM image SHA-256 (`ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0`), so it adds a reproducibility check, not a different firmware image.
+
 ## 6. Remaining work after this audit
 
 1. Map exact QCA CLD firmware and board-data request names/selection using the exact module and matching CNSS source; retain the distinction between candidate files and proven requests.
