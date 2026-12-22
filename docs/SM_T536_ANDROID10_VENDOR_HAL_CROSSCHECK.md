@@ -42,8 +42,9 @@ The existing CI artifact `sm-t536-avg5-system-audit` (artifact ID `17438534170`)
 The audit contains metadata for **543 candidate ELF/module objects** from the exact AVG5 SYSTEM image:
 - 541 are ELF32 / ARM.
 - 2 are ELF64 / AArch64: `lib/modules/qca_cld/qca_cld_wlan.ko` and `lib64/libSecMMCodec.so`.
+- A 32-bit `lib/libSecMMCodec.so` with the same SONAME also exists.
 
-This strongly reinforces the stock 32-bit userspace baseline, but it is not a complete inventory of every runtime-loaded binary and does not alone decide Android 10's product ABI.
+This strongly reinforces 32-bit ARM as the first Android 10 userspace configuration to test. The 64-bit `libSecMMCodec.so` may be an optional parallel implementation because a 32-bit same-SONAME copy exists, but its callers and actual usage have not been traced. Keep the ABI decision provisional until that is checked; this is not a complete inventory of every runtime-loaded binary.
 
 ### Confirmed core dependency groups
 
