@@ -8,14 +8,14 @@ Last updated: 2026-12-22
 - Android 10 fs_mgr/fstab and userdata-encryption source audit completed; stock `encryptable=footer` is explicitly not accepted as an Android 10-ready FBE decision. The fstab remains a commented research template pending exact AVG5 PIT, kernel encryption support, and recovery/vold validation.
 
 ## Current state
-- Documentation: research, ELF ABI/dependency inventory, LineageOS 17.1 ABI make-logic review, and Korean board-revision/GPIO audit expanded through 2026-12-22.
+- Documentation: research, ELF ABI/dependency inventory, LineageOS 17.1 ABI make-logic review, Korean board-revision/GPIO audit, fresh AVG5 driver/firmware inventory, and an immutable LineageOS 17.1 manifest-repository snapshot recorded through 2026-12-22.
 - Kernel candidate: exact source/config/toolchain baseline successfully built to Image.gz in kernel-only CI; Android 10 integration not built.
 - Device tree: non-buildable templates only; four Korean DTS revision variants and material GPIO differences documented, but no active Android 10 DTB package.
 - Vendor blobs: no proprietary payload copied or approved. Fresh exact AVG5 audit artifact `17525404422` confirms QCA CLD module dependency/SDIO alias and candidate WLAN/BT firmware files, plus target audio/sensor HAL and mixer XML paths/hashes; firmware request mapping, XML contents, HAL API closure and seven candidate unresolved ELF dependency names remain open.
 - Boot image: legacy header, page size, addresses, four-DTB DTBH structure, and stock image-ID recipe audited; bootloader acceptance and physical revision selection remain unknown.
 - Partition map: stock by-name labels, mount points and filesystems known; exact AVG5 PIT geometry and capacities remain unknown.
 - Stock restore package: full trusted AP/BL/CSC + PIT restore set not verified and assembled.
-- ROM ZIP / Android 10 boot image: not built.
+- Android 10 source: LineageOS 17.1 manifest snapshot identified (`c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56`); resolved project-SHA manifest and full source sync not completed.\n- ROM ZIP / Android 10 boot image: not built.
 
 ## Build gates
 | Gate | Required evidence | Status |
