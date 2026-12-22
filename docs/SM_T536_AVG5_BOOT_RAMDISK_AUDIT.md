@@ -91,3 +91,10 @@ Confirmed from the ramdisk CPIO:
 Porting implication: preserve the distinction between the native gpsd init daemon, the Android com.android.location.fused.FusedLocationService package component, and Qualcomm FLP/IZat native library group. They are different layers. Android 10 service/HAL and linker integration remains unimplemented and unverified.
 
 This was host-side static inspection only. No device, ADB, flash, wipe, partition, runtime test, repacked image or proprietary binary redistribution occurred.
+## Follow-up: unresolved init.fac.rc import cross-check — 2026-12-22
+
+- Re-extracted the already-preserved AVG5 ramdisk CPIO and enumerated all RC files and literal imports. `init.fac.rc` is referenced by `init.samsungexynos7870.rc` but is not present in the archive. This is a confirmed dangling import in the preserved ramdisk file set, not proof of a missing critical boot service.
+- The same check found the board RC imports `init.samsungexynos7870.usb.rc`, `init.baseband.rc`, `init.wifi.rc`, and `init.remove_recovery.rc`; the first three exist in the archive, while `init.remove_recovery.rc` is also absent. `init.rc` has property-expanded imports plus `init.carrier.rc` and `init.sec_debug.rc` absent from the archive; property-expanded imports depend on runtime property values and were not treated as definite missing files.
+- Cross-check of the public Helios_7870 reference repository's Cronos branch found `init.fac.rc` imports in its OneUI/Treble board RC files, but the recursive tree did not contain a file named `init.fac.rc`. This suggests a repeated inherited reference in related ramdisk material, not a verified source for the file's contents. The reference tree is not the SM-T536 stock image and is not a drop-in source.
+- No contents for `init.fac.rc` were recovered. Do not create a guessed replacement or copy a different Exynos device's factory RC. Factory-mode behavior remains unresolved; normal GPS service findings remain independently supported by the stock board RC.
+- This is static archive and public source-tree inspection only; no device operation.
