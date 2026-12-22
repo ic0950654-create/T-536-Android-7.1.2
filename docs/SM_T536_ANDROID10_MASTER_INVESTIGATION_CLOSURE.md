@@ -338,3 +338,31 @@ Assessment against the previously documented LineageOS 17.1 build-host baseline:
 **Local full-build host: NOT SUITABLE (confirmed from supplied OS/RAM).**  
 **Remote/alternate Linux host: NOT YET AVAILABLE OR VERIFIED.**  
 The LineageOS manifest resolution/source sync and full ROM build remain NOT STARTED. Kernel-only CI evidence remains a separate, already-completed result and is not upgraded by this host assessment. No tablet-side operation, flash, wipe, or repartition occurred.
+
+
+## Remote Linux build-host options assessment — 2026-12-23
+
+The repository's existing GitHub Actions workflows were inspected. They use standard `ubuntu-22.04` runners for lightweight static checks and prerequisite preflight only; neither workflow performs a full Android source sync or ROM build.
+
+### Option A — standard GitHub-hosted Actions runner
+- Current GitHub documentation lists standard public-repository Ubuntu runners as x64, 4 vCPU, 16 GB RAM and 14 GB SSD. Standard runners are free and unlimited for public repositories under the documented policy.
+- RAM and CPU are potentially adequate for some build tasks, but 14 GB SSD is far below the project's approximately 200 GB LOS 17.1 workspace baseline. Therefore the standard runner is **NOT SUITABLE for a full LOS 17.1 source checkout plus build** without a separately provisioned persistent/expanded storage solution.
+- Existing workflows should remain limited to metadata, static validation, small artifact generation and diagnostics. Do not add a full source sync/build job to the current standard runner and assume it will fit.
+
+### Option B — GitHub larger runner
+- Official GitHub documentation lists Ubuntu larger-runner configurations including 4 vCPU / 16 GB RAM / 150 GB SSD and 8 vCPU / 32 GB RAM / 300 GB SSD.
+- Larger runners are available only to organizations and enterprises on GitHub Team or GitHub Enterprise Cloud, not as an assumed feature of an ordinary personal Free account. They are a managed paid/plan-dependent path and require organization-owner setup.
+- The 8-vCPU / 32-GB / 300-GB configuration is the first listed Ubuntu larger-runner size that clears the project's rough 16-GB RAM / 200-GB storage baseline, but actual free disk, build overhead, workflow duration, cost and source compatibility still need validation. Do not select or start it without explicit plan/account access and adult approval of any cost.
+
+### Option C — separate remote x86_64 Linux machine
+- A dedicated x86_64 Linux host with at least about 16 GB RAM and at least 200 GB free case-sensitive storage remains the technically straightforward target; more disk/RAM is preferable.
+- No provider, account, VM, payment method, budget, SSH key or remote host has been selected or provisioned. Do not create a paid cloud resource or expose credentials in repository files.
+- A remote host would still need toolchain/package validation, immutable source manifest resolution, sufficient persistent storage, artifact retention and safe access controls.
+
+### Decision
+- Current local PC: NOT SUITABLE for full build (32-bit Windows, 2 GB RAM).
+- Standard GitHub-hosted Ubuntu runner: NOT SUITABLE for full build (14 GB SSD).
+- GitHub larger runner: technically plausible at 8 vCPU / 32 GB / 300 GB, but plan/account eligibility and cost are unverified; no provisioning authorized.
+- Separate remote Linux host: preferred technical route, but not yet available or verified.
+
+No runner configuration was changed, no new workflow was created or launched, no cloud account/resource was created, and no source sync or ROM build was attempted. The manifest SHA lock and full ROM build remain NOT STARTED.
