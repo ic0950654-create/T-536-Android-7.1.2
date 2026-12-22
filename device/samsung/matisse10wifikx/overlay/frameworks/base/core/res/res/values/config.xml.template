@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 10 AOSP config.xml resource names verified against android-10.0.0_r33. -->
+    <!-- Keep this file as a template until device/product integration is authorized. -->
+    <bool name="config_showNavigationBar">true</bool>
+    <!-- 0 = three-button Back / Home / Overview navigation. -->
+    <integer name="config_navBarInteractionMode">0</integer>
+</resources>
