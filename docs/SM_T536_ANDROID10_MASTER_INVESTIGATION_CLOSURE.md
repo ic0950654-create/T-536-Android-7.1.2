@@ -241,3 +241,10 @@ No new hardware test, ADB command, flash, wipe, repartition, proprietary blob co
 - Previously pending workflow `51024384512` is now confirmed completed/successful; artifact `17533206080` contains the read-only location APK manifest/config report (artifact SHA-256 `47b0e8ea71a20f0dc68a7233ad896152481eecaa13ddd43553bbafd533c32d8c`).
 - The exact stock FusedLocation package declares `com.android.location.fused.FusedLocationService` with action `com.android.location.service.FusedLocationProvider`; Samsung SLocation package metadata is also recorded. Exact `gps.xml` has legacy Broadcom UART/GPIO/LBS settings, including `/dev/ttySAC1` and `/sys/class/sec/gps/GPS_PWR_EN/value`.
 - This closes the pending static APK-manifest/config inventory only. It does not prove native GPS HAL/gpsd shim loading or runtime operation. GNSS remains deferred/low priority because the user does not use GPS; no packages/services are activated.
+
+
+## Navigation overlay template CI guard — 2026-12-22
+
+- Added `.github/workflows/validate-navigation-overlay-template.yml` to parse the inactive navigation resource template with Python's standard XML parser and assert the two intended resource values: `config_showNavigationBar=true` and `config_navBarInteractionMode=0`.
+- Workflow is scoped to changes in the template/workflow and can also be started manually. Its checks validate XML well-formedness and expected resource names/values only; they do not compile Android resources or activate the overlay.
+- Workflow definition was reviewed, but no matching Actions run was returned for its creation commit at documentation time. Treat automated execution as pending. No product wiring, build, flash or device operation occurred.
