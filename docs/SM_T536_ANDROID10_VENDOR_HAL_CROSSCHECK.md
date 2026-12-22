@@ -427,3 +427,12 @@ For Android 10, the relevant GNSS framework boundary is HIDL `android.hardware.g
 No GNSS provider service, manifest/VINTF declaration, init rule, GPS config, firmware, permissions or SELinux policy was enabled or copied. GPS remains explicitly optional/deferred per user requirement; do not spend implementation effort unless the project goal changes or board evidence proves a receiver is required. No GPS function or location accuracy is claimed.
 
 References: Android 10 AOSP GNSS HIDL 2.0 interface (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-dev/gnss/2.0/IGnss.hal); AOSP HAL architecture and wrapped legacy HALs (https://source.android.com/docs/core/architecture/hal).
+
+
+## NFC and cellular telephony product-scope disposition — 2026-12-23
+
+The current SM-T536 closure matrix and retained stock/kernel inventory were checked. No target NFC controller, NFC kernel driver/device-tree node, NFC HAL provider or NFC-specific firmware has been identified. Android 10 has an NFC framework/HAL architecture, but framework availability does not establish physical NFC hardware. Do not add `android.hardware.nfc` feature declarations, NFC service packages, firmware, VINTF entries or permissions for this product absent exact board evidence.
+
+The target is the Wi-Fi-only SM-T536 variant. Cellular modem, SIM, RIL, IMS, carrier configuration and telephony data services are not product requirements. This exclusion is limited to the cellular product stack: the audited audio HAL has direct dependencies with RIL-related names (including `libaudio-ril.so` and Samsung RIL client libraries). Their actual role may be legacy audio integration; do not strip, stub or omit them solely because the tablet is Wi-Fi-only. Keep them in dependency closure review until exact symbols and runtime loading establish whether they are required.
+
+No NFC or telephony packages/services/features/VINTF/init/SELinux configuration were added or activated. These are product-scope exclusions, not a successful runtime test. Reopen only if exact hardware evidence contradicts the Wi-Fi-only/no-NFC inventory.
