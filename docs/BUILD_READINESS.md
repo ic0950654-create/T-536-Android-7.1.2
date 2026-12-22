@@ -1075,3 +1075,44 @@ committed, no active Android configuration or VINTF/init/SELinux rule was
 created, and no tablet operation/build/flash occurred. Vendor integration
 remains blocked; Stage 2 remains incomplete, Stage 4 remains blocked, and
 Stage 5 remains not started.
+
+## Remaining AVG5 HAL investigation — 2026-12-22
+
+Expanded the exact-AVG5 metadata review and inspected additional LineageOS
+17.1 passthrough wrappers for Audio, GNSS, Bluetooth, Camera Provider,
+Lights and Memtrack.
+
+Confirmed:
+- Gralloc module API 0.2.
+- Composer module API 0.1 / common HAL field 1.0; exported HWC1 callback
+  signatures establish the HWC1 family. Exact opened device version remains
+  unknown.
+
+Still unknown from the retained metadata:
+- Exact legacy module/device API versions for Sensors, Audio, Power, GNSS,
+  Bluetooth, Camera and Memtrack.
+- Sensors device API >= 1.3 remains a hard prerequisite for the Android 10
+  default Sensors 1.0 wrapper.
+- No target-specific lights module was identified in the audited
+  `lib/hw` inventory (only emulator-named `lights.goldfish.so`).
+- No target-specific thermal or health HAL provider was identified.
+- Generic `vibrator.default.so` presence does not prove tablet vibrator
+  hardware support.
+
+Audio's Android 10 default adapter calls `hw_get_module_by_class()`,
+`audio_hw_device_open()` and legacy audio-device/stream callbacks. GNSS
+wraps a legacy `gps_device_t`; Bluetooth and Camera Provider passthrough
+services still depend on compatible legacy vendor/controller implementations;
+Memtrack 1.0 calls legacy `memtrack_module_t` methods; Lights 2.0 requires a
+legacy lights module. These are source-level contracts, not target runtime
+proof.
+
+Detailed record: docs/SM_T536_ANDROID10_REMAINING_HAL_INVESTIGATION.md.
+The preserved artifact does not contain raw data-section metadata for all
+HALs. Their API versions are intentionally marked unknown rather than
+guessed. A permitted exact AVG5 HAL binary copy or expanded audit artifact
+is required to decode the remaining versions. No proprietary payload,
+active device configuration, VINTF/init/SELinux rule, full ROM build or
+tablet operation was performed. Vendor integration remains blocked; Stage
+2 remains incomplete, Stage 4 remains blocked, and Stage 5 remains not
+started.
