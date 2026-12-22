@@ -167,3 +167,6 @@ Do not ask the user to upload a 1.4 GB firmware archive unless a specific missin
 
 
 - Android 10 Memtrack HAL compatibility research: AOSP provides HIDL Memtrack 1.0 and a default passthrough service that can expose a legacy libhardware module. AVG5 inventory identifies `memtrack.exynos5.so` only as a candidate; raw binary, `memtrack_module_t` exports/API, dependencies and actual per-process GPU/graphics accounting are unverified. Keep product/service/VINTF/SELinux configuration inactive until the module contract and meaningful memory records are proven. Do not substitute fake zero-valued accounting.
+
+
+- Android 10 Lights HAL compatibility research: HIDL `android.hardware.light@2.0` is the selected Android 10 interface; AOSP's default HIDL implementation can wrap a legacy libhardware lights module. The only retained inventory hit is emulator-specific `lights.goldfish.so`; no T536 provider or verified LCD backlight sysfs node/max-brightness mapping is established. Do not use the goldfish module or invent backlight/LED paths. Keep service/VINTF/ueventd/SELinux configuration inactive until exact target sysfs and module evidence is available.
