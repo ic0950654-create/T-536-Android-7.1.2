@@ -1,0 +1,47 @@
+# SM-T536 Android 10 — AVG5 vendor/HAL and driver cross-check
+
+Date: 2026-12-22
+Target: SM-T536 / matisse10wifikx / AVG5 / Android 10 candidate
+Status: static evidence only; no active vendor tree or driver configuration created.
+
+## Evidence sources
+
+1. Preserved AVG5 stock boot/ramdisk artifact and system audit artifact recorded in this repository.
+2. Exact-device Linux 3.18.14 kernel source/defconfig and successful kernel-only CI probe.
+3. Public exact-codename SM-T536 LineageOS 22.1 device-tree source, inspected only as a later-version reference. Its README says proprietary blobs are excluded.
+
+The newer tree's `proprietary-files.txt` has 129 candidate paths: 25 app/TEE, 3 binary, 33 etc/config/firmware, 57 library/module/OMX, and 11 vendor paths. This is a checklist, not the binary payload and not a validated AVG5 extraction manifest.
+
+## Driver and HAL matrix
+
+| Subsystem | Exact AVG5 / pinned-kernel evidence | Newer exact-codename reference | Android 10 decision |
+|---|---|---|---|
+| Wi-Fi | Stock init loads `/lib/modules/cnss_sdio.ko`; kernel has CNSS SDIO. Stock QCA CLD module reports SDIO alias `0271:0701` and ARM64 vermagic `3.18.14-11698733 ... aarch64`. | Manifest includes `qca_cld_wlan.ko`, QCA firmware families (`rampatch_tlv*`, `nvm_tlv*`, `bdwlan*`, `qwlan*`, `otp30.bin`) and WCNSS configs. BoardConfig instead points to `/vendor/lib/modules/wlan.ko`; init's driver insertion is commented. | Do not rename modules or copy its module path. Need exact AVG5 firmware/NVRAM filenames, firmware request map, module dependency/symbol/vermagic checks, CNSS-to-CLD handoff, WLAN HAL/driver command library and board-data/GPIO/regulator mapping. |
+| Bluetooth | Stock clues: `/dev/ttySAC0`, `wcnss_filter`, `rfkill0`, BT_EN/WAKE/HOST_WAKE. Exact controller and firmware request map remain unknown. | QCOM Rome/HCI UART and QTI `libbt-vendor` sources. bdroid local name is incorrectly “Samsung Galaxy Tab A”, showing stale config risk. | Do not select Rome or copy UART settings until controller identity and stock HCI init/firmware are verified. |
+| Audio | Stock HAL `audio.primary.universal7870.so`; known dependency family includes tinyalsa/tinycompress, audioroute, Samsung post/pre-process and NXP preprocessing. Exact policy/mixer/effect payload closure incomplete. | Audio policy/mixer XML and HIDL 5.0 package choices. | Android 10 HAL API/version and exact AVG5 mixer route/config must be reconciled. Do not import LOS22.1 audio packages. |
+| Sensors | Stock `sensors.universal7870.so`, K2HH driver/device-tree evidence. | HIDL 1.0 passthrough wrapper around legacy HAL. | Check exact legacy HAL symbols/API, sensor list, permissions, calibration and Android 10 service model before selecting wrapper. |
+| Graphics | Stock 32-bit ARM gralloc/HWC1 family, Mali T83x, ION/IOMMU. | Allocator 2.0, composer 2.1, mapper 2.1 and HWC1 adapter are declared. | Runtime and API compatibility unproven; no automatic HWC2 conversion or newer mapper assumptions. |
+| Media | Stock Exynos OMX codecs and MFC support. | Declares Exynos OMX modules and Android 15-era media config. | Verify codec XML, OMX plugin ABI, MFC firmware and Android 10 media service compatibility. |
+| Lights/thermal/health | No target-specific lights/thermal/health provider found in retained stock audit; kernel thermal and power_supply drivers exist. | Newer tree packages Lineage lights service and has battery/charger paths. | Implement Android 10 provider only after exact sysfs/backlight/thermal/power_supply node evidence. Do not infer from LOS22.1. |
+| TEE/DRM | AVG5 security/provisioning payloads are quarantined pending trust-chain review. | 25 app/TEE candidates and Widevine/DRM/McClient/McRegistry files. | Keep security payloads excluded until exact versions, ownership, dependencies and redistribution basis are established. |
+
+## Important conclusions
+
+1. The later tree is not a drop-in port. It is LineageOS 22.1 and includes Android 15-era product, HIDL, first-stage fstab, security and recovery decisions.
+2. Its own WLAN setup is internally inconsistent: manifest says `qca_cld_wlan.ko`, BoardConfig says `wlan.ko`, and the init fragment comments out module insertion.
+3. Its Bluetooth configuration is QCOM Rome/HCI UART, but the exact AVG5 controller identity is not established.
+4. Its 64-bit primary + 32-bit secondary product conflicts with the known AVG5 zygote32 and 32-bit HAL baseline. The Android 10 ABI remains undecided pending full ELF/dependency closure.
+5. A proprietary file list is not a blob set. No binary payload was imported or copied from this reference.
+
+## Next safe host-side gates
+
+- Obtain and inspect exact AVG5 system/vendor binaries, including module files and firmware, then record SHA-256 and source path.
+- Check every required ELF's class, machine, DT_NEEDED entries, SONAME, RPATH and symlink closure.
+- For kernel modules, compare vermagic, symbol versions, dependencies and firmware request strings against the exact Android 10 kernel candidate.
+- Map WLAN board data, firmware, regulators, GPIO and host-wake as one chain.
+- Map Bluetooth controller, UART/rfkill, HCI attach and TLV firmware as one chain.
+- Only then choose Android 10 HAL wrappers, VINTF declarations and SELinux domains.
+
+## Safety/status
+
+This was read-only source comparison and documentation. No active device config, vendor binary, firmware, boot image or ROM was created. No tablet-side commands or modifications were made.
