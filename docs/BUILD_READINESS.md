@@ -1466,3 +1466,27 @@ The current master matrix and HAL/VINTF dependency matrix were reviewed before s
 ## LineageOS source manifest audit — 2026-12-23
 
 The exact recorded manifest commit `c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56` was re-fetched and its `default.xml` parsed: 652 project entries; the default remote revision remains moving `refs/heads/lineage-17.1`, while the AOSP remote is pinned to `refs/tags/android-10.0.0_r41`. Only two project entries carry explicit per-project revision attributes. Therefore the manifest-definition commit is pinned, but the complete source checkout is not. Required next gate: a suitable host, full repo sync from the exact manifest commit, export/review of the resolved project SHAs (`repo manifest -r`), and retention of that lockfile and build tool versions. No full sync or ROM build was run. The host environment is not yet specified or validated, so no hardware/OS/RAM/storage suitability claim is made.
+
+
+## LineageOS 17.1 build-host requirements audit — 2026-12-23
+
+This audit fills the next open build-environment gate only. The already-completed manifest commit/default.xml analysis (652 project entries, moving LineageOS branch refs, no resolved SHA lock) is not repeated.
+
+### Version-specific host baseline
+- The LineageOS build wiki's emulator/build guidance states that builds through `lineage-17.1` are workable with approximately 16 GB RAM and 200 GB storage; it recommends a recent x86_64 computer and Ubuntu 20.04 LTS as a tested baseline. These are practical project-era guidance figures, not guarantees for this custom SM-T536 tree.
+- The LineageOS package list includes the expected build dependencies (including multilib, git-lfs, protobuf, lz4/lzop, rsync, squashfs tools, XML utilities and related packages). Exact package compatibility must be tested against the pinned LOS 17.1 tree, not copied from a current newer-branch guide without review.
+- Current generic AOSP requirements pages describe newer platform branches and quote substantially larger resources (400 GB free / 64 GB RAM). Those figures are not silently substituted as exact LOS 17.1 minimums; retain them as conservative modern AOSP context only.
+- Build filesystem must support case-sensitive paths; use a native Linux filesystem such as ext4 rather than a case-insensitive host filesystem. Keep source and output on fast local storage where possible.
+
+### Host-specific result
+- No actual build host OS, CPU architecture/core count, RAM, free disk, filesystem/case-sensitivity, swap, or network capacity is recorded in this repository.
+- Therefore host readiness is **NOT VERIFIED**. No host was provisioned, no packages installed, no repo sync attempted, and no full source tree downloaded.
+- Before source sync, record the actual host facts and verify at least x86_64 Linux, sufficient free storage (plan at least 200 GB for LOS 17.1 source/build workspace), workable memory (16 GB practical baseline; more improves build reliability), case-sensitive filesystem and stable network. If the only available computer is unsuitable, use a suitable Linux build host rather than attempting an unreliable sync/build on it.
+- This gate does not resolve the moving manifest refs. After the host is validated, sync from the already-pinned manifest-definition commit, export `repo manifest -r`, review all resolved project SHAs, and retain the lockfile and tool versions.
+
+### Result
+**Build host: BLOCKED — HOST FACTS NOT PROVIDED/VERIFIED.** Manifest definition analysis remains complete; full sync and resolved revision lock remain not started. No device operation or flash is involved.
+
+References:
+- LineageOS build environment guidance: https://lineageos.github.io/lineage_wiki/emulator.html
+- Android Open Source Project host requirements (newer branches; conservative context, not LOS 17.1-specific minimum): https://source.android.com/docs/setup/start/requirements
