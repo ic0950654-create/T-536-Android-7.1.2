@@ -227,3 +227,12 @@ For this SM-T536 port, the retained exact AVG5 evidence is only that `sensors.un
 **Safe integration direction:** keep the legacy module intact as a candidate and evaluate the Android 10 HIDL Sensors 1.0 passthrough wrapper first, because this is an upgrade from a pre-Treble stock system. Do not claim it works until the exact legacy `sensors_poll_device_1` contract, exported module symbols, sensor list/handles, permissions, calibration and Android 10 framework/VINTF service registration are checked. Do not relabel the legacy module as Sensors HAL 2.0: HAL 2.0 requires a real FMQ-based `ISensors` implementation or a separately validated adapter.
 
 This closes the version-selection research boundary only. The exact wrapper build, service registration and device/runtime validation remain open.
+
+
+## Android 10 Power HAL compatibility boundary (2026-12-22)
+
+The retained exact AVG5 audit identifies `power.exynos5.so` as an ELF32 ARM legacy power HAL candidate, but does not provide its raw bytes, exported symbols, power-module API version, sysfs operations or hint behavior. Therefore its actual implementation contract is not yet known.
+
+AOSP's Android 10-era compatibility matrix (FCM level 4) lists `android.hardware.power@1.0-3` as an optional HIDL HAL. AOSP's default HIDL Power 1.0 implementation accepts a legacy `power_module_t*` and implements `setInteractive`, `powerHint`, `setFeature` and low-power-stat callbacks around that module. This gives a plausible migration route: preserve the stock module as a candidate and evaluate the standard HIDL Power 1.0 wrapper first, rather than inventing a new vendor Power HAL or assuming that the module itself is already a binderized service.
+
+This does not prove that `power.exynos5.so` exports a compatible `HAL_MODULE_INFO_SYM` / `power_module_t`, that its sysfs nodes still exist under the Android 10 kernel integration, or that its hint actions are safe and correct. Do not invent CPU/GPU frequencies, governor writes, boost values or sysfs paths. Exact binary symbol inspection, stock init/sysfs mapping, SELinux rules, service registration/VINTF and runtime tests remain open. Power hints must be conservative; never disable thermal or battery safeguards.
