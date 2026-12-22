@@ -68,3 +68,23 @@ Consequently:
 - Pinned defconfig: https://github.com/moooonje/matisse10wifikx_kernel/blob/0b788fd1dbe22efd0e6b72cceae503dae53cc92b/arch/arm64/configs/matisse10wifi_00_defconfig
 - Observed LineageOS build/make commit: https://github.com/LineageOS/android_build/tree/71a47798ac090b81c6b7db0b5c470f1fa3e604cd
 - Prior build-system matrix: `docs/SM_T536_ANDROID10_LINEAGE_BUILD_SYSTEM_COMPATIBILITY_MATRIX.md`
+
+
+## Follow-up: exact LineageOS build/make boot-image kernel consumption — 2026-12-23
+
+The previously observed LineageOS `android_build` commit `71a47798ac090b81c6b7db0b5c470f1fa3e604cd` was re-opened at the exact commit to inspect the generic image rules directly.
+
+- In `core/Makefile`, the generic image rules set `INSTALLED_KERNEL_TARGET := $(PRODUCT_OUT)/kernel` whenever `TARGET_NO_KERNEL` is not true (lines 854–859 in the inspected file).
+- The boot-image rule passes that artifact to `mkbootimg` as `--kernel $(INSTALLED_KERNEL_TARGET)` (lines 946–950). It conditionally adds a separate DTB only when `BOARD_INCLUDE_DTB_IN_BOOTIMG` is set, and a separate DT image only when `BOARD_KERNEL_SEPARATED_DT=true` (lines 952–955 and 988–991).
+- The same generic makefile also exposes the installed kernel as a dependency/input for recovery packaging and OTA/recovery metadata in other sections. These are packaging consumers, not proof of a kernel compiler invocation.
+- The inspected `core/Makefile` does not itself define a recipe that compiles the T536 kernel source or generates `$(PRODUCT_OUT)/kernel`. A direct fetch of `core/tasks/kernel.mk` at this commit returned NOT_FOUND. The generic `core/config.mk` kernel-related hits concern kernel headers, not a kernel build recipe.
+
+### Updated interpretation
+
+This narrows the integration contract: the selected device/product build must supply `$(PRODUCT_OUT)/kernel` (and separately satisfy DTB/DT image packaging as applicable) before the generic boot-image target can package it. It does **not** establish that familiar variables such as `TARGET_KERNEL_SOURCE` or `TARGET_KERNEL_CONFIG` trigger a compiler in this exact build snapshot. A reproducible external kernel build step or a separately proven device/vendor build integration is still required.
+
+No device tree, BoardConfig, kernel source, workflow or build command was changed. No kernel or ROM build was run. The exact T536 bootloader DTBH packaging and partition-size requirements remain separate unresolved gates.
+
+Source references:
+- `core/Makefile` at the inspected commit: https://github.com/LineageOS/android_build/blob/71a47798ac090b81c6b7db0b5c470f1fa3e604cd/core/Makefile
+- `core/config.mk` at the inspected commit: https://github.com/LineageOS/android_build/blob/71a47798ac090b81c6b7db0b5c470f1fa3e604cd/core/config.mk
