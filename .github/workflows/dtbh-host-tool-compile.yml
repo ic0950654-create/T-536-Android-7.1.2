@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/dtbh-host-tool-compile.yml"
+      - "tools/validate_t536_boot_assembly_dryrun.py"
 
 jobs:
   reproduce-avg5-dtbh:
