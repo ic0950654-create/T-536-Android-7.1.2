@@ -181,3 +181,15 @@ This is new static evidence from the already preserved AVG5 artifact. It does no
 ## Safety/status
 
 This was read-only source comparison and documentation. No active device config, vendor binary, firmware, boot image or ROM was created. No tablet-side commands or modifications were made.
+
+
+## Bluetooth transport follow-up: power driver is not an HCI transport
+
+Static review of the pinned kernel source `drivers/bluetooth/bluetooth-power.c` and `drivers/bluetooth/Kconfig` adds these facts:
+
+- The device-tree match table explicitly accepts `qca,qca6174`; the platform driver is an rfkill power controller, not an HCI transport driver.
+- The same source defines `BT_UPORT 0` and enables `BT_LPM_ENABLE`, referencing Samsung S3C UART wake-peer support. This is evidence of UART low-power coordination, but by itself does not prove the Android HCI attach command, UART device node, baud rate, protocol, or firmware filename.
+- `CONFIG_BT_QCA9377` Kconfig describes this option as adding the QCA RFKILL driver; it must not be mistaken for a complete QCA6174 HCI stack.
+- `CONFIG_BT_HCIUART` being disabled in the preserved defconfig remains a material integration gap if AVG5 uses UART HCI. Do not enable HCI UART or invent an hciattach command until the stock userspace/firmware path is recovered.
+
+Disposition: retain the verified GPIO/rfkill power-control mapping; mark HCI transport, firmware loader and firmware request names unresolved. No active config changed.
