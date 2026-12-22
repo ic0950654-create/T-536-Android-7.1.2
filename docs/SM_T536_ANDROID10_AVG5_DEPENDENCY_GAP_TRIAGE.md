@@ -117,3 +117,8 @@ The same inventory confirms these location-related system paths: `priv-app/Fused
 - init.rc links /vendor to /system/vendor; default.prop sets ro.zygote=zygote32. The board RC imports init.fac.rc, but that file is absent from the ramdisk CPIO listing; contents and significance remain unknown.
 - Keep three layers separate: stock gpsd daemon, Android com.android.location.fused.FusedLocationService, and Qualcomm FLP/IZat native library set. Android 10 integration is not established by stock RC evidence.
 - Static host inspection only; no device/ADB/flash/wipe/partition/runtime action.
+## Dangling factory RC import follow-up — 2026-12-22
+
+- Exact AVG5 ramdisk CPIO inventory confirms `init.fac.rc` is imported by `init.samsungexynos7870.rc` but absent from the archive. `init.remove_recovery.rc` is also imported and absent. Do not infer the contents or create a guessed file.
+- Related public Helios_7870 Cronos branch contains the same `init.fac.rc` import pattern in its 7870 board RCs, but its recursive tree also has no `init.fac.rc` file. This does not resolve the import and is not target-specific implementation evidence.
+- Factory-mode behavior remains unresolved and separate from the confirmed `gpsd` service. No Android 10 init RC changes are justified from this evidence.
