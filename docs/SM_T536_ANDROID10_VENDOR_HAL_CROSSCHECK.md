@@ -403,3 +403,16 @@ References: AOSP Thermal mitigation (https://source.android.com/docs/core/power/
 - No DRM service, plugin, VINTF entry, init rule, SELinux policy, key material or provisioning data was created/activated. No protected playback test was performed. Status: architecture research only; target compatibility and licensing/provisioning remain blocked.
 
 References: AOSP DRM architecture (https://source.android.com/docs/core/media/drm); Android 10 HIDL DRM 1.2 interface (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-release/drm/1.2/); AOSP DRM HIDL 1.0 implementation (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-release/drm/1.0/).
+
+
+## Android 10 Camera HAL compatibility boundary — 2026-12-23
+
+The existing exact-AVG5 inventory was reviewed; camera ELF architecture and dependency families were not rediscovered. It records the target camera HAL as ELF32 ARM with direct dependencies in the Exynos camera/V4L2/scaler/JPEG/ION and camera-metadata families. This confirms that the target camera path is not just an isolated generic AOSP camera module: it depends on the Samsung/Exynos camera stack and matching kernel interfaces.
+
+Android 10 uses the HIDL Camera HAL boundary (Android 8.0 introduced HIDL for camera); a binderized provider exposes `ICameraProvider`, `ICameraDevice` and `ICameraDeviceSession`. AOSP's legacy provider wrapper can adapt a legacy `camera_module_t` implementation, but that does not automatically convert a HAL1-only implementation into a compliant HAL3 pipeline. Camera HAL1 is deprecated and HAL3 is recommended for devices launching on Android 9 or later. Android 10 defines camera device HAL 3.5 and provider/module version updates, but the exact version implemented by this T536 binary must be read from its module/device version fields and symbols; do not assign 3.5 by platform version alone.
+
+Still unverified for SM-T536: exact raw `camera.*.so` bytes and exports; module and device API versions; whether the device exposes HAL1 or HAL3; camera sensor IDs/model and count; sensor/actuator/EEPROM wiring and V4L2 subdevice graph; supported formats/resolutions/stream combinations; camera metadata/static characteristics; firmware and tuning files; JPEG/scaler/ION/gralloc buffer interoperability; full `DT_NEEDED` and `dlopen()` closure; required init/ueventd/SELinux permissions; and successful Android 10 provider enumeration/capture. Existing external camera/emulator providers are not substitutes for the integrated Exynos camera path.
+
+No provider service, camera package, VINTF declaration, init rc, XML, firmware, ueventd permission or SELinux policy was created or enabled. Camera use is low priority for this user, but the HAL remains in the compatibility inventory and is not declared working. Status: Android 10 interface/wrapper research closed; target implementation/runtime validation blocked on exact AVG5 payload and sensor/kernel evidence.
+
+References: AOSP Camera HAL architecture (https://source.android.com/docs/core/camera/camera3); Camera HAL version history (https://source.android.com/docs/core/camera/versioning).
