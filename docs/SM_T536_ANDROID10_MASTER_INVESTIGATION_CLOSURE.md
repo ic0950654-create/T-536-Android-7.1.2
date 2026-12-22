@@ -158,3 +158,6 @@ Do not ask the user to upload a 1.4 GB firmware archive unless a specific missin
 
 
 - Power HAL compatibility research: Android 10-era FCM level 4 allows HIDL Power 1.0–1.3 as optional; AOSP's default HIDL Power 1.0 service wraps a legacy `power_module_t`. Retain AVG5 `power.exynos5.so` as a candidate for this wrapper, but its exported module symbol/API, sysfs writes and hint behavior are not available in the retained artifact. No Power HAL implementation or runtime compatibility is claimed.
+
+
+- Android 10 Thermal HAL compatibility research: AOSP requires the HIDL Thermal HAL 2.0 contract to expose current temperatures, thresholds, throttling-change callbacks and cooling-device information. The stock kernel TMU/cooling source path is known, but exact runtime thermal zones, sensor mapping, trip thresholds, cooling-device states and sysfs semantics are not retained. No target Thermal HAL provider was found. Keep implementation NOT STARTED / BLOCKED ON INPUT; do not fabricate values or bypass thermal safeguards.
