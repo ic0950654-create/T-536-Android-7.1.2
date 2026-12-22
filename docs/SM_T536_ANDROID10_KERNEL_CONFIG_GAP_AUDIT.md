@@ -91,6 +91,26 @@ probe's TIMA/RKP and cgroup configuration issue. It does **not** prove
 bootloader acceptance, Android 10 integration, module compatibility,
 hardware operation, or production readiness. Do not flash this probe output.
 
+## RKP-enabled kernel probe result
+
+The corrected host-side probe completed successfully:
+
+- Workflow run: `51007507259` (all steps successful).
+- Source commit: `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+- Target: `Image.gz` only; this is not an Android boot image or ROM.
+- `CONFIG_TIMA=y` and `CONFIG_TIMA_RKP=y` remained enabled.
+- `CONFIG_CPUSETS=y`, `CONFIG_MEMCG=y`, and `CONFIG_BLK_CGROUP=y`
+  are present in the generated config.
+- `Image.gz` SHA-256:
+  `73f4654d6981772ae57d7078cb889f87eca6ad5ae6350b333c0cca5e8d2b46a3`.
+- Artifact ID: `17525856072`; expires 2027-01-05.
+
+This verifies that the pinned kernel source can compile a gzip-compressed ARM64
+kernel image with TIMA/RKP and the three tested cgroup controllers enabled in
+this CI environment. It does not validate S-Boot acceptance, a boot image
+repack, Android 10 framework/HAL integration, or any runtime behavior. The
+artifact must not be treated as a flashable kernel/ROM.
+
 ## WLAN coupling remains unresolved
 
 The kernel source enables CNSS SDIO as a module. The stock ramdisk audit
