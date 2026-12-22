@@ -43,6 +43,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [Device-tree draft status](docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md)
 - [Exact-codename newer device-tree cross-check (reference only)](docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_CROSSCHECK.md)
 - [AVG5 vendor/HAL and driver cross-check](docs/SM_T536_ANDROID10_VENDOR_HAL_CROSSCHECK.md)
+- [Exact AVG5 ELF audit summary](docs/SM_T536_ANDROID10_AVG5_ELF_AUDIT_SUMMARY.md)
 - [Partition layout checklist](docs/SM_T536_ANDROID10_PARTITION_LAYOUT_CHECKLIST.md)
 - [Boot-flow port plan](docs/SM_T536_ANDROID10_BOOT_FLOW_PORT_PLAN.md)
 - [Hardware source/driver audit](docs/SM_T536_ANDROID10_HARDWARE_SOURCE_DRIVER_AUDIT.md)
