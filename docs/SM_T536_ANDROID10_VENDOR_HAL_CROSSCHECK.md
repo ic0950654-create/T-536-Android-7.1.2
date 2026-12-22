@@ -274,3 +274,20 @@ For an Android 10 target, the applicable standard interface is HIDL `android.har
 The retained SM-T536 AVG5 SYSTEM inventory identified only `lights.goldfish.so`, which is emulator-specific and is not evidence of a T536 lights provider. No target-specific `lights.universal7870.so` or verified equivalent was identified. The actual LCD backlight sysfs node, maximum brightness, brightness units/curve, and any notification/button LED devices and triggers are not established in the retained evidence. Therefore do not package the goldfish module, invent a backlight path, or claim LED support. First obtain exact stock init/ueventd/sysfs evidence and verify the panel backlight driver interface; if a legacy target module is recovered, validate its module API and then evaluate the AOSP HIDL 2.0 wrapper.
 
 Keep the Lights HAL provider, service rc, VINTF declaration, ueventd permissions and SELinux policy inactive until the physical backlight/LED mappings are proven. This closes the Android 10 interface-selection research boundary only; no target Lights HAL implementation or runtime compatibility is claimed.
+
+
+## Android 10 Bluetooth and Wi-Fi compatibility boundary (2026-12-22)
+
+### Bluetooth
+Android 10 uses the HIDL Bluetooth HCI boundary (`android.hardware.bluetooth@1.0`); HIDL 1.1 is also present in the Android 10-era AOSP interface set and adds the 1.1 callback/ISO-data extension. AOSP's Bluetooth stack talks to the controller at HCI level, while transport, firmware loading, power sequencing and board-specific initialization remain vendor/device responsibilities. AOSP Android 10 device examples package vendor Bluetooth implementations, but those examples do not establish this tablet's chipset or transport.
+
+For SM-T536, the retained evidence does not prove the Bluetooth controller identity, HCI transport (UART/USB/other), baud/flow-control settings, firmware/NVM filenames, reset/regulator GPIO sequence, BD_ADDR source, vendor Bluetooth HAL binary or its dependencies. The Wi-Fi driver name alone must not be used to infer the Bluetooth controller or reuse a Qualcomm Bluetooth HAL. Keep Bluetooth service, firmware, init sequence, VINTF, permissions and SELinux policy inactive until exact AVG5 evidence is extracted and matched.
+
+### Wi-Fi
+Android 10's Wi-Fi framework uses HIDL interfaces (the AIDL transition applies to Android 14+). The three surfaces are Vendor Wi-Fi HAL, Supplicant HAL (`wpa_supplicant`) and Hostapd HAL (`hostapd`). AOSP documents the Vendor HAL as optional for ordinary STA/SoftAP operation, while the supplicant/hostapd surfaces provide the daemon interfaces. AOSP retains a legacy-HAL shim path, and Android 10 reference products can use `android.hardware.wifi@1.0-service` with `wificond`, `wpa_supplicant`, `hostapd` and board-specific WLAN firmware/config files.
+
+The retained SM-T536 evidence identifies the kernel-side `qca_cld_wlan` driver family, but this alone does not prove the exact matching userspace HAL, firmware revision, configuration set, regulatory database, module parameters, device node/netlink behavior or service/init dependencies. The complete exact AVG5 proprietary payload is still missing. Do not transplant another Qualcomm device's WCNSS files or HAL package based only on the shared driver family. Do not claim Wi-Fi Direct, SoftAP, Aware or RTT until the corresponding capabilities and interfaces are proven. Keep the device Wi-Fi product packages, firmware copies, service rc, VINTF and SELinux rules uncommitted/inactive pending exact stock extraction and dependency checks.
+
+AOSP references: https://source.android.com/docs/core/connect/wifi-hal ; https://source.android.com/docs/core/connect/bluetooth ; Android 10 Qualcomm reference example (not a T536 donor): https://android.googlesource.com/device/google/marlin/+/refs/heads/android10-mainline-networking-release/device-common.mk .
+
+This closes only the Android 10 framework/interface compatibility research boundary. Neither Bluetooth nor Wi-Fi HAL implementation, firmware integration or runtime operation is claimed.
