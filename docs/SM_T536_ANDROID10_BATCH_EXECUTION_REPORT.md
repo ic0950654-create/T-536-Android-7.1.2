@@ -1,12 +1,12 @@
 # SM-T536 Android 10 — Batch execution report
 
-Date: 2026-12-21
+Date: 2026-12-22
 Target: Samsung Galaxy Tab 4 Advanced SM-T536 / matisse10wifikx / Exynos 7870
 Goal: direct upgrade to Android 10. This is a device-upgrade project, not an LCH OS build.
 
 ## Executive result
 
-The remaining four project stages were reviewed and advanced together as far as the available verified evidence allows. The project is **not yet buildable**. The successful kernel-only compile is a useful milestone, but there is no complete Android 10 device tree, no approved vendor blob set, no Android 10 boot image, and no ROM ZIP.
+The remaining project stages were reviewed together as far as verified evidence allows. A new security-enabled kernel-only CI compile has now passed, including TIMA/RKP and the Android cgroup options. The project is still **not yet buildable**: there is no complete Android 10 device tree, approved vendor blob set, Android 10 boot image, or ROM ZIP.
 
 No commands were run on the tablet. No bootloader, partition, recovery, or firmware was changed. Nothing was flashed.
 
