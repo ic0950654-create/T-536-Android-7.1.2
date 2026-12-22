@@ -164,3 +164,6 @@ Do not ask the user to upload a 1.4 GB firmware archive unless a specific missin
 
 
 - Android 10 Health HAL compatibility research: HIDL Health 2.0 (IHealth) is the Android 10 target; Health 2.1 is Android 11-era and is not the selected baseline. The AOSP 2.0 implementation depends on exact /sys/class/power_supply/* semantics and serves framework, off-mode charger and recovery. SM5703 driver source exists, but exact runtime power_supply names/attributes/units/state mapping are not established. Keep Health HAL NOT STARTED until those inputs are verified; recovery battery checks must not be stubbed as always healthy.
+
+
+- Android 10 Memtrack HAL compatibility research: AOSP provides HIDL Memtrack 1.0 and a default passthrough service that can expose a legacy libhardware module. AVG5 inventory identifies `memtrack.exynos5.so` only as a candidate; raw binary, `memtrack_module_t` exports/API, dependencies and actual per-process GPU/graphics accounting are unverified. Keep product/service/VINTF/SELinux configuration inactive until the module contract and meaningful memory records are proven. Do not substitute fake zero-valued accounting.
