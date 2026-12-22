@@ -1,0 +1,58 @@
+name: Validate SM-T536 Android 10 research scaffold
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "device/samsung/matisse10wifikx/**"
+      - "tools/resolve-los17-manifest.sh"
+      - ".github/workflows/validate-device-scaffold.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-scaffold:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Validate inactive device-tree templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="device/samsung/matisse10wifikx"
+          templates=(
+            "AndroidProducts.mk.template"
+            "BoardConfig.mk.template"
+            "device.mk.template"
+            "lineage_matisse10wifikx.mk.template"
+            "fstab.samsungexynos7870.template"
+            "init.matisse10wifikx.rc.template"
+            "proprietary-files.txt.template"
+          )
+          for file in "${templates[@]}"; do
+            test -s "$base/$file"
+            echo "PRESENT (inactive): $base/$file"
+          done
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          path = "device/samsung/matisse10wifikx/overlay/frameworks/base/core/res/res/values/config.xml.template"
+          root = ET.parse(path).getroot()
+          values = {node.attrib.get("name"): (node.text or "").strip() for node in root}
+          assert values.get("config_showNavigationBar") == "true", values
+          assert values.get("config_navBarInteractionMode") == "0", values
+          print("PASS: overlay XML parses and requests three-button navigation.")
+          PY
+
+      - name: Validate manifest resolver shell syntax
+        run: bash -n tools/resolve-los17-manifest.sh
+
+      - name: Report scope
+        run: |
+          {
+            echo "## Static research scaffold checks passed"
+            echo "Seven inactive device-tree templates are present; navigation overlay XML parses and contains the requested three-button values; manifest resolver passes bash syntax validation."
+            echo "This is not product activation, Android resource compilation, a resolved source lock, a ROM build, or device validation."
+          } >> "$GITHUB_STEP_SUMMARY"
