@@ -2,8 +2,15 @@
 # Do not rename to BoardConfig.mk until every field is verified.
 
 # Device identity
-TARGET_BOOTLOADER_BOARD_NAME := matisse10wifikx
-TARGET_BOARD_PLATFORM := exynos7870
+# Verified SoC family:
+TARGET_SOC := exynos7870
+# The exact-codename LineageOS 22.1 reference uses TARGET_BOARD_PLATFORM
+# := exynos5 and TARGET_BOOTLOADER_BOARD_NAME := universal7870. This is
+# reference-only until checked against the Android 10 build branch.
+# The preserved stock boot header board string is SRPOL30A000KU; it is not
+# automatically the TARGET_BOOTLOADER_BOARD_NAME value.
+# TARGET_BOARD_PLATFORM := exynos5
+# TARGET_BOOTLOADER_BOARD_NAME := universal7870
 
 # Architecture is NOT DECIDED.
 # Exact AVG5 stock system and known vendor HALs are 32-bit ARM
