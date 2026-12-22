@@ -86,7 +86,8 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Area | Finding | Status |
 |---|---|---|
 | LineageOS base | LOS 17.1 is a candidate; exact source manifest/revision and reproducible full sync are not pinned | PARTIAL |
-| Device tree scaffold | Six core templates exist (`AndroidProducts.mk`, `BoardConfig.mk`, `device.mk`, product makefile, fstab, init), plus proprietary-files inventory template, overlay README, SELinux README and device-tree README; exact stock ramdisk facts and product/BoardConfig evidence matrix are recorded | CLOSED (scaffold creation) |\n| Device/product configuration finalization | Templates intentionally remain inactive; no verified PIT, complete vendor set, final ABI/VINTF, first-stage mount or enforcing policy yet | BLOCKED — INPUT / IMPLEMENTATION |
+| Device tree scaffold | Six core templates exist (`AndroidProducts.mk`, `BoardConfig.mk`, `device.mk`, product makefile, fstab, init), plus proprietary-files inventory template, overlay README, SELinux README and device-tree README; exact stock ramdisk facts and product/BoardConfig evidence matrix are recorded | CLOSED (scaffold creation) |
+| Device/product configuration finalization | Templates intentionally remain inactive; no verified PIT, complete vendor set, final ABI/VINTF, first-stage mount or enforcing policy yet | BLOCKED — INPUT / IMPLEMENTATION |
 | Vendor tree | No complete generated vendor tree or final proprietary-files manifest | NOT STARTED |
 | ABI/VNDK | 32-bit vendor blobs and framework/vendor boundary require exact dependency and VNDK compatibility review | BLOCKED — INPUT |
 | VINTF | HAL interface/dependency matrices and generic wrapper patterns have been reviewed and documented | CLOSED (research matrix) |\n| VINTF implementation | Final target manifest/matrix and compatibility checks not authored/run | NOT STARTED |
