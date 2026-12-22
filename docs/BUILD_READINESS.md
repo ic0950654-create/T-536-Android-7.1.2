@@ -1053,3 +1053,25 @@ Exact AVG5 legacy module API versions are not yet resolved. No service,
 VINTF entry, SELinux rule or product package was activated; no full build or
 tablet operation occurred. Stage 2 remains incomplete; Stage 4 remains
 blocked; Stage 5 remains not started.
+
+## Exact AVG5 legacy HAL module API metadata — 2026-12-22
+
+Re-opened the preserved exact-AVG5 system audit artifact and decoded the
+`hw_module_t` prefixes from its retained section dumps:
+- `gralloc.exynos5.so`: module API 0.2; common HAL structure field 0.0.
+- `hwcomposer.exynos5.so`: module API 0.1; common HAL structure field 1.0.
+- HWC exported types/callback signatures confirm the stock composer is from
+  the HWC1 family, not a native HWC2 implementation. The exact opened
+  `hw_device_t.version` remains unresolved, so no HWC minor version is
+  asserted.
+- The audit artifact does not contain equivalent data-section dumps for
+  sensors/audio/power/GPS/Bluetooth/camera/memtrack. Their module API
+  versions remain unknown. Sensors device API >= 1.3 is still a hard
+  unresolved prerequisite for the Android 10 default Sensors 1.0 wrapper.
+
+Detailed record: docs/SM_T536_ANDROID10_HAL_API_VERSION_AUDIT.md.
+This was metadata-only offline analysis; no proprietary ELF payload was
+committed, no active Android configuration or VINTF/init/SELinux rule was
+created, and no tablet operation/build/flash occurred. Vendor integration
+remains blocked; Stage 2 remains incomplete, Stage 4 remains blocked, and
+Stage 5 remains not started.
