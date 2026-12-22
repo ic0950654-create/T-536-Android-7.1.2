@@ -71,3 +71,29 @@ No kernel source was modified. No defconfig option was changed. No Android produ
 - AOSP APEX file format and kernel requirements: https://source.android.com/docs/core/ota/apex
 - AOSP Android 10 Mainline modules: https://source.android.com/docs/core/ota/modular-system
 - AOSP Android 10 compatibility definition: https://source.android.com/docs/compatibility/10/android-10-cdd
+
+
+## Exact pinned kernel config audit and flattened APEX correction — 2026-12-22
+
+The exact pinned kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` was inspected read-only. Its tracked `arch/arm64/configs/matisse10wifi_00_defconfig` and root `.config` contain the same generated Linux/arm64 3.18.14 configuration. Relevant entries:
+
+| Option | Exact config value | Meaning |
+|---|---:|---|
+| CONFIG_AIO | y | present |
+| CONFIG_BLK_DEV_LOOP | y | present |
+| CONFIG_BLK_DEV_LOOP_MIN_COUNT | 8 | below the 16-device requirement for non-flattened/updatable APEX |
+| CONFIG_DM_VERITY | y | present |
+| CONFIG_CRYPTO_SHA1 | y | present |
+| CONFIG_CRYPTO_SHA256 | y | present |
+| CONFIG_BLK_DEV_DM | y | present |
+| CONFIG_CMDLINE | "" | no built-in kernel command line supplied by this config |
+
+The absence of `loop.max_loop` and `loop.max_part` in the kernel config does not prove their absence from the bootloader-supplied runtime command line. That command line remains unknown.
+
+Important correction: the earlier summary described kernel 3.18.14 as an APEX blocker too broadly. AOSP documents **flattened APEX** specifically for legacy kernels. Flattened APEX places files in the system partition and activates them by bind-mounting directories; it does not require loop devices for APEX activation. In the Android build system, flattened APEX is the default unless the product explicitly inherits `updatable_apex.mk` / opts into updatable APEX. Therefore:
+- The 3.18.14 version and loop count of 8 block the documented **updatable/non-flattened APEX** path.
+- They do not, by themselves, block a **flattened APEX** Android 10 build.
+- The current SM-T536 device scaffold has no active product configuration, so whether the eventual LineageOS 17.1 product inherits `updatable_apex.mk` has not yet been established.
+- Do not change loop count or product APEX flags now. The safer candidate to evaluate first is the default flattened APEX path, subject to checking the exact LineageOS 17.1 product inheritance and build outputs.
+
+This narrows the issue from a general APEX blocker to a conditional updatable-APEX limitation. No kernel or product setting was changed.
