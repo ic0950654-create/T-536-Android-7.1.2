@@ -950,7 +950,7 @@ Verified from the exact preserved AVG5 `boot.img`:
 
 The regenerated DTBH output was also measured at exactly 460,800 bytes, matching the stock header's `dt_size`. Thus, substituting the regenerated DTBH would not move the existing suffix or change the image's total byte length, assuming all other sections remain unchanged.
 
-This is still an input/layout audit, **not** a repacked boot image. We have not altered the boot header image ID, appended a new DTBH to a boot image, recreated or validated the suffix, verified Samsung signatures, or established S-Boot acceptance. The next safe task is to build a host-only *dry-run assembly validator* that calculates expected output offsets and checks preservation rules without emitting a flashable image. Any real boot image generation remains blocked until suffix/signature behavior is understood and independently reviewed.
+This is still an input/layout audit, **not** a repacked boot image. We have not altered the boot header image ID, appended a new DTBH to a boot image, recreated or validated the suffix, verified Samsung signatures, or established S-Boot acceptance. At the time this note was written, the next safe task was to build a host-only *dry-run assembly validator*. **That task was subsequently completed** by `tools/validate_t536_boot_assembly_dryrun.py`; see the dry-run and corrected CI records below, especially run `50987941669`. The validator only calculates/checks structure and preservation rules and does not emit a flashable image. Any real boot image generation remains blocked until suffix/signature behavior and S-Boot acceptance are understood and independently reviewed.
 
 
 ## Read-only boot assembly dry-run — 2026-12-22
