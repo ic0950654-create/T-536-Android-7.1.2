@@ -247,3 +247,12 @@ For this SM-T536, the retained kernel/source investigation establishes an Exynos
 Keep thermal integration blocked until exact zone/sysfs enumeration and semantics, sensor naming/type mapping, threshold/severity policy, cooling-device controls, permissions/SELinux and service/VINTF registration are established. Runtime behavior requires controlled device validation. Never disable or bypass kernel thermal throttling, framework thermal mitigation or shutdown safeguards.
 
 This closes the Android 10 interface/version-selection research boundary only; no Thermal HAL implementation or runtime compatibility is claimed.
+
+
+## Android 10 Health HAL compatibility boundary (2026-12-22)
+
+AOSP's Android 10-era Health HAL documentation identifies HIDL Health 2.0 (IHealth) as the target interface. It replaces the legacy healthd/battery-properties path with callbacks and queries for charge counter, current, capacity, energy counter, charge status and a consolidated HealthInfo structure. The AOSP implementation is built around libhealthservice/health@2.0-impl and reads verified /sys/class/power_supply/* attributes. Health 2.1 belongs to Android 11; do not select it as the Android 10 baseline.
+
+For SM-T536, the SM5703 fuel-gauge/charger driver path is known from kernel source, but the retained audit does not establish the exact runtime power_supply device names, available attributes, units, sign conventions, battery presence/health semantics or charging-state mapping. No target Health HAL provider was identified in the retained SYSTEM inventory. Therefore preserve the kernel driver path and evaluate the AOSP Health 2.0 implementation only after the exact sysfs interface is verified; do not invent a board-specific libhealthd or battery mapping.
+
+The Health implementation must also serve the normal framework, off-mode charger and recovery battery checks. Recovery's battery-safety checks must not be replaced with a stub that always reports a healthy battery. Exact permissions/SELinux, service/VINTF registration and runtime charge/discharge validation remain open. No Health HAL implementation or runtime compatibility is claimed.
