@@ -59,7 +59,7 @@ jobs:
           gcc -Wall -Wextra -Werror -Iinclude -Ilibdtbimg mkdtbimg.c dtbimg.c -lfdt -o "$GITHUB_WORKSPACE/dtbhtoolExynos"
       - name: Rebuild and compare DTBH byte-for-byte
         run: |
-          ./dtbhtoolExynos --dt_dir avg5/dtbs --output avg5/rebuilt-dtbh.bin
+          ./dtbhtoolExynos --dt_dir avg5/dtbs -s 2048 --output avg5/rebuilt-dtbh.bin
           cmp avg5/original-dtbh.bin avg5/rebuilt-dtbh.bin
           sha256sum avg5/original-dtbh.bin avg5/rebuilt-dtbh.bin
           echo "PASS: generated DTBH is byte-for-byte identical to the preserved AVG5 DTBH block."
