@@ -77,3 +77,17 @@ No proprietary ELF binary was committed or redistributed. No active vendor/produ
 - No exact system-file or system-symlink basename match was found for the other six candidates: `libloc_core.so`, `libgps.utils.so`, `liblbs_core.so`, `libloc_api_v02.so`, `libfrsdk.so`, and `libseckeyprov.so`.
 - Scope limitation: these are findings for the mounted system image inventory only. They do not establish absence from other firmware partitions, framework-provided libraries, dynamically loaded dependencies, or the eventual Android 10 runtime.
 - The report contains metadata and path inventories, not proprietary ELF payloads. No blobs were committed or redistributed; no device/ADB/runtime operation was performed.
+
+
+## Qualcomm location stack mapping — partial static evidence — 2026-12-22
+
+Confirmed from the exact AVG5 system-image path and ELF metadata inventory:
+
+- The stock basic GPS HAL is `lib/hw/gps.default.so`, SONAME `gps.samsungT0EVOLightandroid.so`. Its direct DT_NEEDED set is `liblog.so`, `libcutils.so`, `libutils.so`, `libc++.so`, `libdl.so`, `libc.so`, and `libm.so`; it does **not** directly require the four unresolved Qualcomm location candidates.
+- The separate Qualcomm FLP/geofence group is represented by `vendor/lib/hw/flp.default.so`, `vendor/lib/libflp.so`, `vendor/lib/libgeofence.so`, and `vendor/lib/libizat_core.so`. Their DT_NEEDED edges show the unresolved group is internally connected: FLP and geofence objects depend on `libloc_core.so`, `libgps.utils.so`, and/or `liblbs_core.so`; IZat additionally depends on `libloc_api_v02.so`.
+- The stock system file inventory contains `priv-app/FusedLocation/FusedLocation.apk`, `app/SLocation/SLocation.apk`, `lib/slocation/libsgeo.so`, `bin/gpsd`, `etc/gps.conf`, `etc/gps.xml`, and the GPS/location/SLocation permission XML paths. This is evidence that Samsung fused/location feature components are present in the stock system image, but filenames alone do not prove which native libraries are loaded or which services are declared.
+- The exact package manifest contents, declared permissions/components, and init service declarations were not included in the earlier text-only artifact. They remain unverified; do not infer a specific Qualcomm service name or app permission from paths alone.
+
+A follow-up read-only CI audit was added to capture all system-image init RC text, the GPS/location configuration and permission XML contents, and AAPT badging/permissions/manifest component output for the two location APKs. Workflow run `51024384512` is currently in progress; no manifest or service mapping is claimed until its artifact is reviewed.
+
+Safety: this is static inspection only. No proprietary payload is committed, and no device, ADB, flash, wipe, partition or runtime operation is performed.
