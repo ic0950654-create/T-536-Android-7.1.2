@@ -1217,3 +1217,12 @@ activated, no tablet command was run, and no build/flash was performed.
 - Defined staged gates from reproducible build provenance through offline checks, controlled first boot, basic hardware validation, VTS, CTS and release review.
 - Current status remains **not test-ready**: no full Android 10 build, active vendor/VINTF implementation or verified restore route. No tablet tests, ADB commands, reset, wipe or flashing were performed.
 - Safety note: CTS preparation can involve a factory reset and data erasure; do not perform this without an adult and a verified backup/restore plan.
+
+
+## Android 10 APEX / Mainline kernel compatibility — 2026-12-22
+
+- Added `docs/SM_T536_ANDROID10_APEX_KERNEL_COMPATIBILITY.md` (commit `79352efec7ba4620efdf99fb5f21edcd674f495b`).
+- AOSP Android 10 APEX documentation requires Linux 4.4+ for supported APEX Mainline modules and 4.9+ for devices launching with Android 10 or later. Its limited 4.4 path is scoped to devices upgrading from Android 9 to Android 10.
+- The pinned SM-T536 kernel baseline is Linux 3.18.14, so it is outside the documented APEX support range. This is an APEX integration blocker, not proof that all Android 10 builds are impossible.
+- APEX kernel config/command-line details and exact Android 10 product dependencies remain to be inspected. Do not disable APEX packages or alter kernel configuration based on this review alone.
+- No kernel source/config/product changes, APEX package operations, ADB commands, device tests, wipes or flashing were performed.
