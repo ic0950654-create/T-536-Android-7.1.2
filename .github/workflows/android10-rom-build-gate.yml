@@ -33,7 +33,7 @@ jobs:
             "device/samsung/matisse10wifikx/proprietary-files.txt"
           )
           echo "SM-T536 Android 10 ROM build preflight"
-          for file in "${required[@]}}"; do
+          for file in "${required[@]}"; do
             if [[ -s "$file" ]]; then
               echo "ACTIVE  $file"
             elif [[ -s "${file}.template" ]]; then
