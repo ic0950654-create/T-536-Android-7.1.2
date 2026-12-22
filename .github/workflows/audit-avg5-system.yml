@@ -167,6 +167,180 @@ jobs:
               esac
             done < work/report/candidate-dependencies-paths.txt
 
+            # Targeted legacy GPS HAL module-info and entry-point metadata.
+            # Static-only: inspect HMI layout references without redistributing binaries.
+            GPS_HAL="work/mnt/lib/hw/gps.default.so"
+            if [ -f "$GPS_HAL" ]; then
+              {
+                echo "===== GPS HAL symbol sizes/types ====="
+                readelf --syms --wide "$GPS_HAL" 2>&1 | grep -E '(^|[[:space:]])(HMI|gps_get_hardware_interface|gps_proxy_get_gps_interface)([[:space:]]|$)' || true
+                echo
+                echo "===== Dynamic symbol sizes ====="
+                arm-linux-gnueabi-nm -D -S --size-sort "$GPS_HAL" 2>&1 | grep -E ' HMI$| gps_get_hardware_interface$| gps_proxy_get_gps_interface
+            # This is static inspection; proprietary binaries are never uploaded.
+            : > work/report/graphics-symbols.txt
+            for rel in \
+              lib/hw/gralloc.exynos5.so \
+              lib/hw/hwcomposer.exynos5.so \
+              vendor/lib/egl/libGLES_mali.so \
+              lib/libEGL.so \
+              lib/libGLESv2.so \
+              lib/libion.so \
+              lib/libexynosv4l2.so \
+              lib/libexynosutils.so \
+              lib/libhwcutils.so \
+              lib/libdisplay.so \
+              lib/libmpp.so \
+              lib/libexynosgscaler.so; do
+              f="work/mnt/$rel"
+              [ -f "$f" ] || continue
+              {
+                echo "===== $rel ====="
+                file "$f"
+                if readelf -h "$f" >/dev/null 2>&1; then
+                  echo "-- undefined dynamic symbols --"
+                  readelf --dyn-syms --wide "$f" | awk '$7 == "UND" {print $8}' | sort -u
+                  echo "-- defined dynamic symbols --"
+                  readelf --dyn-syms --wide "$f" | awk '$7 != "UND" && NR > 3 {print $8}' | sort -u
+                fi
+                echo
+              } >> work/report/graphics-symbols.txt
+            done
+
+            # Targeted GPS HAL / gpsd dynamic-symbol inventory. Read-only text only.
+            # This verifies exported ABI entry points without copying proprietary payloads.
+            : > work/report/gps-hal-symbols.txt
+            for rel in \
+              lib/hw/gps.default.so \
+              lib/libwrappergps.so \
+              system/bin/gpsd \
+              bin/gpsd \
+              vendor/bin/gpsd \
+              vendor/bin/hw/gpsd; do
+              f="work/mnt/$rel"
+              [ -f "$f" ] || continue
+              {
+                echo "===== $rel ====="
+                file "$f"
+                sha256sum "$f"
+                if readelf -h "$f" >/dev/null 2>&1; then
+                  echo "-- ELF header --"
+                  readelf -h "$f" | grep -E 'Class:|Data:|Machine:|Type:'
+                  echo "-- Dynamic dependencies and SONAME --"
+                  readelf -d "$f" 2>/dev/null | grep -E 'NEEDED|SONAME' || true
+                  echo "-- Defined dynamic symbols --"
+                  readelf --dyn-syms --wide "$f" 2>/dev/null | awk '$7 != "UND" && NR > 3 {print $8}' | sort -u
+                  echo "-- Undefined dynamic symbols --"
+                  readelf --dyn-syms --wide "$f" 2>/dev/null | awk '$7 == "UND" {print $8}' | sort -u
+                else
+                  echo "-- Not an ELF object --"
+                fi
+                echo
+              } >> work/report/gps-hal-symbols.txt
+            done
+
+            # Targeted gralloc module metadata; text output only.
+            GRALLOC="work/mnt/lib/hw/gralloc.exynos5.so"
+            if [ -f "$GRALLOC" ]; then
+              {
+                echo "===== gralloc HMI symbol ====="
+                readelf --syms --wide "$GRALLOC" 2>&1 | grep " HMI" || true
+                echo
+                echo "===== ELF sections ====="
+                readelf -SW "$GRALLOC" 2>&1 || true
+                echo
+                echo "===== Dynamic relocations ====="
+                readelf -rW "$GRALLOC" 2>&1 || true
+                echo
+                echo "===== Data section bytes ====="
+                arm-linux-gnueabi-objdump -s -j .data "$GRALLOC" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .data.rel.ro "$GRALLOC" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .rodata "$GRALLOC" 2>&1 || true
+                echo
+                echo "===== Dynamic symbols ====="
+                readelf --dyn-syms --wide "$GRALLOC" 2>&1 || true
+              } > work/report/gralloc-module-metadata.txt
+            fi
+
+            # Preserve a read-only disassembly/symbol report for the legacy HWC module.
+            HWC="work/mnt/lib/hw/hwcomposer.exynos5.so"
+            if [ -f "$HWC" ]; then
+              {
+                echo "===== hwcomposer.exynos5.so exported symbols ====="
+                readelf --syms --wide "$HWC" 2>/dev/null || true
+                echo
+                echo "===== ELF header and sections ====="
+                readelf -h "$HWC" 2>&1 || true
+                readelf -S "$HWC" 2>&1 || true
+                echo
+                echo "===== Dynamic relocations (for device common.version field tracing) ====="
+                readelf -rW "$HWC" 2>&1 || true
+                echo
+                echo "===== GOT and data section bytes ====="
+                arm-linux-gnueabi-objdump -s -j .got "$HWC" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .data "$HWC" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .data.rel.ro "$HWC" 2>&1 || true
+                echo
+                echo "===== ARM disassembly ====="
+                arm-linux-gnueabi-objdump -D -drC "$HWC" 2>&1 || true
+                echo
+                echo "===== generic disassembly fallback ====="
+                objdump -D -drC "$HWC" 2>&1 || true
+              } > work/report/hwc-static-analysis.txt
+            fi
+            sudo umount work/mnt
+          else
+            echo "mount_failed; image retained for manual read-only analysis" > work/report/mount-status.txt
+            exit 1
+          fi
+          {
+            echo "Model: SM-T536"
+            echo "Firmware: T536KXU1AVG5 / KOO"
+            echo "System image SHA-256:"
+            cat work/system-image.sha256
+            echo "Image format:"
+            cat work/system-image-format.txt
+            echo "Mount:"
+            cat work/report/mount-status.txt
+            echo "This report contains paths and hashes only; proprietary binary files are not redistributed."
+          } > work/report/README.txt
+
+      - name: Upload system dependency audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-t536-avg5-system-audit
+          path: |
+            work/firmware-version.txt
+            work/firmware-history.txt
+            work/ap-contents.txt
+            work/system-image-type.txt
+            work/system-image-format.txt
+            work/system-image.sha256
+            work/report/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 9
+ || true
+                echo
+                echo "===== ELF sections ====="
+                readelf -SW "$GPS_HAL" 2>&1 || true
+                echo
+                echo "===== Dynamic relocations ====="
+                readelf -rW "$GPS_HAL" 2>&1 || true
+                echo
+                echo "===== HMI-related data sections ====="
+                arm-linux-gnueabi-objdump -s -j .data "$GPS_HAL" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .data.rel.ro "$GPS_HAL" 2>&1 || true
+                arm-linux-gnueabi-objdump -s -j .rodata "$GPS_HAL" 2>&1 || true
+                echo
+                echo "===== gps_get_hardware_interface disassembly ====="
+                arm-linux-gnueabi-objdump -d -C --disassemble=gps_get_hardware_interface "$GPS_HAL" 2>&1 || true
+                echo
+                echo "===== gps_proxy_get_gps_interface disassembly ====="
+                arm-linux-gnueabi-objdump -d -C --disassemble=gps_proxy_get_gps_interface "$GPS_HAL" 2>&1 || true
+              } > work/report/gps-hal-abi-details.txt
+            fi
+
             # Exported/undefined dynamic symbols for the graphics stack only.
             # This is static inspection; proprietary binaries are never uploaded.
             : > work/report/graphics-symbols.txt
