@@ -206,3 +206,12 @@ AOSP Android 10 Memtrack interface/build sources were checked. The Android 10 in
 The retained SM-T536 AVG5 inventory lists `memtrack.exynos5.so`, but does not contain its raw bytes, exported symbols, module API/version, dependency closure or runtime accounting results. It is therefore a candidate only, not a proven compatible HAL. The exact `memtrack_module_t` contract and meaningful per-process GPU/graphics memory records must be verified before enabling the wrapper. No dummy or always-zero provider, active product package, service rc, VINTF entry or SELinux rule was created.
 
 Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 Memtrack interface-selection research boundary; implementation and runtime validation remain open.
+
+
+## Android 10 Lights HAL compatibility check (2026-12-22)
+
+AOSP Light HAL sources were checked for the Android 10 interface boundary. The selected interface is HIDL `android.hardware.light@2.0` (`ILight`); AOSP's default HIDL implementation can bridge a legacy libhardware lights module using `hw_get_module`. The newer AIDL Lights interface is a successor design and is not selected as the Android 10 baseline.
+
+The retained SM-T536 AVG5 SYSTEM inventory identifies only `lights.goldfish.so`, an emulator-specific module, and no target-specific lights provider. Exact LCD backlight sysfs path, maximum brightness, brightness mapping and any physical LED devices/triggers are also unverified. No goldfish module, guessed sysfs mapping, service rc, VINTF declaration, ueventd permission or SELinux rule was activated or invented.
+
+Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 Lights HAL interface-selection research boundary; target implementation and runtime validation remain blocked on exact stock sysfs/module evidence.
