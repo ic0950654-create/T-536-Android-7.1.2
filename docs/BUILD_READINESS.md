@@ -1540,3 +1540,29 @@ The repository's existing GitHub Actions workflows were inspected. They use stan
 - Separate remote Linux host: preferred technical route, but not yet available or verified.
 
 No runner configuration was changed, no new workflow was created or launched, no cloud account/resource was created, and no source sync or ROM build was attempted. The manifest SHA lock and full ROM build remain NOT STARTED.
+
+
+## No-cost remote build-host options assessment — 2026-12-23
+
+The following official provider limits were checked to avoid assuming that a nominally free notebook/VM can host a complete Android build.
+
+- **Oracle Cloud Always Free:** official Always Free quota is up to 2 OCPUs and 12 GB RAM on the Ampere A1 ARM shape, plus 200 GB total block-volume storage shared across boot and data volumes. This is below the project's practical LOS 17.1 baseline of about 16 GB RAM and 200 GB free workspace; the compute host is ARM rather than x86_64, so compatibility with this legacy Android build/toolchain is not established. Capacity availability can also prevent provisioning. **Not selected.**
+- **Kaggle Notebooks:** official notebook documentation lists 4 CPU cores, 30 GB RAM, 12-hour CPU/GPU session limit and about 20 GB saved working-disk space (scratch space is not persistent). The short session and small persistent workspace make it unsuitable for full source sync/build.
+- **Google Colab Free:** Google states that free-tier resources and usage limits are dynamic and not guaranteed; free sessions can run for at most 12 hours depending on availability and usage. This is not a reliable persistent full-build host.
+- **GitHub Codespaces Free:** personal Free accounts include a monthly quota of 120 compute hours and 15 GB-month storage. The documented machine choices start at 2 cores / 8 GB RAM / 32 GB storage, with larger machines available as selectable configurations but billed usage constrained by the included quota. The quota/storage is not enough for a long-lived full Android source/build workspace.
+- **Google Cloud free tier:** the published always-free Compute Engine allowance is one e2-micro VM and up to 30 GB standard persistent disk; this is far below the required memory and workspace. The separate $300 trial credit is temporary and is not treated as a no-cost long-term solution.
+
+### Requirements cross-check and decision
+- Current generic AOSP documentation (for newer Android branches, not a LOS 17.1-specific minimum) specifies 64-bit x86, 64-bit Linux, at least 400 GB free disk and 64 GB RAM. These modern figures are not substituted as the exact LOS 17.1 minimum; the already-recorded LOS 17.1 practical baseline remains approximately 16 GB RAM / 200 GB storage. They reinforce that a small free notebook/VM is not an appropriate substitute for a real build host.
+- No fully free, stable, suitable x86_64 Linux host with sufficient persistent storage and memory was verified in this sweep.
+- No account was created, no payment method entered, no cloud resource provisioned, and no notebook/session started. No workflow, source sync, or ROM build was run.
+
+**Disposition:** free notebook/VM options reviewed are NOT SUITABLE or NOT VERIFIED for a full LOS 17.1 build. The project remains blocked on obtaining a suitable build host; manifest SHA resolution and full source sync remain NOT STARTED. Lightweight GitHub documentation and static checks may continue on the existing free infrastructure.
+
+References (official provider documentation):
+- Oracle Cloud Always Free resources: https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
+- Kaggle Notebooks: https://www.kaggle.com/docs/notebooks
+- Google Colab FAQ: https://research.google.com/colaboratory/faq.html
+- GitHub Codespaces included usage: https://docs.github.com/en/codespaces/troubleshooting/troubleshooting-included-usage
+- Google Cloud Compute Engine free tier: https://cloud.google.com/products/compute
+- AOSP host requirements (newer branches; context only): https://source.android.com/docs/setup/start/requirements
