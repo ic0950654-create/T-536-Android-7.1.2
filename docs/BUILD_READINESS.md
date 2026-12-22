@@ -1154,3 +1154,39 @@ The exact AVG5 AP download and boot extraction are verified in CI, but this
 does not provide the exact PIT, complete system/vendor payload, complete
 restore set, or runtime validation. The ROM remains not build-ready and
 not flashable.
+
+
+## Status reconciliation — device-tree scaffold already created (2026-12-22)
+
+A full repository tree review confirms that Stage 2 preparation was not
+"not started". The following deliverables already exist under
+`device/samsung/matisse10wifikx/`:
+- `AndroidProducts.mk.template`
+- `BoardConfig.mk.template`
+- `device.mk.template`
+- `lineage_matisse10wifikx.mk.template`
+- `fstab.samsungexynos7870.template`
+- `init.matisse10wifikx.rc.template`
+- `proprietary-files.txt.template`
+- `README.md`, `overlay/README.md`, and `sepolicy/README.md`
+
+The exact AVG5 stock fstab entries, block-device namespace, init import chain,
+Wi-Fi module-load behavior, zygote32 setting and init permission categories
+have already been inspected and recorded. BoardConfig evidence matrix and
+device-tree draft status document the verified facts and intentionally
+unresolved settings.
+
+**Corrected Stage 2 status:** scaffold/templates and preparation documentation
+are **COMPLETE**. Final buildable configuration is **BLOCKED**, not unstarted:
+exact PIT/partition geometry, complete vendor blobs/dependency closure,
+final ABI/HAL/VINTF, Android 10 first-stage mount/encryption, and enforcing
+SELinux implementation remain hard gates. Do not recreate the existing
+templates or mark the scaffold itself as pending.
+
+Evidence correction: the kernel touchscreen regulator parser and DTS
+property names match in source; physical wiring and runtime behavior remain
+unverified. Gralloc module API 0.2 and HWC1 family are confirmed; exact
+opened composer device API version remains unknown.
+
+This correction changes project status documentation only. No template was
+activated, no tablet command was run, and no build/flash was performed.
