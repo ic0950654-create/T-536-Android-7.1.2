@@ -30,11 +30,11 @@ jobs:
           git checkout 0b788fd1dbe22efd0e6b72cceae503dae53cc92b
           test "$(git rev-parse HEAD)" = "0b788fd1dbe22efd0e6b72cceae503dae53cc92b"
           make mrproper
-          # Restore the tracked GNSS firmware in case the legacy clean target
-          # removes it; the Wi-Fi-only defconfig still references this blob.
           git checkout -- firmware/gnss_firmware.bin
           test -s firmware/gnss_firmware.bin
-          sha256sum firmware/gnss_firmware.bin
+          test -s init/vmm.elf
+          git ls-files --error-unmatch init/vmm.elf
+          sha256sum firmware/gnss_firmware.bin init/vmm.elf
 
       - name: Fetch pinned-family Android AArch64 GCC 4.9 toolchain
         run: |
@@ -49,85 +49,19 @@ jobs:
           export SUBARCH=arm64
           export CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-"
           make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" matisse10wifi_00_defconfig
-          # Verify the exact pinned source includes the TIMA/RKP VMM payload.
-          # Keep the stock security option enabled for this compile probe.
-          git -C kernel ls-files --error-unmatch init/vmm.elf
-          test -s kernel/init/vmm.elf
-          sha256sum kernel/init/vmm.elf
-          grep -E '^CONFIG_TIMA_RKP=y          # memory and blkio controllers. Test these in CI without changing
-          # the tracked vendor defconfig or the upstream kernel source.
+          grep -E '^CONFIG_TIMA_RKP=y$' out/.config
           kernel/scripts/config --file out/.config --enable CPUSETS --enable MEMCG --enable BLK_CGROUP
           make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" olddefconfig
           test -s out/.config
           grep -E 'CONFIG_(SOC_EXYNOS7870|CNSS_SDIO|QCOM_WIFI|TOUCHSCREEN_FTS7|SECURITY_SELINUX|TIMA_RKP|CPUSETS|MEMCG|BLK_CGROUP|CGROUP_CPUACCT|CGROUP_SCHED)=' out/.config || true
           grep -E '^# CONFIG_(CPUSETS|MEMCG|BLK_CGROUP) is not set' out/.config && exit 1 || true
+          grep -E '^# CONFIG_TIMA_RKP is not set' out/.config && exit 1 || true
 
-      - name: Build cgroup compatibility probe only (not Android 10 ROM)
+      - name: Build cgroup and TIMA/RKP compatibility probe only (not Android 10 ROM)
         run: |
           export ARCH=arm64
           export SUBARCH=arm64
           export CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-"
-          # Kbuild emits an .incbin path relative to the out-of-tree build dir.
-          # Mirror the tracked firmware there so the assembler can resolve it.
-          mkdir -p out/firmware
-          cp kernel/firmware/gnss_firmware.bin out/firmware/gnss_firmware.bin
-          test -s out/firmware/gnss_firmware.bin
-          sha256sum kernel/firmware/gnss_firmware.bin out/firmware/gnss_firmware.bin
-          make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" -j2 Image.gz 2>&1 | tee kernel-build.log
-          test -s out/arch/arm64/boot/Image.gz
-
-      - name: Record build outputs
-        if: always()
-        run: |
-          {
-            echo "kernel_source_commit=$(git -C kernel rev-parse HEAD 2>/dev/null || echo unavailable)"
-            echo "defconfig=matisse10wifi_00_defconfig"
-            echo "target=Image.gz"
-            if test -s out/.config; then
-              cp out/.config kernel-config.txt
-              echo "generated_config=kernel-config.txt"
-              sha256sum kernel-config.txt
-            else
-              echo "generated_config=not produced"
-            fi
-            if test -f out/arch/arm64/boot/Image.gz; then
-              sha256sum out/arch/arm64/boot/Image.gz
-              file out/arch/arm64/boot/Image.gz
-            else
-              echo "Image.gz not produced"
-            fi
-          } | tee kernel-build-summary.txt
-
-      - name: Upload kernel build logs and summary
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: sm-t536-kernel-build-probe
-          path: |
-            kernel-build.log
-            kernel-build-summary.txt
-            kernel-config.txt
-            out/.config
-            out/arch/arm64/boot/Image.gz
-          if-no-files-found: warn
-          retention-days: 14
- out/.config
-          # Android 10 / LineageOS 17.1 cgroups.json requires cpuset,
-          # memory and blkio controllers. Test these in CI without changing
-          # the tracked vendor defconfig or the upstream kernel source.
-          kernel/scripts/config --file out/.config --enable CPUSETS --enable MEMCG --enable BLK_CGROUP
-          make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" olddefconfig
-          test -s out/.config
-          grep -E 'CONFIG_(SOC_EXYNOS7870|CNSS_SDIO|QCOM_WIFI|TOUCHSCREEN_FTS7|SECURITY_SELINUX|TIMA_RKP|CPUSETS|MEMCG|BLK_CGROUP|CGROUP_CPUACCT|CGROUP_SCHED)=' out/.config || true
-          grep -E '^# CONFIG_(CPUSETS|MEMCG|BLK_CGROUP) is not set' out/.config && exit 1 || true
-
-      - name: Build cgroup compatibility probe only (not Android 10 ROM)
-        run: |
-          export ARCH=arm64
-          export SUBARCH=arm64
-          export CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-"
-          # Kbuild emits an .incbin path relative to the out-of-tree build dir.
-          # Mirror the tracked firmware there so the assembler can resolve it.
           mkdir -p out/firmware
           cp kernel/firmware/gnss_firmware.bin out/firmware/gnss_firmware.bin
           test -s out/firmware/gnss_firmware.bin
