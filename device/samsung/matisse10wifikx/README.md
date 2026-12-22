@@ -48,7 +48,7 @@ See `docs/SM_T536_ANDROID10_BOARDCONFIG_EVIDENCE_MATRIX.md` for the exact-device
 - `init.matisse10wifikx.rc.template`: init migration TODOs; no active services.
 - `fstab.samsungexynos7870.template`: verified partition-label inventory and unresolved mount TODOs; no active block paths.
 - `sepolicy/README.md`: SELinux policy requirements; no permissive policy or guessed allow rules.
-- `overlay/README.md`: resource overlay requirements; no guessed display values.
+- `overlay/README.md`: inactive Android 10 resource template for the requested on-screen three-button navigation; not wired into the product build.
 - See `docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md` for verified values, unresolved items and build gates.
 
 ## Files in this scaffold
