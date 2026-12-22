@@ -47,6 +47,28 @@ The shared fixed regulator `cnss_dcdc_en` is active-high, uses GPIO `gpa0 6`, an
 
 The exact stock AVG5 init audit says `cnss_sdio.ko` is inserted on boot. The system audit separately finds `qca_cld_wlan.ko` with SDIO alias `0271:0701`. The exact loader/registration sequence between the platform glue and QCA CLD module is still not proven from the retained init audit. Do not assume that inserting the platform module alone creates wlan0, or that the QCA module can be loaded independently.
 
+## Bluetooth power-controller cross-check
+
+The exact-device rev03 DTS identifies the Bluetooth node as
+`compatible = "qca,qca6174"` and supplies three GPIOs in order:
+1. BT_EN: GPD4_0
+2. BT_WAKE: GPA1_2
+3. BT_HOST_WAKE: GPA1_6
+
+The pinned kernel's `drivers/bluetooth/bluetooth-power.c` match table includes
+`qca,qca6174`. Its DT parser reads GPIO indices 0, 1 and 2 in exactly that
+order, sets host-wake as input and BT_WAKE/BT_EN as outputs, and registers an
+rfkill control. This closes the source-level compatible/GPIO-order check.
+
+Important caveat: the pinned defconfig has `CONFIG_BT_QCA9377=y`, which
+builds this RFKILL/power-control file, but `CONFIG_BT_HCIUART` is disabled.
+Therefore the previous UART/HCI assumption is not proven by the kernel
+config. The external LineageOS 22.1 tree's QCOM Rome/HCI UART settings must
+not be copied. The actual Android 6 Bluetooth transport, HCI attach mechanism,
+firmware loader and exact firmware request names still need to be recovered
+from AVG5 init/vendor binary behavior. The power-control driver alone does
+not implement the Bluetooth HCI transport.
+
 ## Important conclusions
 
 1. The later tree is not a drop-in port. It is LineageOS 22.1 and includes Android 15-era product, HIDL, first-stage fstab, security and recovery decisions.
