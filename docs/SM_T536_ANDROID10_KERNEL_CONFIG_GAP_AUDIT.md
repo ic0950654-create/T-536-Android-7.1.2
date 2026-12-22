@@ -65,25 +65,24 @@ is enabled. The inherited common DTSI nevertheless includes
 Android 10 DTB/boot command line and the policy must be brought up enforcing.
 A kernel SELinux config alone does not make the userspace policy complete.
 
-## Kernel CI probe safety limitation
+## Kernel CI probe safety limitation and follow-up
 
-The successful kernel CI probe is a compile diagnostic only, not a production-ready
-kernel configuration. Its workflow disables `CONFIG_TIMA_RKP` because the public
-kernel checkout does not contain Samsung's proprietary `init/vmm.elf` input
-required by that legacy build path. The workflow also adds CPUSETS, MEMCG, and
-BLK_CGROUP only in the CI output configuration; it does not change the tracked
-device defconfig.
+The first successful cgroup-only CI probe (run `50819696740`) disabled
+`CONFIG_TIMA_RKP`; it proved only that the cgroup-option kernel could compile
+with that security option disabled. It was not a production-ready kernel.
 
-Consequences:
-- The CI result proves that the tested source can compile an `Image.gz` with
-  those cgroup options under the probe conditions.
-- It does not prove that the unmodified production security chain builds,
-  that TIMA/RKP can be safely enabled, or that S-Boot accepts a modified image.
-- Do not use the probe kernel for flashing or normal device operation.
-- A production kernel path must resolve the proprietary TIMA/RKP build dependency
-  or establish a reviewed, device-appropriate security configuration before
-  any boot-image integration. No security feature should be silently disabled
-  merely to make a compile pass.
+A follow-up probe attempted to keep `CONFIG_TIMA_RKP=y`. The pinned public
+kernel source does contain the tracked Samsung VMM payload at
+`init/vmm.elf`, but the legacy `make mrproper` step removes that file from
+the working tree. The build then failed at the assembler `.incbin` step with
+`file not found: init/vmm.elf`. This is a build-cleanup issue, not evidence
+that the payload is absent from the source repository.
+
+The CI workflow has now been corrected to restore both tracked binary inputs
+(`init/vmm.elf` and `firmware/gnss_firmware.bin`) from the pinned source
+revision after `make mrproper`, then verify their presence before compiling.
+A new RKP-enabled build is pending; until it succeeds, the production-security
+build path remains unverified. Do not flash the earlier probe kernel.
 
 ## WLAN coupling remains unresolved
 
