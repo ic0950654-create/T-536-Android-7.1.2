@@ -237,3 +237,16 @@ Checked the Android DRM architecture documentation and Android 10 AOSP product i
 The existing AVG5 inventory notes 25 app/TEE candidates and Widevine/DRM/McClient/McRegistry-related files in a quarantined security payload group. Their exact bytes, versions, ABI, dependency closure, TEE client/trustlet pairing and provisioning state remain unverified. No device keybox, credential, trustlet or other security-sensitive payload was copied, modified, published or tested. No supported Widevine security level, secure decoder/buffer chain or protected-stream playback is proven for this target.
 
 No target DRM plugin/service, product package, service rc, VINTF declaration or SELinux policy was enabled. Keep these inactive until authorized exact AVG5 provenance and the complete matching TEE/DRM chain can be established. This closes only the Android 10 DRM framework/interface research boundary; target implementation and runtime compatibility remain blocked.
+
+
+## Android 10 Media Codec / OMX / Codec2 compatibility check (2026-12-22)
+
+This task was checked against the current closure matrix first. Existing findings already recorded Exynos OMX codec candidates and MFC support; that discovery was not repeated. New work was limited to Android 10 API requirements and the specific remaining compatibility gaps.
+
+The Android 10 CDD allows multimedia codec support through OMX and/or Codec 2.0 and strongly recommends Codec2. Devices that do not support Codec2 must include the corresponding AOSP OMX software codecs for supported formats. The Android 10 AOSP `sunfish` manifest declares both HIDL `android.hardware.media.omx@1.0` (`IOmx`, `IOmxStore`) and HIDL `android.hardware.media.c2@1.0` (`IComponentStore`). AOSP's generic Android 10 OMX service is compiled 32-bit; this is consistent with the current ARM32-first T536 hypothesis but does not validate the vendor codec binaries.
+
+For SM-T536, exact Exynos OMX library bytes, OMX core/component registration, advertised codec names/capabilities, codec XML, firmware, MFC driver/ioctl ABI, gralloc/ION/DMABUF buffer compatibility, linker closure and any vendor Codec2 component store remain unverified. The existing 32-bit and 64-bit `libSecMMCodec.so` candidates are security/DRM-related and must not be misidentified as codec plugins. No foreign-device codec blobs/configuration were imported, and no hardware codec service, VINTF entry or SELinux rule was enabled.
+
+Conclusion: Android 10 can be brought up with the AOSP software codec baseline, but T536 hardware codec acceleration and supported formats/resolutions are not established. Target implementation/runtime validation remain blocked on exact AVG5 payload and kernel/userspace ABI evidence.
+
+References: Android 10 CDD media codec requirements (https://source.android.com/docs/compatibility/10/android-10-cdd); AOSP Android 10 `sunfish` manifest (https://android.googlesource.com/device/google/sunfish/+/refs/tags/android-10.0.0_r45/manifest.xml); AOSP OMX service build (https://android.googlesource.com/platform/frameworks/av/+/828ade30295441e7cbd6e9749a154d111eedab86/services/mediacodec/Android.bp).
