@@ -250,3 +250,14 @@ For SM-T536, exact Exynos OMX library bytes, OMX core/component registration, ad
 Conclusion: Android 10 can be brought up with the AOSP software codec baseline, but T536 hardware codec acceleration and supported formats/resolutions are not established. Target implementation/runtime validation remain blocked on exact AVG5 payload and kernel/userspace ABI evidence.
 
 References: Android 10 CDD media codec requirements (https://source.android.com/docs/compatibility/10/android-10-cdd); AOSP Android 10 `sunfish` manifest (https://android.googlesource.com/device/google/sunfish/+/refs/tags/android-10.0.0_r45/manifest.xml); AOSP OMX service build (https://android.googlesource.com/platform/frameworks/av/+/828ade30295441e7cbd6e9749a154d111eedab86/services/mediacodec/Android.bp).
+
+
+## Android 10 USB gadget / port compatibility check (2026-12-22)
+
+The current master closure matrix was checked first. It already records Samsung Android USB gadget/MTP kernel support and that host/device mode, charging and data behavior are not validated. That kernel feature discovery was not repeated.
+
+This pass checked the Android 10 framework/HAL boundary. AOSP Android 10-era HIDL defines `android.hardware.usb@1.0` (`IUsb`) for USB port role/status control and `android.hardware.usb.gadget@1.0` (`IUsbGadget`) for setting/querying USB gadget functions. AOSP's gadget interface is asynchronous and returns status through callbacks. The Android framework also retains a legacy USB handling path when a gadget HAL is absent, so the target must not be assigned a HIDL service solely because it is an Android 10 port. AOSP's Android 10 crosshatch example configures MTP/PTP through ConfigFS and FunctionFS; this is a reference design, not a T536-specific implementation.
+
+The exact SM-T536 active gadget path remains unknown: legacy `android_usb` versus ConfigFS, UDC/controller driver, enabled gadget functions, FunctionFS endpoint nodes, USB descriptors/IDs, OTG host support, role switching, and charging/data negotiation. No ConfigFS node or supported function is assumed from generic kernel documentation. No HIDL service, VINTF entry, init/ueventd rule or SELinux policy was added. The next evidence needed is the exact AVG5 init/ueventd/property configuration and the pinned kernel's USB controller/gadget config/source. Runtime host/device/OTG/MTP/charging validation remains deferred.
+
+References: AOSP HIDL gadget 1.0 interface (https://android.googlesource.com/platform/hardware/interfaces/+/eb96d75ccffefaf66586d3e20814a3dd40f41a97/usb/gadget/1.0/IUsbGadget.hal); Android 10 ConfigFS reference (https://android.googlesource.com/device/google/crosshatch/+/android-10.0.0_r26/usb/UsbGadget.cpp); Linux gadget MTP Kconfig (https://android.googlesource.com/kernel/msm/+/android-10.0.0_r0.87/drivers/usb/gadget/Kconfig).
