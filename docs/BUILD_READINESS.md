@@ -1291,3 +1291,10 @@ activated, no tablet command was run, and no build/flash was performed.
 
 - Exact AVG5 ramdisk file/import inventory confirms `init.fac.rc` and `init.remove_recovery.rc` are imported by the board RC but absent from the CPIO archive. A related public 7870 reference tree repeats the `init.fac.rc` import but also lacks that file; no implementation source was recovered.
 - Treat factory-mode RC content as unresolved. Do not copy a different device's factory RC or fabricate a replacement. Confirmed `gpsd` mapping is unaffected.
+## GPS / location Android 10 porting boundary — 2026-12-22
+
+- Stock AVG5 basic GPS evidence is a Broadcom GLGPS `gps.xml`, `gpsd` init service, and ELF32 ARM `lib/hw/gps.default.so`; the GPS HAL's recorded direct `DT_NEEDED` set does not include the Qualcomm FLP/IZat group.
+- Qualcomm FLP/IZat is a separate, incompletely resolved dependency group: its entry libraries reference `libloc_core.so`, `libgps.utils.so`, `liblbs_core.so`, and `libloc_api_v02.so`, for which no exact path was found in the audited system-file inventory. This is not yet proof of a basic GPS blocker.
+- The Android fused provider APK, Samsung SLocation APK, stock gpsd service, and Qualcomm FLP libraries are distinct layers. Their Android 10 integration is not implemented.
+- Android 10 requires a GNSS HIDL service path (AOSP `android.hardware.gnss@2.0`/`@1.1` era). The legacy AVG5 `gps.default.so` alone does not establish a compatible Android 10 service; no target HIDL service/VINTF implementation has been identified.
+- Detailed evidence and restrictions: `docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md`. Static audit only; project remains NOT BUILDABLE / NOT FLASHABLE.
