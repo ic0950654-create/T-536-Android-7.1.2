@@ -1412,3 +1412,10 @@ Priority sequence: trusted PIT + exact vendor payload + board revision evidence 
 - Workflow commit: `f024fc8074729f79a3d96794883163339ec0398b`; Actions run `51068170807` was queued when this note was written. Do not claim pass until its completed result is inspected.
 - This adds static guard coverage alongside the separate navigation overlay test. It does not activate templates, resolve the 801-project manifest, create vendor blobs, compile Android resources, or build a ROM.
 - The ROM preflight remains correctly blocked: seven device files exist only as inactive templates and there are zero approved proprietary vendor payload files. PIT/partition map, exact vendor payload, physical board evidence, source host/sync, product/HAL implementation, and runtime validation remain open.
+
+
+## Parallel static-scaffold validation result — 2026-12-22
+
+- Actions run `51068170807` for `.github/workflows/validate-device-scaffold.yml` completed successfully.
+- Verified: all seven inactive device-tree template files are present and non-empty; navigation overlay XML parses and asserts `config_showNavigationBar=true` and `config_navBarInteractionMode=0`; `tools/resolve-los17-manifest.sh` passes Bash syntax validation.
+- This is static scaffold validation only. No product templates were activated, no Android source sync or resolved manifest lock was produced, and no ROM build or device test occurred. The separate ROM preflight remains blocked on missing active product implementation and approved vendor payloads.
