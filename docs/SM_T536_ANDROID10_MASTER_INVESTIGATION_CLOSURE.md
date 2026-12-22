@@ -108,7 +108,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Power | `power.exynos5.so` exists; exact API/version and hint behavior unknown | BLOCKED — INPUT |
 | Thermal HAL | Kernel TMU path exists; Android 10 Thermal HAL 2.0 provider and runtime sensor/cooling mapping not implemented | NOT STARTED |
 | Health HAL | Kernel battery/charger path exists; Android 10 Health HAL 2.x provider and sysfs mapping not implemented | NOT STARTED |
-| Lights | No target-specific lights module identified; emulator-named goldfish module must not be treated as tablet support | BLOCKED — INPUT / implementation needed |
+| Lights | Exact DTSI defines ili101al06 panel PWM on GPC0-1 and pwm0 with KTD3156B backlight driver; defconfig enables EXYNOS_LCD_PWM_BACKLIGHT, backlight class, Samsung PWM and LED class. No notification LED evidence in reviewed board DTS | CLOSED (backlight hardware/source research); Android 10 Lights HAL, sysfs/SELinux and runtime brightness behavior remain NOT STARTED / DEVICE TEST |
 | Vibrator | Generic default module exists but target actuator behavior is not established | PARTIAL |
 | GNSS | Legacy GNSS wrapper contract mapped; target module API/dependency closure not confirmed; cellular GNSS is not a Wi-Fi tablet requirement unless evidence shows otherwise | PARTIAL / likely N/A |
 | Bluetooth HAL | HIDL wrapper source mapped; controller transport/firmware and permissions unresolved | BLOCKED — INPUT |
