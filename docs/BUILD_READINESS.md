@@ -3,6 +3,7 @@
 > **Active target changed on 2026-12-21: direct Android 10 / LineageOS 17.1 candidate.** Any Android 7.1.2-specific checklist below is historical/reference evidence, not the active release target. Android 7/8/9 are not prerequisites.
 
 Last updated: 2026-12-22
+- Android 10 fs_mgr/fstab and userdata-encryption source audit completed; stock `encryptable=footer` is explicitly not accepted as an Android 10-ready FBE decision. The fstab remains a commented research template pending exact AVG5 PIT, kernel encryption support, and recovery/vold validation.
 
 ## Current state
 - Documentation: research, ELF ABI/dependency inventory, LineageOS 17.1 ABI make-logic review, and Korean board-revision/GPIO audit expanded through 2026-12-22.
