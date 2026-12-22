@@ -153,3 +153,30 @@ The same inventory confirms these location-related system paths: `priv-app/Fused
 - For a first Android 10 bring-up, prioritize a valid Android 10 HIDL GNSS service path backed by exact AVG5 hardware evidence. Do not make the incomplete Qualcomm FLP/IZat dependency group a prerequisite for basic satellite GPS without proof that the chosen GNSS implementation loads it.
 - Before any proprietary manifest entry, still require the exact missing dependency payloads and hashes, transitive ELF closure, license/redistribution decision, linker namespace plan, VINTF service declaration, SELinux policy and Android 10 API compatibility review.
 - No proprietary binaries were copied or committed. No device, ADB, flash, wipe, partition or runtime test was performed. GPS, fused location and FLP are not ported or validated.
+## GNSS HIDL source-candidate comparison — 2026-12-22
+
+### Exact-device public reference tree: `ancalina/android_device_samsung_matisse10wifikx`
+
+- A public device tree for the exact `matisse10wifikx` codename was found. Its `device.mk` includes `android.hardware.gnss@1.0-impl`, `android.hardware.gnss@1.0-service`, and a separate 32-bit `gpsd_shim`; its `manifest.xml` advertises `android.hardware.gnss` version `1.0`, instance `default`, over `hwbinder`.
+- The same tree's proprietary manifest lists `bin/gpsd`, `lib/hw/gps.default.so`, and `lib/libwrappergps.so`. Its `configs/gps/gps.xml` describes Broadcom GLGPS on `/dev/ttySAC1`, with the same Samsung GPS power sysfs node and `/data/system/gps/` storage observed in the preserved AVG5 image. This is a strong hardware/configuration lineage match, not proof that every blob hash matches this project's AVG5 baseline.
+- The `gpsd_shim` source is not a GNSS HIDL adapter: it supplies compatibility stubs for Android `SensorManager` methods and an `SSLv3_client_method` alias. It is a 32-bit shared library. The actual GNSS 1.0 service/implementation is a separate package.
+- This exact-device reference advertises GNSS HIDL 1.0, not 2.0. Its source is a useful lineage/reference candidate for understanding the old Broadcom GPS path, but it does not by itself satisfy the Android 10 GNSS 2.0 target. The repository's branch/build provenance and binary identity must be established before reuse; do not copy its proprietary files or device configuration into this project.
+
+### Exynos 7870 family reference: `revived7870/android_device_samsung_exynos7870-common`
+
+- Its common product makefile adds `android.hardware.gnss@2.0-service`; the common proprietary manifest lists a different generation of Samsung GNSS assets: `vendor/bin/hw/gpsd`, `vendor/lib/libwrappergps.so`, `vendor/lib64/hw/gps.default.so`, and GNSS config/CA files. The manifest does not advertise a GNSS HAL entry in the captured common `manifest.xml`.
+- This is evidence that an Exynos 7870-family Android 10/11-era device configuration packaged the generic GNSS 2.0 service alongside Samsung GPS blobs. It is not proof of compatibility with SM-T536: the blob source label is Galaxy A7 (2018) firmware `A720SKSU5CUJ2`, it uses 64-bit vendor paths, and the device is not the T536.
+- No exact T536-specific GNSS 2.0 implementation or verified adapter source was identified in this comparison. A package line for `android.hardware.gnss@2.0-service` alone does not prove that it binds to this AVG5 `gps.default.so`/`gpsd` stack.
+
+### Candidate ranking and decision
+
+1. **Best exact-device reference:** the matisse10wifikx GNSS 1.0 + `gpsd_shim` tree, for legacy Broadcom hardware/configuration lineage only. Not accepted as Android 10 GNSS 2.0 implementation.
+2. **Best Exynos-family Android 10+ packaging reference:** the exynos7870-common GNSS 2.0 service package plus A720 vendor GNSS blob list. Reference only; hardware/vendor mismatch and 64-bit payload paths prevent direct reuse.
+3. **Not yet identified:** a source-backed GNSS 2.0 adapter that explicitly wraps the AVG5 32-bit `gps.default.so` and/or `gpsd`, with documented ABI, socket/protocol, service, SELinux and VINTF behavior.
+
+### Next evidence gate
+
+- Compare exact AVG5 `gps.default.so`, `gpsd`, `libwrappergps.so`, GPS XML and init service details against the exact-device reference tree's provenance and hashes. This must be metadata/source comparison only unless the matching licensed source artifact is already available; do not redistribute firmware blobs.
+- Inspect the Android 10 `android.hardware.gnss@2.0-service` implementation and its actual legacy adapter path. Do not assume the generic service package automatically loads a legacy `gps.default.so`.
+- Keep target manifest, product package list, init, SELinux and proprietary manifest unchanged until the service-to-driver bridge is proven.
+- No implementation, binary import, build, device, ADB, flash, wipe, partition or runtime test was performed. GNSS remains unported and unvalidated.
