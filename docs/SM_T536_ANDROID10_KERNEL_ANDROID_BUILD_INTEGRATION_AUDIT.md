@@ -156,3 +156,16 @@ References:
 - Existing workflow: https://github.com/ic0950654-create/T-536-Android-7.1.2/blob/main/.github/workflows/kernel-build-probe.yml
 - Successful run: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51007507259
 - Toolchain commit inspected: https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9/commit/5e030eafe024784a73cdf47e6936ac0dbfc763dc
+
+
+## Exact SM-T536 DTB target audit — 2026-12-23
+
+- At kernel source commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`, the device-tree directory contains four board-specific source files: `exynos7870-matisse10wifi_kor_open_00.dts` (MATISSE10 WIFI KOR rev00; hw_rev 0), `_01.dts` (rev01; hw_rev 1), `_02.dts` (rev02; hw_rev 2), and `_03.dts` (rev03; hw_rev 3 through 255).
+- Each includes `exynos7870-matisse10wifi_common.dtsi` and revision-specific GPIO data. The common DTSI has a generic Samsung J7XELTE model string, while the four top-level board files identify MATISSE10 WIFI KOR. This is board-specific source evidence but does not establish the user's physical hardware revision.
+- `arch/arm64/boot/dts/Makefile` only adds generic `exynos7870-smdk7870.dtb`, `exynos7870-universal7870.dtb`, and `exynos7870-universal7870_rev01.dtb` under `CONFIG_SOC_EXYNOS7870`; it does **not** register the four MATISSE10 WIFI KOR DTS files in the default `dtbs` list. A generic `make dtbs` therefore does not prove T536 board DTS compilation.
+- `arch/arm64/Makefile` provides an explicit `%.dtb: scripts` target delegating to `arch/arm64/boot/dts`; direct named targets are the appropriate compile probe.
+- Updated `.github/workflows/kernel-build-probe.yml` to pin the observed GCC 4.9 toolchain branch head SHA `5e030eafe024784a73cdf47e6936ac0dbfc763dc` and build all four exact board-revision targets in the same out-of-tree configuration. It checks each output, records SHA-256 and uploads DTBs/build log. This does not choose a revision or package a boot image.
+- GitHub Actions run `51195119920` was queued when this note was written; its compile result was not yet established.
+- No DTS source, device-tree Makefile, defconfig or kernel source was modified. No device operation or flashable package was produced.
+
+**Status:** board-specific DTS sources and explicit target names identified. Four-revision DTB compile pending CI result; physical board-revision selection and Samsung DTBH v2 packaging remain unresolved.
