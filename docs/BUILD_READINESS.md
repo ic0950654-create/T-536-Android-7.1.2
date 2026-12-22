@@ -12,7 +12,7 @@ Last updated: 2026-12-22
 
 ## Current state
 - Documentation: research, ELF ABI/dependency inventory, LineageOS 17.1 ABI make-logic review, Korean board-revision/GPIO audit, fresh AVG5 driver/firmware inventory, and an immutable LineageOS 17.1 manifest-repository snapshot recorded through 2026-12-22.
-- Kernel candidate: exact source/config/toolchain baseline successfully built to Image.gz in kernel-only CI; Android 10 integration not built.
+- Kernel candidate: exact source/config/toolchain baseline successfully built to Image.gz in kernel-only CI; Android 10 integration not built. Follow-up source audit confirms the pinned defconfig builds Image.gz with DTBs separately (appended-DTB disabled), has MODVERSIONS enabled, and still disables CPUSETS/MEMCG/BLK_CGROUP; Android build invocation and final config/toolchain pin remain open. See `docs/SM_T536_ANDROID10_KERNEL_ANDROID_BUILD_INTEGRATION_AUDIT.md`.
 - Device tree: non-buildable templates only; four Korean DTS revision variants and material GPIO differences documented, but no active Android 10 DTB package.
 - Vendor blobs: no proprietary payload copied or approved. Fresh exact AVG5 audit artifact `17525404422` confirms QCA CLD module dependency/SDIO alias and candidate WLAN/BT firmware files, plus target audio/sensor HAL and mixer XML paths/hashes; firmware request mapping, XML contents, HAL API closure and seven candidate unresolved ELF dependency names remain open.
 - Boot image: legacy header, page size, addresses, four-DTB DTBH structure, and stock image-ID recipe audited; bootloader acceptance and physical revision selection remain unknown.
