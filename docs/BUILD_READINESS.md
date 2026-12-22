@@ -1328,3 +1328,12 @@ activated, no tablet command was run, and no build/flash was performed.
 - AVG5 gpsd has DT_NEEDED on libwrappergps.so and legacy undefined SensorManager plus SSLv3_client_method symbols. The exact-device gpsd_shim supplies those compatibility symbols, but no DT_NEEDED or explicit LD_PRELOAD/invocation path has yet been proven; shim loading remains a blocker.
 - Audit run 51026462364 succeeded; artifact 17533368017. Detailed hashes, symbol evidence and remaining gates: docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md.
 - GNSS remains unported and unvalidated. Project remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## User-confirmed UI and feature priorities — 2026-12-22
+
+- Preferred UX: portrait/vertical phone-like default and persistent on-screen Back/Home/Recents three-button navigation. The Android 10 framework supports build-time navbar presence through the `config_showNavigationBar` resource; implement via the eventual device overlay, not a device-side property change. Gesture navigation is optional, not the requested baseline.
+- Do not disable physical key mappings as part of this documentation step. Power/Volume remain useful for power and recovery; physical navigation-key remapping requires a separate evidence-based review.
+- GPS is low priority because the user does not use it. Defer GNSS 2.0 adapter, FLP, SLocation and related work unless later evidence shows a mandatory dependency. Prioritize bootability and core hardware/framework paths.
+- Existing direct port plan already specified portrait and on-screen navigation generally; this update records the user's exact preference for visible three-button navigation.
+- No product config, overlay, keylayout, build, flash or runtime/device operation was performed. Project remains NOT BUILDABLE / NOT FLASHABLE.
