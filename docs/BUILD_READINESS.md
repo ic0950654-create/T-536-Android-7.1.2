@@ -1566,3 +1566,11 @@ References (official provider documentation):
 - GitHub Codespaces included usage: https://docs.github.com/en/codespaces/troubleshooting/troubleshooting-included-usage
 - Google Cloud Compute Engine free tier: https://cloud.google.com/products/compute
 - AOSP host requirements (newer branches; context only): https://source.android.com/docs/setup/start/requirements
+
+
+## Kernel build integration follow-up — 2026-12-23
+
+- Re-opened the exact observed LineageOS `android_build` commit `71a47798ac090b81c6b7db0b5c470f1fa3e604cd`. Its generic `core/Makefile` sets `$(PRODUCT_OUT)/kernel` as the installed kernel artifact and passes it to `mkbootimg`; separate DTB/DT-image inputs are conditional.
+- The inspected generic makefile packages a kernel artifact but does not itself provide a T536 kernel compilation recipe. `core/tasks/kernel.mk` is absent at this commit. Therefore the T536 product must supply the kernel artifact through a separately verified build step/integration; the common `TARGET_KERNEL_SOURCE` / `TARGET_KERNEL_CONFIG` names are not accepted as proof of an invocation.
+- This closes one narrow source-level packaging-consumer check only. The actual reproducible kernel build invocation/toolchain pin, final kernel config, DTB/DTBH packager, product integration and ROM build remain open. No source tree sync, kernel/ROM build or device operation occurred.
+- Detailed evidence: `docs/SM_T536_ANDROID10_KERNEL_ANDROID_BUILD_INTEGRATION_AUDIT.md`.
