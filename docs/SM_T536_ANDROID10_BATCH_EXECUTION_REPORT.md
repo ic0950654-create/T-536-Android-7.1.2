@@ -215,3 +215,16 @@ AOSP Light HAL sources were checked for the Android 10 interface boundary. The s
 The retained SM-T536 AVG5 SYSTEM inventory identifies only `lights.goldfish.so`, an emulator-specific module, and no target-specific lights provider. Exact LCD backlight sysfs path, maximum brightness, brightness mapping and any physical LED devices/triggers are also unverified. No goldfish module, guessed sysfs mapping, service rc, VINTF declaration, ueventd permission or SELinux rule was activated or invented.
 
 Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 Lights HAL interface-selection research boundary; target implementation and runtime validation remain blocked on exact stock sysfs/module evidence.
+
+
+## Android 10 Bluetooth and Wi-Fi compatibility check (2026-12-22)
+
+Reviewed the Android 10 AOSP interface architecture and retained SM-T536 evidence.
+
+Bluetooth: the Android 10 HCI HAL boundary is HIDL `android.hardware.bluetooth@1.0`; HIDL 1.1 is available as an extension. The target Bluetooth controller, transport, firmware/NVM files, power/reset sequence, address source and vendor HAL/dependencies are not proven by the current AVG5 evidence. In particular, do not infer the Bluetooth controller from the `qca_cld_wlan` WLAN driver.
+
+Wi-Fi: Android 10 uses HIDL Vendor Wi-Fi, Supplicant and Hostapd surfaces. The Vendor HAL is optional for ordinary STA/SoftAP; AOSP supports a legacy HAL shim. The retained kernel evidence identifies `qca_cld_wlan`, but exact userspace HAL, firmware/configuration, regulatory data, module parameters and runtime capabilities remain unverified. AOSP Qualcomm device examples are architecture references only and are not valid T536 firmware/HAL donors.
+
+No Bluetooth/Wi-Fi service, firmware copy, init sequence, VINTF declaration, ueventd permission or SELinux policy was enabled or invented. This closes only the interface compatibility research boundary; implementation and runtime validation remain blocked on complete exact AVG5 payload and hardware-specific evidence.
+
+AOSP references: https://source.android.com/docs/core/connect/wifi-hal ; https://source.android.com/docs/core/connect/bluetooth ; https://android.googlesource.com/device/google/marlin/+/refs/heads/android10-mainline-networking-release/device-common.mk .
