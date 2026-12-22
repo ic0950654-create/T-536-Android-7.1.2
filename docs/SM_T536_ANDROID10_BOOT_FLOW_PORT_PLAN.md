@@ -977,3 +977,15 @@ The initial dry-run note above described the stock/recomputed image-ID mismatch 
 - This is expected for the documented regeneration output and is not evidence of a different Samsung hash algorithm.
 
 The dry-run validator has been corrected to report both values separately: it first verifies that the original stock DTBH reproduces the stored stock ID, then prints the hypothetical ID for the regenerated DTBH. This still does not prove that S-Boot accepts a repacked image or that a replacement DTBH with different offsets is safe at runtime. No image was written or signed.
+
+
+## Final CI confirmation of the image-ID cross-check — 2026-12-22
+
+The dry-run validator initially encoded the absent second-stage marker incorrectly as the four literal characters `\\x00` repeated, rather than four zero bytes. This was corrected to `bytes(4)`. The corrected workflow run `50987941669` passed all steps and now reports:
+
+- Recomputed ID using the original AVG5 DTBH: `126e75e00103c0decd7b3c6835b3e0e38f57f35c`.
+- Stored AVG5 header ID: `126e75e00103c0decd7b3c6835b3e0e38f57f35c`.
+- Original-ID recipe match: **yes**.
+- Hypothetical ID using the regenerated DTBH: `e97357da0499192ccc3e46eb5bf961da1784ab27`.
+
+This supersedes the earlier dry-run outputs `f214...` and `191b...`, which came from the validator's incorrect absent-second marker. The corrected result confirms the image-ID formula against the stock image. The regenerated DTBH still has different offset/table bytes, so its hypothetical ID is expected to differ. The new ID is a calculation only; it has not been written to a boot image, and bootloader/signature acceptance remains unknown.
