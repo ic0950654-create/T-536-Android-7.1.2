@@ -161,3 +161,12 @@ AOSP Android 10 documentation was checked against the exact legacy configuration
 - AOSP documents a default HIDL Core Audio HAL wrapper around legacy shared-library HALs. This means legacy module format alone does not disqualify the stock Samsung HAL, but the exact module ABI, symbol/dependency compatibility, effects configuration, service registration and runtime remain unproven.
 
 Updated the vendor/HAL cross-check and master investigation matrix. This closes the Android 10 policy-format question only; audio configuration and runtime remain blocked on the exact stock XML/binary contents and later controlled validation.
+
+
+## Android 10 sensors HAL compatibility check (2026-12-22)
+
+AOSP Sensors HAL documentation was checked against the retained AVG5 module inventory. Android 10 supports Sensors HAL 2.0 for new and upgraded devices, but HAL 2.0 is not backward-compatible with 1.0 and requires an FMQ-based `ISensors` implementation. AOSP also documents HIDL passthrough wrapping for legacy HALs on upgraded devices.
+
+For this pre-Treble SM-T536, the safe first candidate is to retain `sensors.universal7870.so` and investigate the HIDL 1.0 passthrough wrapper, rather than relabeling the binary as HAL 2.0. The exact module bytes/exported symbols, sensor list/handles, calibration and runtime behavior are not present in the retained artifact, so wrapper compatibility is not yet proven. The exact K2HH accelerometer path remains the only established sensor hardware path; no additional sensor types are inferred.
+
+Updated the vendor/HAL cross-check and master investigation matrix. This closes the Android 10 sensor HAL version-selection research boundary only; implementation and device validation remain open.
