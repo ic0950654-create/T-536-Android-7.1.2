@@ -30,6 +30,15 @@ Not safe to finalize:
 
 **Decision:** keep all templates as templates. Do not create active BoardConfig/product files with guessed values. See `docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_CROSSCHECK.md` for the new reference-only findings.
 
+Fresh exact AVG5 ELF artifact re-analysis:
+- Re-opened retained artifact `17438534170` (no new firmware download or device access).
+- Parsed 543 candidate ELF/module records: 541 ELF32 ARM, 2 ELF64 AArch64.
+- The two 64-bit objects are the QCA CLD kernel module and `lib64/libSecMMCodec.so`; a 32-bit same-SONAME `lib/libSecMMCodec.so` also exists.
+- This makes ARM32 primary the first Android 10 userspace test priority, but the ABI is not finalized until the 64-bit codec usage and complete linker/HAL closure are reviewed.
+- Seven DT_NEEDED basenames are absent from the retained SYSTEM path inventory; these are candidates only, not confirmed runtime failures.
+- Added reproducible summarizer `tools/summarize_avg5_elf_audit.py` and report `docs/SM_T536_ANDROID10_AVG5_ELF_AUDIT_SUMMARY.md`. The script was run locally against the retained artifact and reproduced 543 objects / 7 candidate missing dependency names.
+
+
 Additional driver/HAL cross-check completed:
 - The exact-codename LineageOS 22.1 tree has a 129-path proprietary extraction manifest (25 app/TEE, 3 binaries, 33 etc/config/firmware, 57 lib/module/OMX, 11 vendor paths). The repository README says the blobs themselves are excluded.
 - WLAN cross-check exposed an internal inconsistency in that newer tree: its manifest lists `qca_cld_wlan.ko`, while BoardConfig names `wlan.ko`; the init fragment comments out driver insertion. This cannot be used as a known-good WLAN recipe.
