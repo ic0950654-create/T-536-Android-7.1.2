@@ -29,14 +29,14 @@ def main() -> int:
         if not header:
             continue
         path = header.group(1)
-        elf_class = re.search(r"Class:\s+(ELF\\d+)", block)
+        elf_class = re.search(r"Class:\s+(ELF\d+)", block)
         machine = re.search(r"Machine:\s+(.+)", block)
         if not elf_class:
             continue
         cls = elf_class.group(1)
         arch = machine.group(1).strip() if machine else "unknown"
         arch_counts[(cls, arch)] += 1
-        needed = re.findall(r"Shared library: \\[(.*?)\\]", block)
+        needed = re.findall(r"Shared library: \[(.*?)\]", block)
         objects.append((path, cls, arch, needed))
         for library in needed:
             if library not in available:
@@ -101,7 +101,7 @@ def main() -> int:
         "- Do not treat this report as proof of Android 10 linker/VNDK/HAL runtime compatibility.",
         "",
     ]
-    args.output.write_text("\\n".join(lines))
+    args.output.write_text("\n".join(lines))
     print(f"Wrote {args.output}: {len(objects)} objects, {len(missing)} candidate missing dependencies.")
     return 0
 
