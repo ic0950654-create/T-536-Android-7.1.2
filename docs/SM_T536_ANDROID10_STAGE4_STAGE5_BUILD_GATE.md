@@ -490,3 +490,35 @@ A further public cross-device comparison found a documented and source-implement
 This is useful as a testable Samsung-family hypothesis, not as proof of SM-T536 / Exynos7870 S-BOOT behavior. The Starbite implementation is a host-side selector/merge implementation for a different SoC and board; it is not Samsung's T536 bootloader source. The exact AVG5 image establishes that the T536 DTBH entries carry four revision ranges, but no T536 S-Boot FDT capture, UART boot log, or source code currently establishes the runtime revision source, fallback policy, or selected entry. Do not choose a T536 DTB based on the Starbite policy alone.
 
 A same-SoC Exynos7870 J7xelte public bring-up report also shows a S-Boot boot path and a revision-specific DTBH metadata build, but it does not establish the T536 selection algorithm. No change to the target boot packaging or selector policy is authorized by these cross-device references.
+
+
+## Consolidated 2026-12-22 host-side research batch
+
+The following additional read-only work has now been completed and recorded:
+
+1. Exact AVG5 system-image ELF census: 543 records, 541 ELF32 ARM and two ELF64 AArch64 (the QCA CLD WLAN kernel module and `lib64/libSecMMCodec.so`). The audited hardware HALs are ELF32 ARM.
+2. Direct HAL dependency mapping was expanded for audio, graphics/HWC, Mali/ION, Bluetooth, GPS, sensors, power and secure-world HALs. Seven candidate unresolved dependency names were identified for exact path/symlink resolution.
+3. Critical HAL and WLAN module SHA-256 values and radio firmware/configuration candidate paths were recorded. Six `secure_storage/**/ss_id` files are explicitly excluded from extraction/copying.
+4. LineageOS 17.1 make logic was checked: `TARGET_ARCH := arm` is the direct 32-bit userspace path; `TARGET_2ND_ARCH` is optional; ARMv8-A AArch32/Cortex-A53 code generation is supported. The ARM64 kernel remains independently selected with `TARGET_KERNEL_ARCH := arm64`. Do not rely on `FORCE_32_BIT` because no direct consumer was found in the selected build/vendor source.
+5. The four Korean target DTS variants and GPIO includes were inspected. rev00, rev01, rev02 and rev03 use different revision selector ranges; rev01 and rev02 have material GPIO differences. Common DTSI clues include FTS touchscreen, K2HH accelerometer, 1280x800 DECON/DSIM display, WLAN_EN/host-wake and SM5703 power/battery nodes. The inherited J7 model label and SELinux-disabled bootarg are flagged; the included modem data must not enable cellular services on the Wi-Fi model without evidence.
+
+Detailed reports:
+- `docs/AVG5_ANDROID10_ELF_ABI_DEPENDENCY_AUDIT.md`
+- `docs/SM_T536_ANDROID10_HAL_ABI_MATRIX.md`
+- `docs/SM_T536_ANDROID10_DTS_BOARD_REVISION_AUDIT.md`
+
+### What this batch does not change
+
+These checks do not create the missing Android 10 source checkout, active device/product configuration, exact AVG5 proprietary vendor payload, exact AVG5 PIT, encryption implementation, or Android 10 runtime proof. The source DTS is not asserted to be byte-identical to the AVG5 DTB payloads. No boot image, recovery, ROM ZIP or installable package was built.
+
+## Updated truthful stage status after this batch
+
+| Stage | Status | Remaining decisive blockers |
+|---|---|---|
+| 1. Device/firmware research | 🟡 Further advanced | Exact AVG5 PIT binary/geometry, physical PCB revision and exact DTB/runtime selection |
+| 2. Android 10 device configuration | 🟡 Further advanced, still templates only | Sync/pin LOS17.1 source; run actual product config; build active device/product/init/fstab/VINTF/sepolicy |
+| 3. Kernel/hardware integration | 🟡 Static maps expanded; kernel-only build passes | Android10 kernel integration, module ABI, Wi-Fi firmware pairing, HAL/runtime, SELinux and encryption |
+| 4. Full Android 10 ROM build | 🔴 BLOCKED / NOT STARTED | Missing source checkout, active device tree, verified vendor payload, PIT and integration gates |
+| 5. ROM verification | 🔴 NOT STARTED | No ROM artifact exists |
+
+No device-side operation, ADB operation, flashing or partition modification was performed.
