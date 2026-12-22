@@ -86,6 +86,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Area | Finding | Status |
 |---|---|---|
 | LineageOS base | Official LineageOS/android lineage-17.1 manifest snapshot verified at c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56 (2026-04-08); manifest defaults still include moving refs (lineage-17.1/main/master), and no fully resolved revision lock exists | PARTIAL — manifest snapshot identified; resolved project SHAs/local target manifest remain open |
+| Target local-manifest repositories | Exact-device kernel pinned at 0b788fd1dbe22efd0e6b72cceae503dae53cc92b; discovered public T536 device tree and patch manifest are explicitly LOS 22.1 and excluded from LOS 17.1; no approved vendor repo or final local manifest | PARTIAL — kernel candidate pinned; Android 10 device/vendor projects remain unapproved |
 | Device tree scaffold | Six core templates exist (`AndroidProducts.mk`, `BoardConfig.mk`, `device.mk`, product makefile, fstab, init), plus proprietary-files inventory template, overlay README, SELinux README and device-tree README; exact stock ramdisk facts and product/BoardConfig evidence matrix are recorded | CLOSED (scaffold creation) |
 | Device/product configuration finalization | Templates intentionally remain inactive; no verified PIT, complete vendor set, final ABI/VINTF, first-stage mount or enforcing policy yet | BLOCKED — INPUT / IMPLEMENTATION |
 | Vendor tree | No complete generated vendor tree or final proprietary-files manifest | NOT STARTED |
