@@ -337,3 +337,14 @@ Target gaps remain: raw camera HAL binary and exports; module/device API version
 No camera provider service, product package, VINTF entry, init rule, XML, firmware, permissions or SELinux policy was created/activated. No build or device test occurred. Camera is low priority but retained in the system compatibility checklist. Result: interface research closed; target implementation/runtime remains blocked.
 
 References: AOSP Camera HAL architecture (https://source.android.com/docs/core/camera/camera3); AOSP Camera HAL version history (https://source.android.com/docs/core/camera/versioning).
+
+
+## Android 10 GNSS/location disposition — 2026-12-23
+
+The existing AVG5 location audit and master matrix were checked first. The static audit already records the FusedLocation service, Samsung SLocation metadata and legacy `gps.xml` references to Broadcom UART/GPIO/LBS (`/dev/ttySAC1`, Samsung GPS power sysfs). This is not proof that a GNSS receiver exists on the Wi-Fi-only SM-T536 board or that the paths are valid for its selected DTB. No repeat extraction was performed.
+
+Android 10's GNSS framework contract is HIDL `android.hardware.gnss@2.0` (with 1.1/1.0 inheritance); the AOSP Android 10 interface defines the callback/configuration/debug/measurement extensions. Fused network location is separate from satellite GNSS hardware. The target native GNSS module, raw API/dependencies, receiver/transport, firmware, power/permissions and runtime behavior remain unproven. Do not activate legacy Broadcom config or fabricate a provider without board proof.
+
+Because GPS is not a user requirement, GNSS is now explicitly optional/deferred, not a blocker for the Android 10 base OS. No service, VINTF, init, firmware, permission or SELinux changes were made; no device test occurred. Reopen only if GPS becomes required or exact board evidence demonstrates an essential dependency.
+
+References: Android 10 AOSP GNSS HIDL 2.0 interface (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-dev/gnss/2.0/IGnss.hal); AOSP HAL architecture (https://source.android.com/docs/core/architecture/hal).
