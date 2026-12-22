@@ -49,3 +49,18 @@ Host-side planning only. No tablet-side commands, unlock, recovery change, parti
 - LineageOS build guide (Ubuntu 20.04 LTS, 16 GB RAM and 200 GB storage guidance): https://lineage-wiki.mainlining.org/devices/G/build/
 - Project readiness tracker: docs/BUILD_READINESS.md
 - Project master closure matrix: docs/SM_T536_ANDROID10_MASTER_INVESTIGATION_CLOSURE.md
+
+
+## Manifest-level JDK confirmation — 2026-12-22
+
+The pinned LineageOS 17.1 root manifest at `c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56` explicitly includes both:
+- `prebuilts/jdk/jdk8` → `platform/prebuilts/jdk/jdk8`
+- `prebuilts/jdk/jdk9` → `platform/prebuilts/jdk/jdk9`
+
+This confirms that JDK 9 is an explicit source project in the manifest snapshot, rather than a host package assumption. It does not identify the exact JDK binary revision until the complete project checkout is resolved and recorded in a revision-pinned manifest.
+
+### Research closure
+
+The source-backed host baseline is now sufficiently identified for planning: x86_64 Linux, isolated Ubuntu 20.04-compatible userspace, 16 GB RAM / 200 GB disk planning floor, JDK 9 from the manifest's prebuilts project, and Python 3. Exact image digest, OS package snapshot, repo launcher revision, host resource allocation and actual provisioning are **environment implementation/provisioning tasks**, not missing generic research.
+
+Status: **CLOSED (baseline research) / NOT STARTED (reproducible environment provisioning).**
