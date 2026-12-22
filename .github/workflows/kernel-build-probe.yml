@@ -42,6 +42,7 @@ jobs:
         run: |
           git clone --depth=1 --branch lineage-19.1 \
             https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9.git toolchain
+          test "$(git -C toolchain rev-parse HEAD)" = "5e030eafe024784a73cdf47e6936ac0dbfc763dc"
           test -x toolchain/bin/aarch64-linux-android-gcc
           toolchain/bin/aarch64-linux-android-gcc --version
 
@@ -74,13 +75,29 @@ jobs:
           make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" -j2 Image.gz 2>&1 | tee kernel-build.log
           test -s out/arch/arm64/boot/Image.gz
 
+      - name: Build exact SM-T536 board-revision DTBs
+        run: |
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-"
+          mkdir -p out/arch/arm64/boot/dts
+          make -C kernel O="$GITHUB_WORKSPACE/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" -j2 \
+            exynos7870-matisse10wifi_kor_open_00.dtb \
+            exynos7870-matisse10wifi_kor_open_01.dtb \
+            exynos7870-matisse10wifi_kor_open_02.dtb \
+            exynos7870-matisse10wifi_kor_open_03.dtb 2>&1 | tee dtb-build.log
+          for rev in 00 01 02 03; do
+            test -s "out/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_${rev}.dtb"
+          done
+          sha256sum out/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_*.dtb
+
       - name: Record build outputs
         if: always()
         run: |
           {
             echo "kernel_source_commit=$(git -C kernel rev-parse HEAD 2>/dev/null || echo unavailable)"
             echo "defconfig=matisse10wifi_00_defconfig"
-            echo "target=Image.gz"
+            echo "target=Image.gz + four exact-device board-revision DTBs"
             if test -s out/.config; then
               cp out/.config kernel-config.txt
               echo "generated_config=kernel-config.txt"
@@ -94,6 +111,7 @@ jobs:
             else
               echo "Image.gz not produced"
             fi
+            find out/arch/arm64/boot/dts -maxdepth 1 -type f -name 'exynos7870-matisse10wifi_kor_open_*.dtb' -print0 | sort -z | xargs -0 -r sha256sum
           } | tee kernel-build-summary.txt
 
       - name: Upload kernel build logs and summary
@@ -103,9 +121,11 @@ jobs:
           name: sm-t536-kernel-build-probe
           path: |
             kernel-build.log
+            dtb-build.log
             kernel-build-summary.txt
             kernel-config.txt
             out/.config
             out/arch/arm64/boot/Image.gz
+            out/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_*.dtb
           if-no-files-found: warn
           retention-days: 14
