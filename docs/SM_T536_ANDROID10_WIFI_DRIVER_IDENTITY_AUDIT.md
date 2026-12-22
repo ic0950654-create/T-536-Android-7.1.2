@@ -115,3 +115,17 @@ Pinned kernel source: `moooonje/matisse10wifikx_kernel` at `0b788fd1dbe22efd0e6b
 - This is source/DTS evidence, not proof which DTB is present on a particular tablet or which board revision is physically fitted. Do not pick rev00–rev03 based on this shared WLAN node; other board properties and actual DTB provenance still govern revision selection.
 - It does not resolve the major WLAN blocker: the pinned kernel source has CNSS transport but not the proprietary QCA CLD driver source. Exact AVG5 `qca_cld_wlan.ko` vermagic/symbol compatibility, firmware/NVRAM requests, and Android 10 Wi-Fi HAL/supplicant integration remain open.
 - No DTS, defconfig, kernel source, product config, module or firmware was modified; no build or device operation occurred.
+
+
+## AVG5 stock WLAN module and SDIO alias cross-check — 2026-12-22
+
+Audit source: successful exact AVG5 system-image workflow run `51027269111`, artifact `17533776735` (SHA-256 `3edda37385934edc312121e857682e47ac9f3882a1b461a106b5fd7197b6820f`). The inspected system image hash is recorded in the audit artifact.
+
+- The AVG5 system inventory contains `lib/modules/qca_cld/qca_cld_wlan.ko`, SHA-256 `894111f805fbefbe3e231da676eed7652cdb9810a2f192ecbd6fca131c186a02`.
+- ELF metadata identifies it as ELF64 AArch64 relocatable kernel module, with vermagic `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`, and `depends: cnss_sdio`.
+- Its SDIO modalias table explicitly includes `sdio:c*v0271d0701*` (and neighboring 0271:070x IDs). This directly matches the previously recorded SDIO ID `0271:0701` and strongly supports the Qualcomm CLD WLAN driver identity. It resolves the earlier apparent `ar6k_wlan` name conflict at the ID-table level: the ID is explicitly claimed by the stock QCA CLD module. The old name alone should not be treated as proof of an ath6kl driver.
+- The module contains firmware/board-data request strings including `bdwlan.bin`, `bdwlan11.bin`, `bdwlan13.bin`, `bdwlan20.bin`, and `bdwlan30.bin`; it also logs loading firmware, board data and epping firmware. This is not a complete mapping of runtime firmware filenames or the selected hardware revision.
+- The AVG5 system image also contains candidate WLAN support files: `etc/firmware/bdwlan30.bin`, `bdwlan32.bin`, `qwlan30.bin`, `qwlan30_ibss.bin`, `otp30.bin`, several TLV rampatch/NVM/UTF files, `etc/firmware/wlan/WCNSS_cfg.dat`, and `etc/firmware/wlan/qcom_cfg.ini`. Presence alone does not prove which exact files the target module requests or whether their format matches the selected board/firmware.
+- The system partition inventory lists only the QCA CLD module at `lib/modules/qca_cld/qca_cld_wlan.ko`; the required `cnss_sdio` dependency is not listed in that system inventory. Since the audit did not enumerate every boot/vendor partition, this is a scoped absence only, not proof that the dependency is missing from the full stock firmware.
+- The module is AArch64 and carries a specific 3.18.14-11698733 vermagic. Do not substitute it into a different kernel or assume the pinned kernel compile probe proves module ABI/symbol-version compatibility. Need exact kernel release/config/symvers and module signature/loading policy alignment before any activation.
+- Android 10 Wi-Fi HAL/supplicant service integration and firmware/board-data selection remain open. No stock module or firmware was copied into the project, no device config changed, and no build/runtime test occurred.
