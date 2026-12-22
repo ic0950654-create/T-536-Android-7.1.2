@@ -1,0 +1,146 @@
+# SM-T536 Android 10 — Master Investigation Closure Matrix
+
+Date: 2026-12-22
+Active target: Samsung SM-T536 / `matisse10wifikx` / Exynos7870, direct Android 10 / LineageOS 17.1 candidate.
+Purpose: single source of truth for investigation status. Do not repeat a closed research item unless new evidence, source revision, or hardware evidence appears.
+
+## Status definitions
+
+- **CLOSED (research):** available static/public evidence has been checked and recorded. This does not mean the implementation works at runtime.
+- **PARTIAL:** some exact evidence exists, but a named proof item remains.
+- **BLOCKED — INPUT:** cannot be resolved from retained evidence; requires a specific external binary/document or trusted source.
+- **BLOCKED — DEVICE TEST:** requires controlled runtime validation. No test is authorized by this research plan.
+- **NOT STARTED:** actual implementation/build has not been performed.
+- **NOT APPLICABLE:** no corresponding hardware/feature is established for this Wi-Fi-only model.
+
+A closed item must not be re-investigated just to produce another report. Re-open only if new evidence directly changes its conclusion.
+
+## A. Device identity and baseline
+
+| Area | Finding | Status |
+|---|---|---|
+| Model/codename/SoC | SM-T536, `matisse10wifikx`, Exynos7870 | CLOSED (research) |
+| Stock baseline | KOO, T536KXU1AVG5 / T536KOO1AVG5, Android 6.0.1 | CLOSED (research) |
+| Userspace ABI | Stock is 32-bit ARM / zygote32; ELF32 ARM vendor modules observed | PARTIAL — complete runtime linker closure and final Android 10 ABI choice remain |
+| Target release | Direct Android 10 / LineageOS 17.1 candidate; Android 7/8/9 intermediate ports are not prerequisites | CLOSED (decision) |
+| Community ROM availability | No verified prebuilt ROM for Korean Exynos SM-T536 in reviewed sources; never substitute Snapdragon/global-model builds | CLOSED (reviewed sources only) |
+
+## B. Board revision, device tree, and hardware
+
+| Area | Finding | Status |
+|---|---|---|
+| DTB revisions | AVG5 boot contains four bounded DTBs for rev00–rev03; DTBH v2 records/ranges/offsets decoded | CLOSED (static decode) |
+| Current DTB report | Previously read selected-DTB property reports rev03; this is not independent PCB measurement | PARTIAL |
+| Working board candidate | rev03 is preferred for further source work; physical PCB identity and bootloader selection behavior are not independently proven | BLOCKED — INPUT/DEVICE TEST |
+| Rev03 node comparison | Focused 589-node / 4,044-property FDT inspection matched root identity and key touch, SM5703, fuel gauge, accelerometer nodes | PARTIAL — exhaustive semantic comparison not completed |
+| DTS anomaly | Stock/source contain plural `samsung,pins-function` at accelerometer pinctrl while inspected driver reads singular `samsung,pin-function`; stock behavior unresolved | BLOCKED — INPUT |
+| Touchscreen | rev03 uses STM FTS at I2C 0x49; driver source exists; required regulator binding mismatch (`stm,regulator_dvdd`, `stm,regulator_avdd` vs node's `stm,regulator_en`) is unresolved | BLOCKED — INPUT |
+| Display/panel | DECON/DSIM, 1280x800, panel `ili101al06`, TC358764 recorded in device source; runtime modeset/panel sequencing not proven | PARTIAL / DEVICE TEST |
+| GPIO variants | Four Korean board DTS variants contain material GPIO/pinctrl differences; preserve variants until revision is independently confirmed | CLOSED (comparison); hardware selection blocked |
+| Accelerometer | K2HH at I2C 0x1d and driver binding/property names checked | PARTIAL — calibration/orientation/runtime input mapping unknown |
+| Camera | SR544/SR259 camera nodes/drivers exist; user priority is low, but dependencies must not be removed before closure | PARTIAL |
+| USB | Kernel config/source indicates Samsung Android USB gadget/MTP support; host/device mode, charging/data behavior not validated | PARTIAL |
+| Storage | eMMC, EXT4, microSD-related kernel support indicated; actual card, mount, fsck and encryption behavior not validated | PARTIAL |
+| GPS/RIL | Model is Wi-Fi-only; cellular RIL/modem path is not a product requirement unless exact hardware evidence contradicts this | NOT APPLICABLE (cellular RIL) |
+| Bluetooth | QCA9377/transport candidate evidence exists but HCI transport, firmware request names, config and runtime path remain unresolved | BLOCKED — INPUT |
+| Wi-Fi | Stock ramdisk loads `cnss_sdio.ko`; source contains CNSS SDIO; QCA CLD userspace/module/firmware/NVRAM identity and ABI closure remain incomplete | BLOCKED — INPUT |
+
+## C. Kernel and boot chain
+
+| Area | Finding | Status |
+|---|---|---|
+| Kernel source | Pinned exact-device Linux 3.18.14 source commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` | CLOSED (source identity) |
+| Kernel baseline build | Kernel-only CI produced Image.gz; separate cgroup probe enabled CPUSETS, MEMCG, BLK_CGROUP and compiled | CLOSED (kernel-only build) |
+| Android 10 kernel integration | Kernel-only build is not Android 10 boot integration; binder/cgroups, init, modules and ABI still require integration validation | NOT STARTED |
+| Kernel module | CNSS SDIO is modular and stock ramdisk contains matching-name module; exact module vermagic/source/firmware compatibility is not fully proven | PARTIAL |
+| WLAN transplant warning | A different Exynos7870 device's newer kernel/driver is not a drop-in replacement for this 3.18.14 vendor kernel | CLOSED (do not transplant) |
+| Thermal kernel | Exynos TMU, thermal framework, CPU/GPU cooling, Samsung battery, SM5703 fuel gauge/charger options and source are present | CLOSED (static source) |
+| Thermal runtime | Zone enumeration, actual readings, trip/cooling mapping and control behavior unknown | BLOCKED — DEVICE TEST |
+| Battery/charger | SM5703 fuel-gauge/charger drivers and battery-temperature protection are present in source | CLOSED (static source) |
+| Battery Health HAL | Android 10 Health service/adapter and exact power_supply sysfs semantics not established | NOT STARTED / DEVICE TEST |
+| Boot image | AVG5 legacy header, 2048-byte page, kernel/ramdisk split, gzip ramdisk, DTBH v2 and trailing Samsung footer analyzed | CLOSED (static analysis) |
+| Boot packaging | Samsung bootloader acceptance of a newly packed image, signature/footer requirements and final DTBH packager behavior unproven | BLOCKED — DEVICE TEST |
+| Kernel command line | Stock includes `androidboot.selinux=disabled`; Android 10 target must use enforcing policy and not blindly reuse this flag | CLOSED (finding); implementation not started |
+| S-Boot | DTBH record selection algorithm and image acceptance not independently validated | BLOCKED — DEVICE TEST |
+
+Important upstream context: Android 10 uses system-as-root with a first-stage ramdisk and first-stage init mounts. The existing legacy boot image layout cannot simply be repacked using guessed flags. The exact partition and boot strategy must be decided from real partition geometry and bootloader behavior.
+
+## D. Stock firmware, partitions, and vendor data
+
+| Area | Finding | Status |
+|---|---|---|
+| AVG5 AP | Exact KOO AP downloaded and MD5 verification completed in prior CI; boot.img extracted and SHA-256 recorded | CLOSED (provenance record) |
+| Preserved boot artifact | Compact boot/kernel/ramdisk artifact inspected; system audit artifact contains metadata/inventory rather than all proprietary ELF payloads | CLOSED (artifact scope) |
+| PIT | Exact AVG5 PIT binary not retained/parsed; APD1 filename lead is not proof of AVG5 layout | BLOCKED — INPUT |
+| Partition geometry | Names/mounts/filesystems partly known from stock fstab; exact offsets, block counts and capacities unknown | BLOCKED — INPUT |
+| Restore package | Complete trusted AP/BL/CSC/PIT restore set is not assembled and verified as a permanent package | BLOCKED — INPUT |
+| Proprietary blobs | Path/hash/ELF inventory exists; actual approved complete blob set and reproducible extraction manifest are incomplete | BLOCKED — INPUT |
+| ELF dependencies | Seven dependency names remain candidates pending exact partition/path/symlink closure; not confirmed loader failures | BLOCKED — INPUT |
+| Security/provisioning blobs | Gatekeeper/Keystore/Trustonic/MobiCore and secure-storage payloads are quarantined; do not copy into provisional vendor tree | CLOSED (scope restriction) |
+| Audio XML/config | Audio policy, mixer paths, effects and calibration payload contents are not fully retained/verified | BLOCKED — INPUT |
+| Wi-Fi firmware/config | Exact firmware/NVRAM and QCA CLD dependency set not fully available | BLOCKED — INPUT |
+| Bluetooth firmware/config | Exact HCI transport and firmware request map not available | BLOCKED — INPUT |
+
+## E. Android 10 framework integration
+
+| Area | Finding | Status |
+|---|---|---|
+| LineageOS base | LOS 17.1 is a candidate; exact source manifest/revision and reproducible full sync are not pinned | PARTIAL |
+| Device tree | Only non-buildable templates exist; no active product/BoardConfig/device makefiles | NOT STARTED |
+| Vendor tree | No complete generated vendor tree or final proprietary-files manifest | NOT STARTED |
+| ABI/VNDK | 32-bit vendor blobs and framework/vendor boundary require exact dependency and VNDK compatibility review | BLOCKED — INPUT |
+| VINTF | HAL interface matrix and generic wrapper patterns reviewed; final manifest/matrix and compatibility checks not authored/run | NOT STARTED |
+| Init | APF4 reference init imports/services classified; APF4 is not AVG5. No Android 10 init graph is activated | PARTIAL |
+| First-stage mount | Android 10 first-stage init, system-as-root, vendor fstab and mount ordering require exact partition map and boot strategy | BLOCKED — INPUT |
+| SELinux | Stock bootargs disable SELinux; Android 10 policy must be enforcing. No complete target policy or neverallow validation exists | NOT STARTED |
+| Encryption | Stock `encryptable=footer` is not accepted as Android 10 FBE design; kernel crypto, metadata, vold and recovery behavior unproven | BLOCKED — INPUT/DEVICE TEST |
+| Graphics | Gralloc module API 0.2 and HWC1 family evidence confirmed; complete device API version, allocator/gralloc behavior, EGL/GLES/ION closure and composition runtime remain incomplete | PARTIAL |
+| Audio | Legacy audio wrapper source mapped; exact module/device API, function pointers, XML/effects and audio routing remain incomplete | BLOCKED — INPUT |
+| Sensors | Android 10 wrapper requires legacy sensor API >=1.3; exact target module/device version remains unknown | BLOCKED — INPUT |
+| Power | `power.exynos5.so` exists; exact API/version and hint behavior unknown | BLOCKED — INPUT |
+| Thermal HAL | Kernel TMU path exists; Android 10 Thermal HAL 2.0 provider and runtime sensor/cooling mapping not implemented | NOT STARTED |
+| Health HAL | Kernel battery/charger path exists; Android 10 Health HAL 2.x provider and sysfs mapping not implemented | NOT STARTED |
+| Lights | No target-specific lights module identified; emulator-named goldfish module must not be treated as tablet support | BLOCKED — INPUT / implementation needed |
+| Vibrator | Generic default module exists but target actuator behavior is not established | PARTIAL |
+| GNSS | Legacy GNSS wrapper contract mapped; target module API/dependency closure not confirmed; cellular GNSS is not a Wi-Fi tablet requirement unless evidence shows otherwise | PARTIAL / likely N/A |
+| Bluetooth HAL | HIDL wrapper source mapped; controller transport/firmware and permissions unresolved | BLOCKED — INPUT |
+| Camera HAL | Provider wrapper path mapped; provider-compatible module and dependencies unresolved; low priority but preserve inventory | PARTIAL |
+| Memtrack | Candidate `memtrack.exynos5.so` exists; exact API/runtime memory accounting unknown | BLOCKED — INPUT |
+| Media codecs | Full codec OMX/C2 library, XML, firmware and dependency closure not confirmed | BLOCKED — INPUT |
+| DRM/Widevine | No verified target Android 10 DRM provisioning/compatibility evidence; do not claim protected streaming support | BLOCKED — INPUT |
+| NFC | No target NFC hardware/provider identified in reviewed inventory | NOT APPLICABLE unless new evidence |
+| Telephony | Wi-Fi-only model; no cellular stack required | NOT APPLICABLE |
+
+## F. Build, validation, and release
+
+| Area | Finding | Status |
+|---|---|---|
+| Build gate workflow | CI prerequisite gate exists and intentionally stops when active config/vendor prerequisites are missing | CLOSED (gate behavior) |
+| Full Android source sync | Not completed with a pinned manifest/revision | NOT STARTED |
+| Device/product build | No active configuration; no full ROM build | NOT STARTED |
+| Kernel+DTB integration build | Kernel-only Image.gz exists; no final DTBH-aware boot output | NOT STARTED |
+| Recovery | No Android 10 recovery image built; stock restore recovery package not fully verified | NOT STARTED / BLOCKED |
+| OTA/package | No flashable ROM ZIP, payload metadata or update package | NOT STARTED |
+| Static artifact validation | No final images exist to validate | NOT STARTED |
+| Runtime test plan | Must remain deferred until a trusted full stock restore set, partition geometry and safe recovery path are proven | BLOCKED |
+| Device test | No Android 10 image has been flashed or booted; no hardware functionality claim is permitted | NOT STARTED |
+
+## G. Exact remaining inputs and what each would unlock
+
+1. **Exact AVG5 PIT / partition map:** trusted PIT binary extracted read-only from the exact KOO AVG5 package, or authoritative Samsung service partition documentation. Unlocks exact partition sizes/offsets, safe image-size limits, first-stage mount design and restore planning.
+2. **Complete exact AVG5 system/vendor payload:** a legally obtained, verified read-only stock system/vendor image or expanded audit artifact with raw target ELF files and all XML/config/firmware assets. Unlocks exact HAL API/device versions, complete ELF dependency closure, audio configuration, Wi-Fi/Bluetooth firmware mapping and reproducible vendor extraction.
+3. **Physical board evidence:** service/PCB revision evidence or controlled inspection by a qualified technician. Unlocks final DTB revision selection; current selected-DTB property only says what the running DTB reports.
+4. **Controlled hardware test (not authorized in this research stage):** thermal-zone and power_supply behavior, panel/touch input, Wi-Fi/BT, audio, USB, sensors, charging, suspend/resume, recovery and bootloader acceptance.
+5. **Pinned Android 10 source manifest and host build environment:** unlocks actual device tree/vendor implementation and reproducible full ROM build after items 1–3 are resolved.
+
+Do not ask the user to upload a 1.4 GB firmware archive unless a specific missing binary cannot be recovered from an existing artifact/source and is genuinely needed. Prefer the smallest targeted evidence (PIT or selected HAL ELF/config files) and explain why.
+
+## H. No-repeat policy and final gate
+
+- Do not repeat completed static investigations in sections A–C or the completed wrapper/source audits in section E.
+- When an item is **BLOCKED — INPUT**, record the exact missing input and move on; do not keep searching the same public sources without a new lead.
+- When an item is **BLOCKED — DEVICE TEST**, do not pretend more static research can close it.
+- Re-open an item only if a new binary, source commit, hardware observation, or authoritative document becomes available.
+- The project is **not build-ready and not flashable** until all hard gates are passed.
+- No tablet-side commands, unlocks, wipes, repartitioning, recovery changes or flashing are part of this research plan.
+- Never disable SELinux, thermal protections, battery safeguards, or required hardware drivers to force a boot.
