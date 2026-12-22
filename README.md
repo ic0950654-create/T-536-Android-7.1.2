@@ -27,7 +27,8 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [ ] Resolve WLAN runtime module/firmware pairing and Bluetooth HCI/firmware mapping
 - [ ] Resolve audio policy/mixer/effects, sensors API version, lights, thermal/health providers and remaining HAL ABI gates
 - [ ] Resolve physical board revision/DTB selection and the stock touchscreen/pinctrl binding anomalies
-- [x] Create Android 10 device-tree research scaffold and core templates (BoardConfig/product/device/fstab/init/proprietary inventory/overlay/SELinux notes)\n- [ ] Finalize and activate build configuration only after partition, vendor, ABI, boot and SELinux gates pass
+- [x] Create Android 10 device-tree research scaffold and core templates (BoardConfig/product/device/fstab/init/proprietary inventory/overlay/SELinux notes)
+- [ ] Finalize and activate build configuration only after partition, vendor, ABI, boot and SELinux gates pass
 - [ ] Integrate Android 10 first-stage init/system-as-root, fstab, init services and enforcing SELinux
 - [ ] Sync/pin Android 10 source and run a reproducible full ROM build
 - [ ] Validate ROM/boot artifacts and preserve a complete verified stock restore route before any device testing
