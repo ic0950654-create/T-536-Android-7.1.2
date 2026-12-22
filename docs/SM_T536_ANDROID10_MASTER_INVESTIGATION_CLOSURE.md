@@ -99,7 +99,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Encryption | Stock `encryptable=footer` is not accepted as Android 10 FBE design; kernel crypto, metadata, vold and recovery behavior unproven | BLOCKED — INPUT/DEVICE TEST |
 | Graphics | Gralloc module API 0.2 confirmed; HWC1 family confirmed. A separate older summary says HWC1.5, but the retained exact API audit does not conclusively decode opened `hw_device_t.version`; treat exact HWC device version as unknown. EGL/GLES/ION closure and composition runtime remain incomplete | PARTIAL |
 | Audio | RT5659 is the best-supported machine-driver path; COD3026X is not the enabled machine-card path. All 19 direct ELF dependencies of the exact AVG5 primary HAL are present by basename. AOSP confirms Android 10 removed `audio_policy.conf` support, requiring XML policy migration; mixer XML contents, routes, effects, legacy-HAL ABI compatibility and runtime remain unverified | PARTIAL / BLOCKED — INPUT |
-| Sensors | Exact AVG5 `sensors.universal7870.so` ELF32 module confirmed; Android 10 wrapper API level and runtime sensor set remain unknown | PARTIAL — API/DEVICE TEST |
+| Sensors | Exact AVG5 `sensors.universal7870.so` ELF32 legacy module confirmed; Android 10 HIDL 1.0 passthrough is the first candidate for this upgraded pre-Treble device. HAL 2.0 is not a drop-in replacement and requires an FMQ-based `ISensors` implementation | PARTIAL — ABI/SENSOR LIST/DEVICE TEST |
 | Power | `power.exynos5.so` exists; exact API/version and hint behavior unknown | BLOCKED — INPUT |
 | Thermal HAL | Kernel TMU path exists; Android 10 Thermal HAL 2.0 provider and runtime sensor/cooling mapping not implemented | NOT STARTED |
 | Health HAL | Kernel battery/charger path exists; Android 10 Health HAL 2.x provider and sysfs mapping not implemented | NOT STARTED |
@@ -152,3 +152,6 @@ Do not ask the user to upload a 1.4 GB firmware archive unless a specific missin
 
 
 - Android 10 audio-policy compatibility was checked against AOSP documentation: legacy `audio_policy.conf` support and the `USE_XML_AUDIO_POLICY_CONF` flag were removed in Android 10. Do not copy the AVG5 CONF file as active configuration; migrate only from verified topology into XML and validate against the Android 10 schema. AOSP's default HIDL Core HAL wrapper can wrap legacy shared-library HALs, but this does not prove the specific Samsung audio HAL ABI/runtime compatibility.
+
+
+- Sensors HAL version boundary checked against AOSP Android 10 documentation: HAL 2.0 uses FMQs and is not backward-compatible with 1.0; legacy HIDL passthrough wrappers are documented for upgraded devices. Retain the stock legacy module as a candidate and validate its exact exported legacy symbols and sensor inventory before selecting a wrapper. This is not a runtime compatibility claim.
