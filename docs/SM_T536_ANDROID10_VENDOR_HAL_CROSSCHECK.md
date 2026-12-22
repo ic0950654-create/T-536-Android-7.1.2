@@ -69,6 +69,26 @@ firmware loader and exact firmware request names still need to be recovered
 from AVG5 init/vendor binary behavior. The power-control driver alone does
 not implement the Bluetooth HCI transport.
 
+## Exact AVG5 Bluetooth init behavior rechecked from preserved ramdisk
+
+The preserved boot artifact `17421315347` was downloaded again and the
+original CPIO ramdisk inspected. Exact stock init lines show:
+- `/dev/ttySAC0` is owned by `bluetooth:net_bt` with mode 0660.
+- Bluetooth address is read from `/efs/bluetooth/bt_addr`.
+- `/sys/class/rfkill/rfkill0/state` and `/sys/class/rfkill/rfkill0/device/extldo`
+  are exposed to the Bluetooth user.
+- `wc_transport.start_hci=true` starts `/system/bin/wcnss_filter`;
+  setting it false stops that service. The service runs as root with
+  `bluetooth qcom_diag` groups.
+
+Combined with the QCA6174 DTS node and the kernel rfkill/power driver, this
+confirms a Qualcomm-specific Bluetooth power/transport integration path.
+It explains why generic kernel `CONFIG_BT_HCIUART` being disabled does not
+by itself disprove a vendor userspace transport path. The exact firmware
+request filenames and the HCI attach sequence still need inspection of the
+matching AVG5 `wcnss_filter` and Bluetooth vendor binary behavior; do not
+copy the later ROM's settings unchanged.
+
 ## Important conclusions
 
 1. The later tree is not a drop-in port. It is LineageOS 22.1 and includes Android 15-era product, HIDL, first-stage fstab, security and recovery decisions.
