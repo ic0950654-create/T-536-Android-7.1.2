@@ -70,6 +70,32 @@ jobs:
             echo "mounted_read_only" > work/report/mount-status.txt
             sudo find work/mnt -maxdepth 2 -type f -name 'build.prop' -print -exec sudo sh -c 'echo "--- $1"; grep -E "^(ro.build.fingerprint|ro.build.version.release|ro.build.version.sdk|ro.product.cpu.abi|ro.product.cpu.abilist)=" "$1" || true' _ {} \; > work/report/build-properties.txt
             sudo find work/mnt -type f -printf '%P\n' | sort > work/report/all-system-files.txt
+            # Record every symlink, including dangling links, and inspect its target.
+            sudo find work/mnt -type l -printf '%P -> %l\n' | sort > work/report/all-system-symlinks.txt
+            : > work/report/resolved-system-symlinks.txt
+            : > work/report/candidate-dependency-symlink-matches.txt
+            while IFS= read -r link; do
+              rel="${link#work/mnt/}"
+              target="$(readlink "$link" 2>/dev/null || true)"
+              resolved="$(readlink -f "$link" 2>/dev/null || true)"
+              if [ -n "$resolved" ] && [[ "$resolved" == "$PWD/work/mnt/"* ]]; then
+                resolved_rel="${resolved#"$PWD/work/mnt/"}"
+                printf '%s -> %s [resolved: %s]\n' "$rel" "$target" "$resolved_rel" >> work/report/resolved-system-symlinks.txt
+              else
+                printf '%s -> %s [unresolved-or-outside-image]\n' "$rel" "$target" >> work/report/resolved-system-symlinks.txt
+              fi
+              link_base="$(basename "$rel")"
+              target_base="$(basename "$target")"
+              resolved_base="$(basename "$resolved" 2>/dev/null || true)"
+              case "$link_base $target_base $resolved_base" in
+                *libloc_core.so*|*libgps.utils.so*|*liblbs_core.so*|*libfrsdk.so*|*libGLESv3.so*|*libseckeyprov.so*|*libloc_api_v02.so*)
+                  printf '%s -> %s [resolved: %s]\n' "$rel" "$target" "${resolved:-UNRESOLVED}" >> work/report/candidate-dependency-symlink-matches.txt
+                  ;;
+              esac
+            done < <(sudo find work/mnt -type l -print)
+            sort -u -o work/report/candidate-dependency-symlink-matches.txt work/report/candidate-dependency-symlink-matches.txt
+            { printf 'symlink_count='; wc -l < work/report/all-system-symlinks.txt; printf 'candidate_match_count='; wc -l < work/report/candidate-dependency-symlink-matches.txt; } > work/report/symlink-audit-summary.txt
+
             sudo find work/mnt -type f | grep -Ei '(wifi|wlan|qca|bluetooth|/bt|wcnss|hci|rfkill|firmware|rampatch|nvm_tlv|bdwlan|qwlan|fts|touch|sm5703|sensor|camera|audio|mixer|gralloc|hwcomposer|libEGL|mali|gps|media|\.ko$|\.fw$|\.bin$|\.nv$|\.dat$|\.so$)' | sort > work/report/candidate-dependencies-paths.txt || true
             while IFS= read -r f; do
               [ -f "$f" ] || continue
