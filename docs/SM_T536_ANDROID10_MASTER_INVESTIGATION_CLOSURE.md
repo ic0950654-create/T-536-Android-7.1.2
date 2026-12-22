@@ -279,3 +279,10 @@ No new hardware test, ADB command, flash, wipe, repartition, proprietary blob co
 - Actions run `51068170807` for `.github/workflows/validate-device-scaffold.yml` completed successfully.
 - Verified: all seven inactive device-tree template files are present and non-empty; navigation overlay XML parses and asserts `config_showNavigationBar=true` and `config_navBarInteractionMode=0`; `tools/resolve-los17-manifest.sh` passes Bash syntax validation.
 - This is static scaffold validation only. No product templates were activated, no Android source sync or resolved manifest lock was produced, and no ROM build or device test occurred. The separate ROM preflight remains blocked on missing active product implementation and approved vendor payloads.
+
+
+## Thermal HAL / Health HAL Android 10 boundary — 2026-12-23
+
+- Thermal: Android 10 uses the HIDL Thermal HAL 2.0 contract for device thermal reporting. The target kernel TMU path exists, but a target-specific provider, verified thermal-zone mapping, units, thresholds, cooling-device mapping and runtime behavior do not. Thermal mitigation must remain enabled.
+- Health: evaluate the Android 10 Health HIDL 2.0 contract. The SM5703 battery/charger kernel path exists, but exact power_supply sysfs nodes, units, property mapping, charger detection and charger/recovery integration are not verified.
+- Neither HAL is implemented or enabled. No VINTF/init/SELinux/product configuration was added. Exact stock payload/sysfs evidence and controlled runtime tests remain blockers. No build, flash, ADB or device operation occurred.
