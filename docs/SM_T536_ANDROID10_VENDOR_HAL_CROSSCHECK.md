@@ -110,6 +110,18 @@ was updated to include mixer/WCNSS/HCI/rfkill paths and to collect module
 `depends`, `firmware`, `srcversion`, and targeted firmware strings on the
 next audit run. No new full firmware audit run has yet been verified.
 
+## Bluetooth AVG5 boot-path reconciliation
+
+A second pass over the preserved AVG5 ramdisk's complete init import audit found **no Bluetooth HCI attach, UART initialization, Bluetooth firmware loader, or Bluetooth service definition** among the retained 54 CPIO entries. The main device rc has no explicit Bluetooth actions in the line audit. This means the prior `/dev/ttySAC0`, `wcnss_filter` and rfkill clues are not enough to define a complete Android 10 Bluetooth bring-up path.
+
+The kernel evidence also has a naming inconsistency that must be preserved rather than guessed away:
+- DTS compatible: `qca,qca6174`.
+- Bluetooth power driver's OF match table: `qca,qca6174`.
+- Defconfig option: `CONFIG_BT_QCA9377=y`.
+- Kconfig help text describes this option as a QCA9377 RFKILL driver (for Exynos54xx), although the same source match table includes QCA6174.
+
+So the confirmed part is only the board power-control node and GPIO sequence. The HCI transport, firmware delivery, Android vendor library protocol and why the defconfig option is named QCA9377 remain open. Do not enable HCI UART merely because another Android version's device tree uses it.
+
 ## Important conclusions
 
 1. The later tree is not a drop-in port. It is LineageOS 22.1 and includes Android 15-era product, HIDL, first-stage fstab, security and recovery decisions.
