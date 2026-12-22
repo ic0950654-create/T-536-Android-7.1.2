@@ -1234,3 +1234,12 @@ activated, no tablet command was run, and no build/flash was performed.
 - Correction to earlier wording: Linux 3.18.14 is not automatically a blocker for Android 10 APEX. AOSP documents flattened APEX for legacy kernels; it avoids loop-device activation and is the Android build default unless the product inherits `updatable_apex.mk`.
 - Current device scaffold has no active product config, so exact LineageOS 17.1 inheritance is still unknown. Evaluate flattened APEX first; do not alter kernel config or APEX flags before confirming product inheritance.
 - No kernel/product changes or device actions were performed. Detailed evidence: `docs/SM_T536_ANDROID10_APEX_KERNEL_COMPATIBILITY.md`.
+
+
+## LineageOS 17.1 APEX product-inheritance audit — 2026-12-22
+
+- Reviewed the actual SM-T536 repository tree: product files remain inactive `.template` files; AndroidProducts registration is commented out and the lineage product template has no inheritance. No active target product graph exists.
+- LineageOS 17.1 reference review: the common tablet Wi-Fi-only config inherits common_full -> common_mobile -> common; this chain does not itself inherit `updatable_apex.mk` or `mainline_system.mk`.
+- The explicit updatable path is `mainline_system.mk` -> `updatable_apex.mk`, which sets `ro.apex.updatable=true` and `TARGET_FLATTEN_APEX := false` unless overridden. A separate `mainline_system_arm64` product in the generic product list does not imply the SM-T536 product uses it.
+- Flattened APEX remains the leading candidate for a conventional tablet product, but cannot be declared selected until the SM-T536 product is activated and its complete inheritance/build variables are resolved.
+- No product, kernel or device settings changed; no build or device operation performed. See `docs/SM_T536_ANDROID10_APEX_KERNEL_COMPATIBILITY.md`.
