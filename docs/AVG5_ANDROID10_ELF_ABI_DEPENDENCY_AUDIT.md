@@ -80,3 +80,31 @@ Interpretation:
 4. Complete target-specific Android 10 init/fstab, VINTF and enforcing SELinux design.
 5. Obtain the exact trusted AVG5 archive and verify its bytes; inspect PIT and partition geometry read-only.
 6. Only after those gates pass, attempt the full Android 10 ROM build and static artifact validation.
+
+
+## Critical exact-AVG5 blob hashes and radio-file inventory
+
+The existing system audit artifact also records these SHA-256 values. They identify the source files for a future local extraction comparison; they are not a licence to redistribute the binaries.
+
+| Exact AVG5 path | SHA-256 |
+|---|---|
+| `lib/hw/audio.primary.universal7870.so` | `556661600b9ac2dcf19820e3f22fd3f60df26625744cc6911b8fc1b01466924b` |
+| `lib/hw/bluetooth.default.so` | `a8e5362cdb137904fb931e9a6a92ede85441cf0a21873f15e35d2c4269b09d40` |
+| `lib/hw/gps.default.so` | `346472f6ea0118bb5f4eed243337003b49cf7bc19d436a73df02513474eea5b4` |
+| `lib/hw/gralloc.exynos5.so` | `f64c2eeb986a2b785ca5b28c243f8cf6558eef1e7b0fe9a3f9e9a44b7ea62999` |
+| `lib/hw/hwcomposer.exynos5.so` | `b0ae149c665ea4704664bad097d0c10c60e3846b1a194670e086875cb3381191` |
+| `lib/hw/sensors.universal7870.so` | `f65c5c534520cd49ef016f8a28013d0dd05f10eeb7eb9e1bfe31a660b6b617e0` |
+| `lib/modules/qca_cld/qca_cld_wlan.ko` | `894111f805fbefbe3e231da676eed7652cdb9810a2f192ecbd6fca131c186a02` |
+| `vendor/lib/egl/libGLES_mali.so` | `8e27c2290298640857b4ed72a8e85bf7b9a7b25a410e0c4cbea3a68422d3fceb` |
+
+The system image also contains the following radio-related candidate files:
+- `etc/firmware/bdwlan30.bin`, `bdwlan32.bin`
+- `etc/firmware/qwlan30.bin`, `qwlan30_ibss.bin`
+- `etc/firmware/wlan/WCNSS_cfg.dat`, `qcom_cfg.ini`
+- `etc/firmware/nvm_tlv*.bin`, `otp30.bin`, `utf*.bin`
+- `etc/firmware/rampatch_tlv*`
+- `lib/modules/qca_cld/qca_cld_wlan.ko`
+
+This inventory confirms that the AVG5 system image contains both a QCA CLD WLAN module and multiple Qualcomm radio firmware/configuration candidates. It does **not** establish which individual firmware file is requested by the module at runtime, whether every file belongs to Wi-Fi versus Bluetooth, or whether the stock CNSS boot-ramdisk module and the system QCA CLD module form a working pair on the candidate Android 10 kernel. Preserve the full set for offline dependency mapping; do not arbitrarily select or rename firmware.
+
+The candidate dependency inventory also includes six files under `etc/secure_storage/**/ss_id`. These are explicitly excluded from vendor extraction and redistribution. They are device/security provisioning state, not ordinary HAL libraries.
