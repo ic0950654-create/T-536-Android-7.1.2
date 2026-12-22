@@ -966,3 +966,14 @@ Observed dry-run values:
 The validator calculated a hypothetical legacy mkbootimg-style SHA-1 image ID of `191b25dbc232ba51e090dba0055bb23f1a41c7c9`, while the stock header stores `126e75e00103c0decd7b3c6835b3e0e38f57f35c`. The recipe therefore does **not** reproduce the stock ID. This is an unresolved difference: the stock image may use a Samsung-specific ID recipe or other covered data, but the present evidence does not identify the reason. Do not overwrite the stock ID or claim the reference wrapper's recomputation is correct for AVG5 until the discrepancy is explained.
 
 The successful CI result means only that the dry-run parser, section arithmetic, DTBH-size check and suffix-preservation checks passed. It does not validate a repacked image, image-ID semantics, Samsung signature, or S-Boot acceptance. No boot image was generated or modified.
+
+
+## Correction: AVG5 image-ID calculation cross-check — 2026-12-22
+
+The initial dry-run note above described the stock/recomputed image-ID mismatch without separating the original DTBH from the regenerated DTBH. A follow-up local calculation resolved that ambiguity:
+
+- Recomputing the legacy mkbootimg SHA-1 over the original stock kernel, ramdisk, absent second-stage marker, and **original stock DTBH** exactly matches the stored stock header ID: `126e75e00103c0decd7b3c6835b3e0e38f57f35c`.
+- Recomputing with the regenerated DTBH produces a different hypothetical ID because the generator preserves all four selectors and FDT payloads but may assign different payload offsets/table bytes. The DTBH byte sequence itself therefore differs from stock.
+- This is expected for the documented regeneration output and is not evidence of a different Samsung hash algorithm.
+
+The dry-run validator has been corrected to report both values separately: it first verifies that the original stock DTBH reproduces the stored stock ID, then prints the hypothetical ID for the regenerated DTBH. This still does not prove that S-Boot accepts a repacked image or that a replacement DTBH with different offsets is safe at runtime. No image was written or signed.
