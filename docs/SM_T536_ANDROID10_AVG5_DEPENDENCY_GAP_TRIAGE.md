@@ -180,3 +180,28 @@ The same inventory confirms these location-related system paths: `priv-app/Fused
 - Inspect the Android 10 `android.hardware.gnss@2.0-service` implementation and its actual legacy adapter path. Do not assume the generic service package automatically loads a legacy `gps.default.so`.
 - Keep target manifest, product package list, init, SELinux and proprietary manifest unchanged until the service-to-driver bridge is proven.
 - No implementation, binary import, build, device, ADB, flash, wipe, partition or runtime test was performed. GNSS remains unported and unvalidated.
+## Legacy GPS HAL → GNSS HIDL bridge source review — 2026-12-22
+
+### Important implementation detail confirmed
+
+- AOSP's HIDL 1.0 default GNSS implementation is a legacy GPS HAL wrapper: its `HIDL_FETCH_IGnss` path calls `hw_get_module(GPS_HARDWARE_MODULE_ID, ...)`, opens the module, and obtains `gps_device_t::get_gps_interface`. This is the missing architectural bridge between Android's HIDL service and a conventional `gps.default.so` implementing the legacy `hardware/gps.h` ABI.
+- An independently published SM-T536/matisse10wifikx device tree packages `android.hardware.gnss@1.0-impl` and `android.hardware.gnss@1.0-service` together with the exact-device GPS config and a `gpsd_shim`. Its GNSS manifest entry is HIDL 1.0 `IGnss/default` over hwbinder. Its SELinux rules explicitly allow `hal_gnss_default` to connect to the `gpsd` domain over a Unix stream socket and write `gps_socket`; the gpsd policy labels the socket under `/dev/socket/gps`. This strongly supports the architecture `framework → HIDL 1.0 legacy wrapper → gps.default.so → gpsd socket/daemon` for this device lineage.
+- The exact-device `gpsd_shim` source is not the GNSS adapter: it defines inert SensorManager compatibility methods and maps `SSLv3_client_method()` to `TLS_client_method()`. The HIDL adapter is the separate AOSP `@1.0-impl` module. The reference device tree packages all three modules, but this inspection did not establish how/when the shim is dynamically loaded (for example, an ELF dependency or preload mechanism); do not assume it is active merely because it is in PRODUCT_PACKAGES.
+- The exact-device reference `gps.xml` repeats Broadcom GLGPS, `/dev/ttySAC1`, `/sys/class/sec/gps/GPS_PWR_EN/value`, and `/data/system/gps/`, matching the AVG5 ramdisk/config lineage already audited. This is unusually strong target-specific corroboration, but the public tree's binary hashes/provenance have not been compared to the AVG5 blobs in this project.
+
+### Android 10 compatibility boundary
+
+- This evidence makes the **legacy HIDL 1.0 wrapper path a credible candidate** for the T536's existing GPS stack; it corrects the earlier overly broad statement that no bridge approach had been identified. It is not yet a verified Android 10 port.
+- The public exact-device tree advertises HIDL 1.0, whereas the separate Exynos 7870 common tree packages a generic HIDL 2.0 service with a different A720 64-bit vendor stack. Do not combine the A720 2.0 service with T536 AVG5 blobs based on package names alone.
+- Before choosing the Android 10 interface version, check the Android 10 framework compatibility matrix and HIDL inheritance/compatibility rules for whether the 1.0 implementation is accepted or whether a 2.0-facing adapter is required. Also verify that AVG5 `gps.default.so` exports the expected legacy `gps_device_t` / `GpsInterface` ABI, that the library resolves all dependencies, and that its gpsd IPC/socket protocol and shim loading requirements match the reference.
+- The existing AVG5 GPS XML says `RILEnabled=false` and `SuplEnable=false`; keep RIL/AGNSS support out of the baseline until independent evidence requires it. Basic GNSS can be investigated separately from fused location, Samsung SLocation and Qualcomm FLP/IZat.
+
+### Decision / next steps
+
+1. Keep HIDL 1.0 legacy-wrapper architecture as the leading target-specific candidate, not a selected implementation yet.
+2. Compare AVG5 GPS HAL ELF exported symbols and dependency closure against the public T536 reference's declared blob provenance, without copying proprietary payloads.
+3. Verify Android 10 framework/VINTF acceptance for HIDL 1.0 and inspect the exact Android 10 AOSP HIDL wrapper/service source and init/SELinux expectations.
+4. Establish the `gpsd_shim` load mechanism from source/build/link metadata before including it.
+5. Do not modify target product packages, VINTF, init, SELinux, or proprietary manifests until those gates pass.
+
+- No code or binary was imported, no build/device/ADB/flash/wipe/partition/runtime test was performed. GNSS remains unported and unvalidated.
