@@ -37,8 +37,10 @@ Verified:
 - Exact-device kernel source commit: `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
 - Linux version: 3.18.14.
 - Defconfig: `matisse10wifi_00_defconfig`.
-- CI successfully produced `Image.gz`; SHA-256: `9b1b8b755ae0a8afdb43ad95aa43cc25a08b06ade47176f00ca3d72b205f9737`.
-- The artifact contains the build log and summary; the kernel binary itself is not a preserved downloadable output in that artifact.
+- Earlier baseline CI produced `Image.gz` (run `50819696740`).
+- New CI run `51007507259` completed successfully with `CONFIG_TIMA_RKP=y`, `CONFIG_CPUSETS=y`, `CONFIG_MEMCG=y`, and `CONFIG_BLK_CGROUP=y`.
+- New `Image.gz` SHA-256: `73f4654d6981772ae57d7078cb889f87eca6ad5ae6350b333c0cca5e8d2b46a3`.
+- Artifact `17525856072` preserves the kernel image, build log, generated config and summary.
 - Source audits have documented the likely RT5659 audio card path, K2HH accelerometer, Bluetooth UART/rfkill clues, and Qualcomm CNSS WLAN board wiring.
 
 Still missing:
