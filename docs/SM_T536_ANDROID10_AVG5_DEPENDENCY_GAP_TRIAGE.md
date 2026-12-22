@@ -122,3 +122,34 @@ The same inventory confirms these location-related system paths: `priv-app/Fused
 - Exact AVG5 ramdisk CPIO inventory confirms `init.fac.rc` is imported by `init.samsungexynos7870.rc` but absent from the archive. `init.remove_recovery.rc` is also imported and absent. Do not infer the contents or create a guessed file.
 - Related public Helios_7870 Cronos branch contains the same `init.fac.rc` import pattern in its 7870 board RCs, but its recursive tree also has no `init.fac.rc` file. This does not resolve the import and is not target-specific implementation evidence.
 - Factory-mode behavior remains unresolved and separate from the confirmed `gpsd` service. No Android 10 init RC changes are justified from this evidence.
+## GPS / fused-location / Qualcomm FLP boundary and Android 10 interface gap — 2026-12-22
+
+### Stock AVG5 basic GNSS path
+
+- The exact stock system audit identifies `lib/hw/gps.default.so` as ELF32 ARM, SONAME `gps.samsungT0EVOLightandroid.so`. Its recorded direct `DT_NEEDED` set is only `liblog.so`, `libcutils.so`, `libutils.so`, `libc++.so`, `libdl.so`, `libc.so`, and `libm.so`. It does not directly name the Qualcomm FLP/IZat candidates.
+- The preserved AVG5 boot ramdisk independently declares `gpsd /system/bin/gpsd -c /system/etc/gps.xml` as an init service. The stock XML is explicitly Broadcom GLGPS configuration: UART `/dev/ttySAC1`, Samsung GPS power sysfs path, and `/data/system/gps/` storage. `LbsEnable=true`, but `RILEnabled=false` and `SuplEnable=false`; `gps.conf` separately contains SUPL host/port and XTRA URLs. Treat this as a configuration discrepancy to resolve, not proof that SUPL works or is enabled.
+- The system image also contains `lib/libwrappergps.so`, but the current ELF report does not prove that `gps.default.so` or `gpsd` loads it. Dynamic `dlopen`/JNI relationships and actual runtime ownership are not established by `DT_NEEDED` alone.
+
+### Separate Qualcomm FLP / IZat group
+
+- `vendor/lib/hw/flp.default.so` and `vendor/lib/libflp.so` both directly require `libloc_core.so`, `libizat_core.so`, `libgps.utils.so`, `libgeofence.so`, and `liblbs_core.so` (plus common Android libraries). `libgeofence.so` requires the location core/IZat/LBS group; `libizat_core.so` additionally requires `libloc_api_v02.so`.
+- The exact audited system-file inventory contains the four FLP/IZat entry objects (`flp.default.so`, `libflp.so`, `libgeofence.so`, `libizat_core.so`) but no exact file paths for `libloc_core.so`, `libgps.utils.so`, `liblbs_core.so`, or `libloc_api_v02.so`. The six prior candidate symlink audit did not resolve these four. This is an unresolved transitive dependency closure, not a demonstrated basic-GNSS blocker.
+- No separate init daemon named FLP, IZat, fused-location or geofence was found in the stock ramdisk. This does not rule out libraries loaded in-process by an app or HAL service.
+
+### Android framework fused provider is a third layer
+
+- `FusedLocation.apk` is package `com.android.location.fused`; its manifest declares `com.android.location.fused.FusedLocationService`, action `com.android.location.service.FusedLocationProvider`, system UID, and `com.android.location.provider` shared library. This is an Android framework provider component, not an init daemon and not evidence that Qualcomm FLP binaries are loaded.
+- `SLocation.apk` is package `com.samsung.location` version `v5.12j`; the captured manifest audit did not establish a useful service/component or native loading graph. Do not assume it is required for baseline GPS.
+
+### Android 10 porting consequence
+
+- Android 10 AOSP defines the GNSS HAL as HIDL `android.hardware.gnss@2.0` (extending `@1.1`); its interface includes framework callbacks, configuration/debug extensions, A-GNSS/RIL extensions, measurements, batching, and other optional interfaces. The Android 10-era AOSP reference manifest advertises GNSS 2.0/1.1 over `hwbinder`.
+- The AVG5 audit identifies a legacy Android 6.0-era `gps.default.so` module and a separate `gpsd` init service, but does not identify an Android 10 HIDL GNSS service binary, service registration, VINTF fragment, or compatible implementation. A legacy module's presence and simple direct ELF dependencies do not make it an Android 10 GNSS HAL. A wrapper/adapter or a replacement HIDL implementation would need source/API proof and validation; none is implemented.
+- This is a Wi-Fi-only target. Stock `gps.xml` has `RILEnabled=false`; cellular AGNSS/RIL support is not a baseline requirement unless new device-specific evidence contradicts that. Keep network assistance separate from radio/RIL integration.
+
+### Porting decision
+
+- Keep basic GNSS, Android fused provider, Samsung SLocation, and Qualcomm FLP/IZat as four separately tracked concerns.
+- For a first Android 10 bring-up, prioritize a valid Android 10 HIDL GNSS service path backed by exact AVG5 hardware evidence. Do not make the incomplete Qualcomm FLP/IZat dependency group a prerequisite for basic satellite GPS without proof that the chosen GNSS implementation loads it.
+- Before any proprietary manifest entry, still require the exact missing dependency payloads and hashes, transitive ELF closure, license/redistribution decision, linker namespace plan, VINTF service declaration, SELinux policy and Android 10 API compatibility review.
+- No proprietary binaries were copied or committed. No device, ADB, flash, wipe, partition or runtime test was performed. GPS, fused location and FLP are not ported or validated.
