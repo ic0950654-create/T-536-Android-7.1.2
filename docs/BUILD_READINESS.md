@@ -1315,3 +1315,9 @@ activated, no tablet command was run, and no build/flash was performed.
 - AOSP Android 10 framework compatibility matrix level 5 lists GNSS HIDL 2.0-1 for IGnss/default, not HIDL 1.0. The exact-device public T536 HIDL 1.0 tree is legacy lineage evidence only and is not an Android 10-ready service declaration.
 - A 2.0-facing adapter over the stock legacy GPS HAL/gpsd path remains a candidate, but AVG5 dynamic symbols/dependency closure and gpsd_shim loading/IPC are still unverified. No target configuration was changed; GNSS remains unported.
 - Detailed evidence: docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md. Project remains NOT BUILDABLE / NOT FLASHABLE.
+
+## GNSS gpsd_shim load/provenance check — 2026-12-22
+
+- Exact-device reference builds gpsd_shim as a 32-bit shared library linked to libssl/libutils and includes it in PRODUCT_PACKAGES. The inspected gpsd init service invokes gpsd directly; no LD_PRELOAD or explicit shim invocation was found. Whether the shim is loaded through ELF DT_NEEDED or another mechanism remains unknown.
+- Reference proprietary-files metadata lists gpsd, gps.default.so and libwrappergps.so but does not establish matching AVG5 binary hashes/provenance. The new AVG5 symbol audit is running (workflow 51026462364); no ABI conclusion yet.
+- Details: docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md. GNSS remains unported; project remains NOT BUILDABLE / NOT FLASHABLE.
