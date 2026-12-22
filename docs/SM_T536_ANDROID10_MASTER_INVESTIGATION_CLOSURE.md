@@ -155,3 +155,6 @@ Do not ask the user to upload a 1.4 GB firmware archive unless a specific missin
 
 
 - Sensors HAL version boundary checked against AOSP Android 10 documentation: HAL 2.0 uses FMQs and is not backward-compatible with 1.0; legacy HIDL passthrough wrappers are documented for upgraded devices. Retain the stock legacy module as a candidate and validate its exact exported legacy symbols and sensor inventory before selecting a wrapper. This is not a runtime compatibility claim.
+
+
+- Power HAL compatibility research: Android 10-era FCM level 4 allows HIDL Power 1.0–1.3 as optional; AOSP's default HIDL Power 1.0 service wraps a legacy `power_module_t`. Retain AVG5 `power.exynos5.so` as a candidate for this wrapper, but its exported module symbol/API, sysfs writes and hint behavior are not available in the retained artifact. No Power HAL implementation or runtime compatibility is claimed.
