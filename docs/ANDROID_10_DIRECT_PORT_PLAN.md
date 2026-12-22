@@ -454,7 +454,7 @@ The prior device-side `cnss_ar6k_wlan` / SDIO ID `0271:0701` observation is ther
 
 This resolves the DTS-to-CNSS source binding at source level. Remaining WLAN gates are the exact AVG5 module build/version relationship, runtime firmware selection, board data, QCA CLD userspace/HAL interface compatibility, and successful Android 10 Wi-Fi service operation. The rev03 DTS Bluetooth compatible label `qca,qca6174` and defconfig `CONFIG_BT_QCA9377=y` remain a separate naming/configuration question.
 
-Next graphics task: inspect Android 10 HIDL allocator/mapper/composer interfaces and define the minimal bridge around the legacy HWC1.5 and gralloc1 stack. Do not copy the Android 15 proprietary graphics binaries blindly.
+Historical task note: the Android 10 HIDL allocator/mapper/composer interface review has since been completed and is summarized in the checkpoint below. The stock gralloc module API 0.2 and HWC1 family are confirmed; exact composer device minor version and buffer-handle/runtime compatibility remain open. Do not copy the Android 15 proprietary graphics binaries blindly.
 
 
 ## Current checkpoint — 2026-12-21 (parallel research)
@@ -467,7 +467,7 @@ Next graphics task: inspect Android 10 HIDL allocator/mapper/composer interfaces
 
 ### Remaining gates (not yet completed)
 1. Resolve stock QCA CLD module provenance, vermagic/symbol dependencies, firmware names and Wi-Fi HAL/userspace contract.
-2. Verify gralloc1 module version, native handle/private metadata, buffer formats/usage/stride, ION behavior and HWC1.5 adapter runtime compatibility.
+2. Verify gralloc0.2 native handle/private metadata, required allocator/mapper callbacks, buffer formats/usage/stride, ION behavior and HWC1-adapter runtime compatibility; the exact opened composer device API minor version also remains unresolved.
 3. Complete Android 10 device tree, init/fstab, sepolicy, vendor integration and proprietary manifest.
 4. Adapt kernel source/config and produce a reproducible Android 10 kernel build.
 5. Produce a reproducible LineageOS 17.1 / Android 10 ROM build.
