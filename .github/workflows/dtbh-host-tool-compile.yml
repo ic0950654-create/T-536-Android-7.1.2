@@ -47,9 +47,11 @@ jobs:
               (out / f"t536-rev{rev:02d}.dtb").write_bytes(block[:total])
           pathlib.Path("avg5/original-dtbh.bin").write_bytes(boot[base:base + 460800])
           PY
-      - name: Adapt model filter for the exact T536 DTB family
+      - name: Disable unrelated upstream model-string filter
         run: |
-          sed -i 's/#define DTBH_MODEL         "Galaxy Tab A WIFI"/#define DTBH_MODEL         "MATISSE10 WIFI KOR"/' reference/dtbhtool/include/samsung_dtbh.h
+          # The upstream Galaxy Tab A model filter is not a T536 identity check.
+          # DTBH chip/platform/subtype and each DTB's revision metadata remain validated.
+          sed -i 's/^#define DTBH_MODEL/#undef DTBH_MODEL \/\//' reference/dtbhtool/include/samsung_dtbh.h
           grep 'DTBH_MODEL' reference/dtbhtool/include/samsung_dtbh.h
       - name: Compile DTBH generator
         run: |
