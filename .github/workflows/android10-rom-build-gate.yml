@@ -22,7 +22,7 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          missing=0
+          blocked=0
           required=(
             "device/samsung/matisse10wifikx/AndroidProducts.mk"
             "device/samsung/matisse10wifikx/BoardConfig.mk"
@@ -33,12 +33,15 @@ jobs:
             "device/samsung/matisse10wifikx/proprietary-files.txt"
           )
           echo "SM-T536 Android 10 ROM build preflight"
-          for file in "${required[@]}"; do
+          for file in "${required[@]}}"; do
             if [[ -s "$file" ]]; then
-              echo "FOUND   $file"
+              echo "ACTIVE  $file"
+            elif [[ -s "${file}.template" ]]; then
+              echo "TEMPLATE ONLY (not active): ${file}.template"
+              blocked=1
             else
-              echo "MISSING $file"
-              missing=1
+              echo "MISSING $file (and no matching template)"
+              blocked=1
             fi
           done
 
@@ -49,15 +52,17 @@ jobs:
           fi
           echo "Vendor payload files (excluding README): $blob_count"
           if [[ "$blob_count" -eq 0 ]]; then
-            echo "BLOCKED: no vendor payloads are present."
-            missing=1
+            echo "BLOCKED: no approved vendor payload files are present."
+            blocked=1
           fi
 
-          if [[ "$missing" -ne 0 ]]; then
+          if [[ "$blocked" -ne 0 ]]; then
             {
-              echo "## Android 10 ROM build blocked"
-              echo "The exact-device product configuration and/or approved vendor payloads are incomplete."
+              echo "## Android 10 ROM build blocked (expected prerequisite gate)"
+              echo "Inactive .template files are research scaffolding, not active product configuration."
+              echo "The approved proprietary vendor payload set is also absent."
               echo "This job intentionally does not sync or compile AOSP/LineageOS while prerequisites are missing."
+              echo "Do not activate templates or copy blobs merely to make this check pass."
               echo "Do not treat a kernel-only build as a ROM build."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
@@ -65,6 +70,6 @@ jobs:
 
           {
             echo "## Android 10 ROM preflight passed"
-            echo "Required active product files and vendor payload files exist."
+            echo "Required active product files and approved vendor payload files exist."
             echo "This is only a prerequisite check; it does not claim a successful ROM build."
           } >> "$GITHUB_STEP_SUMMARY"
