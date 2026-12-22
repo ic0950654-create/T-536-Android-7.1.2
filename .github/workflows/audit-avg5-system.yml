@@ -70,7 +70,7 @@ jobs:
             echo "mounted_read_only" > work/report/mount-status.txt
             sudo find work/mnt -maxdepth 2 -type f -name 'build.prop' -print -exec sudo sh -c 'echo "--- $1"; grep -E "^(ro.build.fingerprint|ro.build.version.release|ro.build.version.sdk|ro.product.cpu.abi|ro.product.cpu.abilist)=" "$1" || true' _ {} \; > work/report/build-properties.txt
             sudo find work/mnt -type f -printf '%P\n' | sort > work/report/all-system-files.txt
-            sudo find work/mnt -type f | grep -Ei '(wifi|wlan|qca|bluetooth|/bt|firmware|fts|touch|sm5703|sensor|camera|audio|gralloc|hwcomposer|libEGL|mali|gps|media|\.ko$|\.fw$|\.bin$|\.nv$|\.dat$|\.so$)' | sort > work/report/candidate-dependencies-paths.txt || true
+            sudo find work/mnt -type f | grep -Ei '(wifi|wlan|qca|bluetooth|/bt|wcnss|hci|rfkill|firmware|rampatch|nvm_tlv|bdwlan|qwlan|fts|touch|sm5703|sensor|camera|audio|mixer|gralloc|hwcomposer|libEGL|mali|gps|media|\.ko$|\.fw$|\.bin$|\.nv$|\.dat$|\.so$)' | sort > work/report/candidate-dependencies-paths.txt || true
             while IFS= read -r f; do
               [ -f "$f" ] || continue
               rel="${f#work/mnt/}"
@@ -82,7 +82,7 @@ jobs:
             while IFS= read -r f; do
               [ -f "$f" ] || continue
               case "$f" in
-                *.so|*.ko)
+                *.so|*.ko|*/wcnss_filter)
                   rel="${f#work/mnt/}"
                   {
                     echo "===== $rel ====="
@@ -93,7 +93,16 @@ jobs:
                     fi
                     if [[ "$f" == *.ko ]]; then
                       modinfo -F vermagic "$f" 2>/dev/null | sed 's/^/vermagic: /' || true
+                      modinfo -F depends "$f" 2>/dev/null | sed 's/^/depends: /' || true
+                      modinfo -F firmware "$f" 2>/dev/null | sed 's/^/firmware: /' || true
+                      modinfo -F srcversion "$f" 2>/dev/null | sed 's/^/srcversion: /' || true
                       modinfo -F alias "$f" 2>/dev/null | head -n 20 | sed 's/^/alias: /' || true
+                      echo "-- firmware/board-data strings --"
+                      strings -a "$f" 2>/dev/null | grep -Ei 'firmware|rampatch|nvm|tlv|bdwlan|qwlan|board.?data|\\.bin|\\.dat|\\.tlv' | sort -u | head -n 120 || true
+                    fi
+                    if [[ "$f" == */wcnss_filter ]]; then
+                      echo "-- WCNSS filter firmware/transport strings --"
+                      strings -a "$f" 2>/dev/null | grep -Ei 'firmware|rampatch|nvm|tlv|bdwlan|qwlan|board.?data|\\.bin|\\.dat|\\.tlv|ttySAC|hci|qca|wcnss' | sort -u | head -n 200 || true
                     fi
                     echo
                   } >> work/report/elf-metadata.txt
