@@ -286,3 +286,6 @@ No new hardware test, ADB command, flash, wipe, repartition, proprietary blob co
 - Thermal: Android 10 uses the HIDL Thermal HAL 2.0 contract for device thermal reporting. The target kernel TMU path exists, but a target-specific provider, verified thermal-zone mapping, units, thresholds, cooling-device mapping and runtime behavior do not. Thermal mitigation must remain enabled.
 - Health: evaluate the Android 10 Health HIDL 2.0 contract. The SM5703 battery/charger kernel path exists, but exact power_supply sysfs nodes, units, property mapping, charger detection and charger/recovery integration are not verified.
 - Neither HAL is implemented or enabled. No VINTF/init/SELinux/product configuration was added. Exact stock payload/sysfs evidence and controlled runtime tests remain blockers. No build, flash, ADB or device operation occurred.
+
+
+| HAL integration priority | A staged, evidence-based order is documented in `docs/SM_T536_ANDROID10_HAL_INTEGRATION_PRIORITY.md`; priority is a project execution order, not a claim that every listed HAL is a VINTF-mandated interface. | CLOSED (prioritization); implementation remains gated by exact payload/source/build inputs |
