@@ -88,3 +88,71 @@ No device tree, BoardConfig, kernel source, workflow or build command was change
 Source references:
 - `core/Makefile` at the inspected commit: https://github.com/LineageOS/android_build/blob/71a47798ac090b81c6b7db0b5c470f1fa3e604cd/core/Makefile
 - `core/config.mk` at the inspected commit: https://github.com/LineageOS/android_build/blob/71a47798ac090b81c6b7db0b5c470f1fa3e604cd/core/config.mk
+
+
+## Reproducible kernel toolchain and command audit — 2026-12-23
+
+### Existing successful CI evidence
+
+- Existing workflow: `.github/workflows/kernel-build-probe.yml`; this was inspected, not modified or rerun.
+- Successful run: `51007507259` (job `157475275532`), conclusion `success`; artifact `17525856072` (`sm-t536-kernel-build-probe`, 5,927,268 bytes, not expired at inspection).
+- The run checked out kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`, restored the tracked `firmware/gnss_firmware.bin` and `init/vmm.elf` after `make mrproper`, used Ubuntu 20.04 container on an Ubuntu 22.04 GitHub runner, and built only `Image.gz`.
+- The workflow downloaded `LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9` from the mutable `lineage-19.1` branch. The run log reports `real-aarch64-linux-android-gcc (GCC) 4.9.x 20150123 (prerelease)`. The branch head inspected on 2026-12-23 is `5e030eafe024784a73cdf47e6936ac0dbfc763dc`; this is a candidate immutable pin for future runs, but the historical workflow itself did not pin that SHA, so its exact toolchain tree is not proven solely by the workflow file.
+- Successful output: `out/arch/arm64/boot/Image.gz`; SHA-256 `73f4654d6981772ae57d7078cb889f87eca6ad5ae6350b333c0cca5e8d2b46a3`; reported gzip payload original size 14,142,288 bytes.
+- The successful run's config path was not a final product config: it started from the exact device defconfig, verified `CONFIG_TIMA_RKP=y`, then enabled `CPUSETS`, `MEMCG`, and `BLK_CGROUP` and ran `olddefconfig` as a compatibility probe. The build target was only `Image.gz`; it did **not** build DTBs, assemble boot.img, integrate vendor modules, or build Android 10.
+
+### Command-level findings
+
+The kernel Makefile hardcodes a developer-machine `CROSS_COMPILE` path. The Makefile explicitly supports a command-line override, and the successful workflow used that mechanism. Setting the variable only in the environment is not a reliable override of the Makefile assignment. Use the command-line `CROSS_COMPILE=...` form on every make invocation.
+
+A future reproduction of the *same already-proven cgroup/TIMA kernel-only probe* on a suitable 64-bit Linux host can follow this command sequence (the toolchain SHA below is the current branch head observed on 2026-12-23; first verify the checkout and compiler output before relying on it):
+
+```bash
+# Source and compiler checkouts
+ git clone https://github.com/moooonje/matisse10wifikx_kernel.git kernel
+ git -C kernel checkout 0b788fd1dbe22efd0e6b72cceae503dae53cc92b
+ git -C kernel rev-parse HEAD
+
+ git clone https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9.git toolchain
+ git -C toolchain checkout 5e030eafe024784a73cdf47e6936ac0dbfc763dc
+ toolchain/bin/aarch64-linux-android-gcc --version
+
+# Clean and restore tracked binary inputs required by this legacy tree
+ make -C kernel mrproper
+ git -C kernel checkout -- firmware/gnss_firmware.bin init/vmm.elf
+ test -s kernel/firmware/gnss_firmware.bin
+ test -s kernel/init/vmm.elf
+
+# Configure the exact-device defconfig in an out-of-tree build directory
+ mkdir -p out
+ export ARCH=arm64 SUBARCH=arm64
+ CROSS_COMPILE="$PWD/toolchain/bin/aarch64-linux-android-"
+ make -C kernel O="$PWD/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" matisse10wifi_00_defconfig
+ grep -q '^CONFIG_TIMA_RKP=y$' out/.config
+
+# This reproduces the prior cgroup compatibility probe only; it is NOT
+# approved as the final Android 10 device kernel configuration.
+ kernel/scripts/config --file out/.config --enable CPUSETS --enable MEMCG --enable BLK_CGROUP
+ make -C kernel O="$PWD/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" olddefconfig
+
+# Exact target proven by the successful CI run
+ make -C kernel O="$PWD/out" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" -j2 Image.gz
+ test -s out/arch/arm64/boot/Image.gz
+ sha256sum out/arch/arm64/boot/Image.gz
+```
+
+The historical workflow used `$GITHUB_WORKSPACE` absolute paths and the same make arguments; the snippet above is a host-side equivalent template, not an executed command in this audit. Do not run it on the user's Windows 10 32-bit / 2-GB computer.
+
+### DTB and final integration boundaries
+
+- Source Makefile confirms `make ... dtbs` is a valid separate ARM64 target; default `all` requests both the configured kernel image and DTBs. However, the successful CI run did not execute `dtbs`, so DTB build success, exact board DTB selection and Samsung DTBH v2 packaging remain unverified.
+- A future `Image.gz dtbs` invocation is a candidate next kernel-only CI test, not an already proven result. It must preserve the exact kernel SHA, compiler SHA/version, final .config, output hashes and full DTB inventory.
+- The current workflow's GCC checkout is branch-based and should be changed to immutable commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc` only in a separately reviewed workflow update; no workflow edit or run was made in this audit.
+- No kernel/ROM workflow was launched, no source or defconfig changed, no flashable image was created, and no tablet-side action occurred.
+
+**Status:** kernel-only `Image.gz` compile reproducibly demonstrated in existing CI (with the probe config described above). Baseline-only build, DTB compilation, final kernel config, module ABI, boot packaging and Android 10 ROM build remain open.
+
+References:
+- Existing workflow: https://github.com/ic0950654-create/T-536-Android-7.1.2/blob/main/.github/workflows/kernel-build-probe.yml
+- Successful run: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51007507259
+- Toolchain commit inspected: https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9/commit/5e030eafe024784a73cdf47e6936ac0dbfc763dc
