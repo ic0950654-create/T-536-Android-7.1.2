@@ -17,7 +17,8 @@ No commands were run on the tablet. No bootloader, partition, recovery, or firmw
 Available:
 - Exact model/codename/SoC and AVG5 stock baseline are recorded.
 - Research templates exist under `device/samsung/matisse10wifikx/` for BoardConfig, product registration, device packages, fstab, init, overlays and SELinux notes.
-- Stock userspace evidence supports a 32-bit ARM primary userspace candidate; the kernel is ARM64 with 32-bit compatibility support.
+- Stock AVG5 userspace/HAL evidence is 32-bit ARM, but a public exact-codename LineageOS 22.1 reference tree selects ARM64 primary + ARM32 secondary. Android 10 userspace architecture is therefore unresolved; neither configuration is activated.
+- A newer exact-codename tree was cross-checked for platform, boot, partition, HAL and WLAN clues. Its settings are Android 15-era references only and were not copied.
 - Stock partition labels and mount points are known from AVG5 fstab.
 
 Not safe to finalize:
@@ -27,7 +28,7 @@ Not safe to finalize:
 - Hardware/vendor ABI closure and VINTF requirements are incomplete.
 - Physical board revision and bootloader-selected DTB are not proven.
 
-**Decision:** keep all templates as templates. Do not create active BoardConfig/product files with guessed values.
+**Decision:** keep all templates as templates. Do not create active BoardConfig/product files with guessed values. See `docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_CROSSCHECK.md` for the new reference-only findings.
 
 ## Stage 3 — Kernel, boot and hardware integration
 
