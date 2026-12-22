@@ -103,3 +103,15 @@ defconfig and CNSS source support it. Keep this provisional:
 This audit is source-level only. No kernel or module was rebuilt, no
 Android 10 init fragment was activated, no boot image or ROM was generated,
 and no tablet partition, bootloader, recovery, firmware or user data changed.
+
+
+## Exact-device WLAN device-tree wiring cross-check — 2026-12-22
+
+Pinned kernel source: `moooonje/matisse10wifikx_kernel` at `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+
+- Inspected the exact SM-T536 Exynos7870 board DTS variants `exynos7870-matisse10wifi_kor_open_00.dts` through `_03.dts`. All four contain the same enabled `qcom,cnss_sdio` WLAN node.
+- The node maps WLAN_EN to `gpd3 6`, WLAN_HOST_WAKE to `gpa2 2`, and `vdd-wlan-supply` to the board's `cnss_dcdc_en` regulator; it selects `cnss_wlanen` and `cfg_wlanhostwake` pinctrl states.
+- The shared DTSI configures `gpa2-2` for host-wake input/pull-up and `gpd3-6` for WLAN_EN output with pin drive/power-down settings. This corroborates the source-level power/IRQ wiring expected by the CNSS SDIO platform driver.
+- This is source/DTS evidence, not proof which DTB is present on a particular tablet or which board revision is physically fitted. Do not pick rev00–rev03 based on this shared WLAN node; other board properties and actual DTB provenance still govern revision selection.
+- It does not resolve the major WLAN blocker: the pinned kernel source has CNSS transport but not the proprietary QCA CLD driver source. Exact AVG5 `qca_cld_wlan.ko` vermagic/symbol compatibility, firmware/NVRAM requests, and Android 10 Wi-Fi HAL/supplicant integration remain open.
+- No DTS, defconfig, kernel source, product config, module or firmware was modified; no build or device operation occurred.
