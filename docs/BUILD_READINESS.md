@@ -1337,3 +1337,12 @@ activated, no tablet command was run, and no build/flash was performed.
 - GPS is low priority because the user does not use it. Defer GNSS 2.0 adapter, FLP, SLocation and related work unless later evidence shows a mandatory dependency. Prioritize bootability and core hardware/framework paths.
 - Existing direct port plan already specified portrait and on-screen navigation generally; this update records the user's exact preference for visible three-button navigation.
 - No product config, overlay, keylayout, build, flash or runtime/device operation was performed. Project remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## Exact T536 WLAN board-wiring source check — 2026-12-22
+
+- Reviewed the pinned exact-device kernel DTS variants rev00–rev03: all declare the enabled `qcom,cnss_sdio` node with WLAN_EN `gpd3-6`, WLAN_HOST_WAKE `gpa2-2`, and `cnss_dcdc_en` supply. Shared pinctrl confirms host-wake input/pull-up and WLAN_EN output configuration.
+- This strengthens the CNSS SDIO board-wiring source evidence but does not identify the physical DTB/revision on a particular tablet. Do not select a board revision from this shared node alone.
+- The proprietary QCA CLD WLAN module/source and its exact kernel ABI, firmware/NVRAM request mapping, and Android 10 Wi-Fi HAL/supplicant integration remain unresolved. Wi-Fi is still a core integration blocker; no module path or firmware filename has been guessed.
+- User does not use GPS; GNSS work is deferred behind core boot/display/touch/Wi-Fi/audio/power compatibility.
+- Static source review only. No kernel/device-tree/product files were changed; no build, flash, ADB or runtime device operation occurred. Project remains NOT BUILDABLE / NOT FLASHABLE.
