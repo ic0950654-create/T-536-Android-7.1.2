@@ -12,14 +12,18 @@ TARGET_SOC := exynos7870
 # TARGET_BOARD_PLATFORM := exynos5
 # TARGET_BOOTLOADER_BOARD_NAME := universal7870
 
-# Architecture is NOT DECIDED.
-# Exact AVG5 stock system and known vendor HALs are 32-bit ARM
+# Architecture is NOT FINALIZED. Current first-build test priority: 32-bit ARM primary.
+# The retained AVG5 audit reports 541/543 candidate ELF/module objects as
+# ELF32 ARM. The two ELF64 entries are the QCA kernel module and
+# lib64/libSecMMCodec.so; a 32-bit libSecMMCodec.so variant also exists.
+# Exact AVG5 stock system and core vendor HALs are 32-bit ARM
 # (armeabi-v7a,armeabi), while the pinned kernel is ARM64 with COMPAT support.
 # A public exact-codename SM-T536 LineageOS 22.1 reference tree instead uses
 # ARM64 primary + ARM32 secondary. That newer tree is useful evidence, but it
 # is not an Android 10 recipe and its vendor payload/build stack differ.
-# Android 10 must choose only after a complete AVG5 ELF/dependency inventory,
-# HAL service bitness review, linker namespace review, and Binder test.
+# Android 10 should test ARM32 primary first, but must not activate it until
+# the 64-bit SecMMCodec usage, complete ELF/dependency closure, HAL service
+# bitness, linker namespace and Binder contract are reviewed.
 # Candidate A (stock-compatible investigation): ARM primary userspace.
 # Candidate B (newer-tree reference only): ARM64 primary + ARM32 secondary.
 # Do not activate either architecture or use FORCE_32_BIT as a shortcut.
