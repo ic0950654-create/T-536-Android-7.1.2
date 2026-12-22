@@ -1490,3 +1490,25 @@ This audit fills the next open build-environment gate only. The already-complete
 References:
 - LineageOS build environment guidance: https://lineageos.github.io/lineage_wiki/emulator.html
 - Android Open Source Project host requirements (newer branches; conservative context, not LOS 17.1-specific minimum): https://source.android.com/docs/setup/start/requirements
+
+
+## Actual available computer assessment — 2026-12-23
+
+The user has now supplied the actual available computer specifications:
+- CPU: Intel Pentium (exact generation/model and 64-bit CPU capability not supplied).
+- OS: Windows 10 **32-bit**.
+- RAM: **2 GB**.
+- SSD: **200 GB capacity** (free space and filesystem not supplied).
+
+Assessment against the previously documented LineageOS 17.1 build-host baseline:
+- This machine is **not a suitable native Android 10/LineageOS 17.1 full-build host**. The 32-bit Windows installation is not the required x86_64 Linux build environment, and 2 GB RAM is far below the approximately 16 GB practical baseline.
+- The SSD's 200 GB total capacity does not establish 200 GB free; even if fully free, it does not remedy the OS/architecture and memory blockers.
+- Do not attempt a full source sync or full ROM build on this machine. Do not assume that installing a Linux virtual machine or WSL will solve the 2 GB RAM limitation.
+- It remains useful for lightweight tasks: viewing/editing project documentation, managing small files, browsing GitHub, and preparing/checking small scripts. Keep large source sync/build work off this computer.
+- Practical next route: use a separate x86_64 Linux host with at least about 16 GB RAM and 200 GB free case-sensitive storage, or a properly provisioned remote Linux build host. No remote host has been provisioned or tested, and no cloud service, payment, account, or build is being assumed.
+- Exact Pentium model, free SSD space, and filesystem remain unknown; they are not needed to conclude that the current 32-bit Windows / 2 GB configuration is unsuitable for a native full build.
+
+### Result
+**Local full-build host: NOT SUITABLE (confirmed from supplied OS/RAM).**  
+**Remote/alternate Linux host: NOT YET AVAILABLE OR VERIFIED.**  
+The LineageOS manifest resolution/source sync and full ROM build remain NOT STARTED. Kernel-only CI evidence remains a separate, already-completed result and is not upgraded by this host assessment. No tablet-side operation, flash, wipe, or repartition occurred.
