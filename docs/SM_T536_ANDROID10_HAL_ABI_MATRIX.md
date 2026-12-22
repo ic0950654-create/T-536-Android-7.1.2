@@ -245,3 +245,49 @@ Updated template candidates (still commented and non-buildable):
 
 These are not yet activated. A full synced LineageOS source tree, actual
 product config resolution, and toolchain/build validation remain mandatory.
+
+
+## LineageOS 17.1 architecture make-logic verification — 2026-12-22
+
+A source-level check was made against the selected LineageOS 17.1 branch:
+- `build/make/core/board_config.mk` requires `TARGET_ARCH` and optionally
+  configures a second architecture only when `TARGET_2ND_ARCH` is set.
+- The same file derives 32-bit/64-bit ABI lists from the primary and optional
+  secondary architecture. If the primary architecture is 32-bit ARM, the
+  primary ABI list is the 32-bit ABI list; no arm64 app ABI is added by
+  default.
+- `build/make/core/combo/TARGET_linux-arm.mk` supports the ARMv8 core
+  family, including Cortex-A53, and the corresponding
+  `core/combo/arch/arm/armv8-a.mk` selects AArch32 ARMv8-A/NEON features.
+- The manifest's AOSP baseline is Android 10 tag
+  `android-10.0.0_r41`, with the LineageOS projects on branch
+  `lineage-17.1`.
+
+### Important correction: do not rely on FORCE_32_BIT
+
+The reference WT88047 device tree contains `FORCE_32_BIT := true`, but a
+search of the LineageOS 17.1 `android_build` source and LineageOS vendor
+configuration did not find a direct consumer for that variable. Its presence
+in another device tree is therefore not proof that it selects the target ABI.
+Do not use it as the SM-T536 architecture switch.
+
+### Correct test design for SM-T536
+
+The first minimal make-configuration test should use these conceptual
+settings, only after the source tree is synced:
+- Android userspace: `TARGET_ARCH := arm`
+- AArch32 ABI: `armeabi-v7a` / `armeabi`
+- Cortex-A53 32-bit code generation: `TARGET_ARCH_VARIANT := armv8-a`,
+  `TARGET_CPU_VARIANT := cortex-a53`
+- Do not define `TARGET_2ND_ARCH` for the first 32-bit-only test.
+- Kernel build architecture remains separate:
+  `TARGET_KERNEL_ARCH := arm64`, using the exact T536 kernel source and
+  validated defconfig.
+- Preserve kernel `CONFIG_COMPAT`, `CONFIG_COMPAT_BINFMT_ELF`,
+  `CONFIG_ANDROID_BINDER_IPC_32BIT` and `CONFIG_ASHMEM` from the pinned
+  defconfig during initial integration tests.
+
+These are test inputs, not activated device configuration. A product
+configuration parse, package resolution, kernel integration and image build
+have not yet been run. The source-level make logic supports this split, but
+does not guarantee the exact T536 product will compile or boot.
