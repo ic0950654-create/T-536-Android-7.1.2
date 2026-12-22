@@ -1375,3 +1375,10 @@ Priority sequence: trusted PIT + exact vendor payload + board revision evidence 
 - Root default revision points to moving `refs/heads/lineage-17.1`; snippet contains additional moving branch overrides (`main`, `master`, CAF and other named branches). The AOSP remote defaults to `android-10.0.0_r41`. Thus the root manifest SHA alone is not a full per-project lock.
 - Added `docs/LINEAGEOS_17_1_SOURCE_PINNING.md` and `tools/resolve-los17-manifest.sh`. The script exports `repo manifest -r` and validates that every project has a 40-character commit SHA.
 - **Still partial:** the 801-project resolved manifest cannot be generated until a full sync is completed on the planned x86_64 Linux host. The host is not provisioned and no source sync has occurred. The ROM remains not buildable/flashable; other PIT/vendor/board/implementation gates remain.
+
+
+## Three-button navigation overlay preparation — 2026-12-22
+
+- AOSP Android 10 `config.xml` defines `config_showNavigationBar=true` for a software navigation bar and `config_navBarInteractionMode=0` for three-button Back/Home/Overview mode (1=two-button, 2=gestural).
+- Added an inactive resource template at `device/samsung/matisse10wifikx/overlay/frameworks/base/core/res/res/values/config.xml.template` and updated overlay/device documentation to reflect the confirmed three-button preference.
+- Template is not activated or added to product overlay paths because the device/product configuration remains incomplete. No display density/orientation lock was guessed. No build or device operation occurred.
