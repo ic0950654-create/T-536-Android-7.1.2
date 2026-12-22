@@ -928,3 +928,32 @@ No proprietary payload was committed or redistributed, no active device
 configuration was enabled, no full ROM build was run, and no tablet operation
 was performed. Stage 2 remains incomplete, Stage 4 remains blocked, and
 Stage 5 remains not started.
+
+
+## LineageOS 17.1 32-bit userspace / ARM64 kernel make-logic check — 2026-12-22
+
+Inspected the selected LineageOS 17.1 `android_build` source:
+- `core/board_config.mk` requires `TARGET_ARCH` and only configures a
+  secondary ABI when `TARGET_2ND_ARCH` is defined.
+- `core/combo/TARGET_linux-arm.mk` supports Cortex-A53 with ARMv8-A AArch32
+  code generation; `core/combo/arch/arm/armv8-a.mk` provides the ARMv8-A
+  AArch32 feature mapping.
+- The Android 10 manifest baseline is AOSP `android-10.0.0_r41` with
+  LineageOS projects on `lineage-17.1`.
+
+Correction to the earlier reference rationale: although the unrelated
+WT88047 device tree sets `FORCE_32_BIT := true`, no direct consumer for that
+variable was found in the selected LineageOS 17.1 android_build or vendor
+configuration. Do not rely on `FORCE_32_BIT` for this target.
+
+The appropriate first configuration test is a 32-bit primary userspace
+(`TARGET_ARCH := arm`, ARMv8-A/Cortex-A53 AArch32, no
+`TARGET_2ND_ARCH`) with the independently built kernel architecture set to
+ARM64 (`TARGET_KERNEL_ARCH := arm64`). This matches the exact AVG5 ELF ABI
+census and the pinned kernel's COMPAT/32-bit Binder/ashmem settings. It
+remains a source-level test design: the Android source tree has not been
+synced and no product make-configuration has been run.
+
+Detailed rationale: `docs/SM_T536_ANDROID10_HAL_ABI_MATRIX.md`.
+Stage 2 remains incomplete; Stage 4 remains blocked before the full ROM
+build; Stage 5 remains not started.
