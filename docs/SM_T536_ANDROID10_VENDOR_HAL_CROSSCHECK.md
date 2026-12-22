@@ -193,3 +193,17 @@ Static review of the pinned kernel source `drivers/bluetooth/bluetooth-power.c` 
 - `CONFIG_BT_HCIUART` being disabled in the preserved defconfig remains a material integration gap if AVG5 uses UART HCI. Do not enable HCI UART or invent an hciattach command until the stock userspace/firmware path is recovered.
 
 Disposition: retain the verified GPIO/rfkill power-control mapping; mark HCI transport, firmware loader and firmware request names unresolved. No active config changed.
+
+
+## Fresh exact AVG5 driver/firmware inventory — 2026-12-22
+
+A newer read-only audit artifact is now available: `sm-t536-avg5-system-audit`, artifact ID `17525404422`, workflow run `51011139283`. It re-opened the exact AVG5 SYSTEM image (SHA-256 unchanged at `ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0`) and retained expanded ELF/module metadata plus paths and hashes.
+
+Newly confirmed:
+- Exact `qca_cld_wlan.ko` metadata: ELF64/AArch64, vermagic `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`, dependency `cnss_sdio`, and SDIO aliases including `0271:0701`.
+- Exact AVG5 WLAN firmware/config paths and hashes: `bdwlan30.bin`, `bdwlan32.bin`, `qwlan30.bin`, `qwlan30_ibss.bin`, `wlan/WCNSS_cfg.dat`, and `wlan/qcom_cfg.ini`.
+- Bluetooth userspace files `bluetooth.default.so`, `libbt-vendor.so`, `bt_stack.conf`, and `wcnss_filter`; the latter retains `/dev/ttySAC0` and WCNSS filter strings. Multiple `rampatch_tlv*`, `nvm_tlv*`, and `otp30.bin` candidates exist in `etc/firmware`.
+- Exact target `audio.primary.universal7870.so`, `audio_policy.default.so`, `sensors.universal7870.so`, and mixer files `mixer_paths.xml` / `mixer_paths_rev03.xml`.
+- The only lights module identified is emulator-named `lights.goldfish.so`; no target Health/Thermal HAL provider was identified in this SYSTEM inventory.
+
+This advances the static inventory and closes the earlier absence of exact AVG5 QCA module metadata. It does **not** prove which firmware/NVM files are requested at runtime, which board-data variant is selected, Bluetooth HCI attach details, XML route contents, HAL API compatibility, or hardware operation. The artifact is metadata/path/hash output only; it does not redistribute proprietary binary or XML payloads. See `docs/SM_T536_ANDROID10_AVG5_DRIVER_FIRMWARE_AUDIT_20261222.md` for hashes and remaining gates.
