@@ -228,3 +228,12 @@ Wi-Fi: Android 10 uses HIDL Vendor Wi-Fi, Supplicant and Hostapd surfaces. The V
 No Bluetooth/Wi-Fi service, firmware copy, init sequence, VINTF declaration, ueventd permission or SELinux policy was enabled or invented. This closes only the interface compatibility research boundary; implementation and runtime validation remain blocked on complete exact AVG5 payload and hardware-specific evidence.
 
 AOSP references: https://source.android.com/docs/core/connect/wifi-hal ; https://source.android.com/docs/core/connect/bluetooth ; https://android.googlesource.com/device/google/marlin/+/refs/heads/android10-mainline-networking-release/device-common.mk .
+
+
+## Android 10 DRM / Widevine compatibility check (2026-12-22)
+
+Checked the Android DRM architecture documentation and Android 10 AOSP product integration. Android 10 (before the Android 11 architecture change) uses the MediaDrm framework with binderized vendor DRM plugins through HIDL. An Android 10 AOSP reference product (`device/google/sunfish`) packages `android.hardware.drm@1.0-impl`, `android.hardware.drm@1.0-service`, and separate `android.hardware.drm@1.2-service.clearkey` and `android.hardware.drm@1.2-service.widevine` services. This confirms the Android 10-era HIDL 1.2 service integration pattern, but does not prove compatibility of those binaries with SM-T536. ClearKey is a reference/test DRM scheme, not a Widevine replacement.
+
+The existing AVG5 inventory notes 25 app/TEE candidates and Widevine/DRM/McClient/McRegistry-related files in a quarantined security payload group. Their exact bytes, versions, ABI, dependency closure, TEE client/trustlet pairing and provisioning state remain unverified. No device keybox, credential, trustlet or other security-sensitive payload was copied, modified, published or tested. No supported Widevine security level, secure decoder/buffer chain or protected-stream playback is proven for this target.
+
+No target DRM plugin/service, product package, service rc, VINTF declaration or SELinux policy was enabled. Keep these inactive until authorized exact AVG5 provenance and the complete matching TEE/DRM chain can be established. This closes only the Android 10 DRM framework/interface research boundary; target implementation and runtime compatibility remain blocked.
