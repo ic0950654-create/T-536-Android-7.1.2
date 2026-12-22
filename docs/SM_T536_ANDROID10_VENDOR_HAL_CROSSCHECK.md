@@ -216,3 +216,14 @@ AOSP's Android 10 audio-policy documentation explicitly states that support for 
 AOSP's HIDL Audio HAL documentation also describes the default Core HAL implementation as a wrapper around pre-Treble legacy shared-library HALs. This establishes that a legacy vendor audio module is not automatically unusable solely because it is legacy; however, it does not prove this specific `audio.primary.universal7870.so` is compatible. Its ABI, required symbols/libraries, service registration, effects configuration and runtime behavior still need exact binary/source evidence and tests.
 
 For this target, no audio-policy routes or mixer controls are inferred from filenames. The exact contents of `mixer_paths.xml`, `mixer_paths_rev03.xml`, `mixer_gains.xml`, and `audio_effects.conf` are still absent from the retained audit artifact. Keep the active audio configuration blocked until those contents and the selected board revision are established. Do not activate the stock `audio_policy.conf` or fabricate an XML replacement.
+
+
+## Android 10 sensors HAL compatibility boundary (2026-12-22)
+
+AOSP Android 10 documentation confirms that Sensors HAL 2.0 is available for Android 10 and newer upgraded devices. HAL 2.0 is not backward-compatible with HAL 1.0: it changes event delivery to FMQs and requires the implementation to provide the complete `ISensors` 2.0 interface. AOSP also documents HIDL passthrough wrapping for conventional/legacy HALs on devices upgraded from earlier Android releases.
+
+For this SM-T536 port, the retained exact AVG5 evidence is only that `sensors.universal7870.so` is an ELF32 legacy sensor module and its seven direct dependency basenames are present in the SYSTEM inventory. The retained artifact does not contain the raw module bytes, exported symbol table, complete sensor list, calibration data or runtime behavior. The K2HH accelerometer driver path is known, but that alone does not establish the complete sensor inventory.
+
+**Safe integration direction:** keep the legacy module intact as a candidate and evaluate the Android 10 HIDL Sensors 1.0 passthrough wrapper first, because this is an upgrade from a pre-Treble stock system. Do not claim it works until the exact legacy `sensors_poll_device_1` contract, exported module symbols, sensor list/handles, permissions, calibration and Android 10 framework/VINTF service registration are checked. Do not relabel the legacy module as Sensors HAL 2.0: HAL 2.0 requires a real FMQ-based `ISensors` implementation or a separately validated adapter.
+
+This closes the version-selection research boundary only. The exact wrapper build, service registration and device/runtime validation remain open.
