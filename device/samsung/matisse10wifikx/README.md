@@ -25,7 +25,7 @@ The active project target is Android 10 directly. Do not create intermediate And
 
 ## Required gates before enabling builds
 
-1. Validate Android 10 gralloc/mapper/ION/Mali compatibility at build and runtime; the stock HWC1.5 version is now known.
+1. Validate Android 10 gralloc/mapper/ION/Mali compatibility at build and runtime; HWC1 family is confirmed, but the exact composer hw_device_t.version remains unknown.
 2. Reconcile WLAN module/firmware selection with prior device observations; verify Bluetooth transport and firmware.
 3. Confirm the physical touchscreen wiring and selected DTB revision; current kernel parser and DTS regulator-property names match in source, but runtime operation is not tested.
 4. Complete exact AVG5 vendor/HAL dependency mapping, including Android 10 interface compatibility.
