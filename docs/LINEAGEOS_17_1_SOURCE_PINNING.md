@@ -39,3 +39,9 @@ Do not call the lock complete until the script reports success and the resulting
 ## Build-readiness consequence
 
 This resolves the exact manifest structure and creates a repeatable lock-generation procedure, but it does not produce the resolved SHA lock, sync Android sources, provision the host, or build a ROM. The T536 project remains **NOT BUILDABLE / NOT FLASHABLE** until the separate PIT, exact vendor payload, board-revision, implementation, and safe restore gates are satisfied.
+
+
+## Tool validation
+
+- The committed shell script passed a local `bash -n` syntax check.
+- Functional validation against a real 801-project checkout remains pending; no Android source checkout exists in the current environment, so no resolved lockfile is claimed.
