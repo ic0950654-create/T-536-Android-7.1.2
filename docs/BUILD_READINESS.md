@@ -957,3 +957,31 @@ synced and no product make-configuration has been run.
 Detailed rationale: `docs/SM_T536_ANDROID10_HAL_ABI_MATRIX.md`.
 Stage 2 remains incomplete; Stage 4 remains blocked before the full ROM
 build; Stage 5 remains not started.
+
+
+## Korean board DTS revision / GPIO audit — 2026-12-22
+
+Read-only inspection of the pinned exact-device kernel source found four
+Korean MATISSE10 WIFI board DTS variants:
+- rev00 selects GPIO include 00 and battery include 00.
+- rev01 selects GPIO include 01 and battery include 00.
+- rev02 selects GPIO include 02 and battery include 00.
+- rev03 covers hardware revisions 3–255 and reuses GPIO include 02.
+
+The GPIO include files contain real pin-state differences, including the
+TSP vendor/eMMC reset signal assignment between GPIO GPD1-5 and GPD4-2.
+The common DTSI also identifies the 1280x800 display/touch path, STM FTS
+touchscreen, K2HH accelerometer, WLAN_EN/host-wake signals and SM5703
+battery/charger nodes. It contains an inherited J7XELTE model string and
+`androidboot.selinux=disabled`; both must be corrected/reviewed for Android
+10. Its included SS315AP modem platform data must not cause cellular/RIL
+services to be enabled on the Wi-Fi model without proof.
+
+This is source-level evidence from the candidate kernel source, not proof
+that these DTS blobs exactly match AVG5 DTBH payloads or the tablet's physical
+revision. Keep all four DTB candidates; do not select one or change GPIO,
+battery, SELinux or modem configuration without exact AVG5 comparison.
+
+Detailed record: `docs/SM_T536_ANDROID10_DTS_BOARD_REVISION_AUDIT.md`.
+Stage 2 remains incomplete; Stage 4 remains blocked; Stage 5 remains not
+started.
