@@ -1,34 +1,63 @@
-name: Samsung DTBH host-tool compile check
+name: Samsung DTBH host-tool compile and AVG5 reproducibility check
 
 on:
   workflow_dispatch:
   push:
     paths:
       - ".github/workflows/dtbh-host-tool-compile.yml"
-      - "docs/SM_T536_ANDROID10_BOOT_FLOW_PORT_PLAN.md"
 
 jobs:
-  compile-pinned-exynos7870-dtbh-tool:
+  reproduce-avg5-dtbh:
     runs-on: ubuntu-22.04
     steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
       - name: Install host build dependency
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential libfdt-dev git
+          sudo apt-get install -y build-essential libfdt-dev python3
       - name: Fetch pinned reference source
         run: |
           git clone https://github.com/samsungexynos7870/android_device_samsung_gtaxlwifi.git reference
           cd reference
           git checkout 49dadf0ddf3d67cfc0b7a856f54bd101cc2b973a
-      - name: Compile DTBH generator only
+      - name: Download preserved AVG5 boot artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sm-t536-avg5-boot-preserved
+          repository: ic0950654-create/T-536-Android-7.1.2
+          run-id: 50759806450
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: avg5
+      - name: Extract original DTBH block and four DTBs
+        run: |
+          python3 - <<'PY'
+          import pathlib, struct
+          boot = pathlib.Path("avg5/boot.img").read_bytes()
+          base = 16887808
+          magic, version, count = struct.unpack_from("<4sII", boot, base)
+          assert magic == b"DTBH" and version == 2 and count == 4
+          out = pathlib.Path("avg5/dtbs")
+          out.mkdir(parents=True, exist_ok=True)
+          for i in range(count):
+              chip, platform, subtype, rev, rev_end, offset, size, space = struct.unpack_from("<8I", boot, base + 12 + i * 32)
+              assert chip == 7870 and platform == 0x50a6 and subtype == 0x217584da and space == 0x20
+              block = boot[base + offset:base + offset + size]
+              total = struct.unpack_from(">I", block, 4)[0]
+              (out / f"t536-rev{rev:02d}.dtb").write_bytes(block[:total])
+          pathlib.Path("avg5/original-dtbh.bin").write_bytes(boot[base:base + 460800])
+          PY
+      - name: Adapt model filter for the exact T536 DTB family
+        run: |
+          sed -i 's/#define DTBH_MODEL         "Galaxy Tab A WIFI"/#define DTBH_MODEL         "MATISSE10 WIFI KOR"/' reference/dtbhtool/include/samsung_dtbh.h
+          grep 'DTBH_MODEL' reference/dtbhtool/include/samsung_dtbh.h
+      - name: Compile DTBH generator
         run: |
           cd reference/dtbhtool
-          gcc -Wall -Wextra -Werror -Iinclude -Ilibdtbimg \
-            mkdtbimg.c dtbimg.c -lfdt -o "$GITHUB_WORKSPACE/dtbhtoolExynos"
-          "$GITHUB_WORKSPACE/dtbhtoolExynos" 2>usage.txt || status=$?
-          test "${status:-0}" -eq 1
-          grep -q -- "--dt_dir" usage.txt
-      - name: Record scope
+          gcc -Wall -Wextra -Werror -Iinclude -Ilibdtbimg mkdtbimg.c dtbimg.c -lfdt -o "$GITHUB_WORKSPACE/dtbhtoolExynos"
+      - name: Rebuild and compare DTBH byte-for-byte
         run: |
-          echo "PASS: pinned Exynos7870 DTBH generator compiled and its CLI usage was checked."
-          echo "This is a compile smoke test only: no T536 DTB inputs, no AVG5 byte comparison, and no boot image were produced."
+          ./dtbhtoolExynos --dt_dir avg5/dtbs --output avg5/rebuilt-dtbh.bin
+          cmp avg5/original-dtbh.bin avg5/rebuilt-dtbh.bin
+          sha256sum avg5/original-dtbh.bin avg5/rebuilt-dtbh.bin
+          echo "PASS: generated DTBH is byte-for-byte identical to the preserved AVG5 DTBH block."
