@@ -306,3 +306,12 @@ The existing Lights and Memtrack investigations were checked first; no hardware 
 - Remaining blockers: exact raw AVG5 payload and init/ueventd/sysfs evidence; target module/API inspection; accurate mapping and permissions; provider/service/VINTF/SELinux integration; controlled build and runtime brightness/memory-accounting tests.
 
 References: AOSP HAL overview (https://source.android.com/docs/core/architecture/hal); Android 10 device example showing Light and Memtrack HIDL packages (https://android.googlesource.com/device/google/sunfish/+/refs/heads/android10-d4-release/device.mk); AOSP Memtrack 1.0 interface and passthrough service (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-release/memtrack/1.0/).
+
+
+## Android 10 DRM / MediaDrm research — 2026-12-23
+
+The master closure matrix and prior TEE/security inventory were reviewed first. Existing Trustonic/MobiCore and `libSecMMCodec.so` candidate discoveries were not repeated. AOSP documents the pre-Android-11 DRM architecture separately from the Android 11+ architecture; Android 10 uses the legacy HIDL plugin model, with HIDL DRM interface versions available through the 1.x family (including 1.2). MediaDrm/MediaCrypto framework availability alone does not provide a working scheme plugin or hardware-backed protection.
+
+For SM-T536, the exact matching Widevine DRM plugin, OEMCrypto library, TEE OS/driver, trusted applications, secure storage/RPMB provisioning and secure codec/output path are not established. The existing 32-bit/64-bit `libSecMMCodec.so` candidates are not proven to be a DRM plugin or ordinary codec. No security keys, keyboxes, trustlets or provisioning data were accessed or modified; no DRM service, VINTF, init or SELinux configuration was enabled. No protected playback or security-level claim is made. Implementation remains blocked on authorized exact vendor payload/trust-chain evidence and controlled validation.
+
+References: AOSP DRM architecture (https://source.android.com/docs/core/media/drm); Android 10 HIDL DRM 1.2 interface (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-release/drm/1.2/).
