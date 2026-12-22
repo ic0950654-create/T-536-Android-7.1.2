@@ -1346,3 +1346,12 @@ activated, no tablet command was run, and no build/flash was performed.
 - The proprietary QCA CLD WLAN module/source and its exact kernel ABI, firmware/NVRAM request mapping, and Android 10 Wi-Fi HAL/supplicant integration remain unresolved. Wi-Fi is still a core integration blocker; no module path or firmware filename has been guessed.
 - User does not use GPS; GNSS work is deferred behind core boot/display/touch/Wi-Fi/audio/power compatibility.
 - Static source review only. No kernel/device-tree/product files were changed; no build, flash, ADB or runtime device operation occurred. Project remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## AVG5 stock WLAN module identity and compatibility gate — 2026-12-22
+
+- New exact AVG5 system audit run `51027269111`, artifact `17533776735`: `qca_cld_wlan.ko` is ELF64 AArch64, vermagic `3.18.14-11698733 SMP preempt mod_unload modversions aarch64`, and depends on `cnss_sdio`.
+- Its SDIO alias table explicitly contains `0271:0701`, matching the earlier observed SDIO ID. This is strong evidence for the stock Qualcomm CLD WLAN path and reconciles the previous `ar6k_wlan` label as non-authoritative by itself.
+- Stock system image contains multiple Qualcomm firmware/board-data candidates (bdwlan30/32, qwlan30, TLV rampatch/NVM/UTF files, WCNSS_cfg.dat and qcom_cfg.ini). The exact runtime firmware request/board revision mapping is not yet established. The CNSS dependency was not found in the system-partition file list, but other partitions were not fully enumerated.
+- Do not reuse the stock module until exact kernel release, exported symbol CRCs/config, module load/signature policy and CNSS dependency are matched. Wi-Fi HAL/supplicant integration remains open. No binaries/configs were changed; no build or device operation occurred.
+- GNSS remains deferred because the user does not use GPS. Project remains NOT BUILDABLE / NOT FLASHABLE.
