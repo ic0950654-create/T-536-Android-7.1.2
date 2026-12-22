@@ -23,7 +23,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [x] Exact AVG5 ELF inventory summarized (543 candidate objects; 541 ELF32 ARM) and CNSS DTS/source GPIO/regulator properties cross-checked
 - [x] Reproducible AVG5 ELF dependency summarizer added and tested against retained CI audit output
 - [x] Read-only audit workflow expanded to capture WCNSS/HCI/rfkill/mixer paths and kernel-module firmware/dependency metadata (fresh audit run pending)
-- [x] Bluetooth DTS/power GPIO mapping checked; AVG5 init lacks retained HCI/firmware sequence, so transport remains unresolved
+- [x] Bluetooth DTS/power GPIO mapping checked; fresh AVG5 audit confirms vendor stack and TLV firmware inventory, but HCI attach/selected firmware remain unresolved
 - [x] QCA6174 Bluetooth power-controller DT compatible and three GPIO indices mapped to the exact Korean DTS; HCI transport/firmware still open
 - [x] HAL wrappers, VINTF patterns, fstab/encryption, boot flow, thermal and battery/charger kernel support investigated
 - [x] Master investigation closure matrix created to prevent duplicate research
@@ -48,7 +48,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 - [Device-tree draft status](docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md)
 - [Exact-codename newer device-tree cross-check (reference only)](docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_CROSSCHECK.md)
 - [AVG5 vendor/HAL and driver cross-check](docs/SM_T536_ANDROID10_VENDOR_HAL_CROSSCHECK.md)
-- [Exact AVG5 ELF audit summary](docs/SM_T536_ANDROID10_AVG5_ELF_AUDIT_SUMMARY.md)
+- [Exact AVG5 ELF audit summary](docs/SM_T536_ANDROID10_AVG5_ELF_AUDIT_SUMMARY.md)\n- [Fresh AVG5 driver/firmware/HAL audit (2026-12-22)](docs/SM_T536_ANDROID10_AVG5_DRIVER_FIRMWARE_AUDIT_20261222.md)
 - [Partition layout checklist](docs/SM_T536_ANDROID10_PARTITION_LAYOUT_CHECKLIST.md)
 - [Boot-flow port plan](docs/SM_T536_ANDROID10_BOOT_FLOW_PORT_PLAN.md)
 - [Hardware source/driver audit](docs/SM_T536_ANDROID10_HARDWARE_SOURCE_DRIVER_AUDIT.md)
