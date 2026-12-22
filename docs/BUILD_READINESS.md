@@ -1404,3 +1404,11 @@ Priority sequence: trusted PIT + exact vendor payload + board revision evidence 
 - Corrected workflow run 51067877179 completed with the expected blocking exit code. Its logs now correctly identify all seven scaffold files as `TEMPLATE ONLY (not active)`, rather than falsely reporting them as absent; it also reports zero approved vendor payload files.
 - This is a successful diagnostic correction, not a passed ROM preflight. The gate must continue to block until the product files are properly implemented/activated after evidence gates and approved vendor payloads are available.
 - Three-button XML template workflow run 51067648634 remains successful. No product activation, full source sync, ROM build, flashing, ADB, or tablet operation occurred.
+
+
+## Parallel static-scaffold validation track — 2026-12-22
+
+- Added `.github/workflows/validate-device-scaffold.yml` to independently check that all seven inactive device-tree templates exist and are non-empty, parse the navigation overlay XML and assert the requested three-button values, and run `bash -n` on the LineageOS manifest resolver.
+- Workflow commit: `f024fc8074729f79a3d96794883163339ec0398b`; Actions run `51068170807` was queued when this note was written. Do not claim pass until its completed result is inspected.
+- This adds static guard coverage alongside the separate navigation overlay test. It does not activate templates, resolve the 801-project manifest, create vendor blobs, compile Android resources, or build a ROM.
+- The ROM preflight remains correctly blocked: seven device files exist only as inactive templates and there are zero approved proprietary vendor payload files. PIT/partition map, exact vendor payload, physical board evidence, source host/sync, product/HAL implementation, and runtime validation remain open.
