@@ -213,3 +213,11 @@ The same inventory confirms these location-related system paths: `priv-app/Fused
 - HIDL GNSS 2.0 extends the 1.1 interface lineage; a 2.0-facing service/adapter may still wrap the existing legacy gps_device_t / GpsInterface implementation. The unresolved engineering question is whether a source-backed Android 10 GNSS 2.0 adapter can bridge the AVG5 32-bit HAL and gpsd stack while preserving ABI and daemon IPC compatibility.
 - Keep the old 1.0 package as reference evidence only. Do not copy the unrelated Exynos/A720 2.0 proprietary stack. Target 2.0 adaptation remains unimplemented and requires the AVG5 dynamic-symbol/dependency result first.
 - AOSP matrix source: platform/hardware/interfaces/compatibility_matrices/compatibility_matrix.5.xml, framework matrix level 5, GNSS entry specifies HIDL 2.0-1 for IGnss/default.
+
+
+### Exact-device gpsd_shim build/load cross-check — 2026-12-22
+
+- In the exact-codename public reference tree, shims/libshim_gpsd/Android.mk builds gpsd_shim as a 32-bit shared library (LOCAL_MULTILIB := 32), with libssl and libutils as shared dependencies. gpsd.cpp supplies SensorManager compatibility stubs and an SSLv3_client_method compatibility alias.
+- device.mk includes gpsd_shim in PRODUCT_PACKAGES, but the inspected board init RC starts gpsd directly as /system/bin/gpsd -c /system/etc/gps.xml and contains no LD_PRELOAD setting or explicit shim invocation. The checked source paths do not establish whether gpsd_shim is loaded through DT_NEEDED, another preload/configuration mechanism, or is merely packaged unused. Do not assume it is active.
+- The reference proprietary-files.txt lists bin/gpsd, lib/hw/gps.default.so and lib/libwrappergps.so, but provides no source firmware hash or build identity tying those exact payloads to this project's AVG5 files. No binary provenance equivalence is established.
+- A new AVG5 audit run (51026462364) is extracting the gps.default.so, libwrappergps.so and gpsd candidate ELF dynamic-symbol/dependency inventories. Until that artifact is available and reviewed, legacy GPS HAL ABI compatibility remains unknown.
