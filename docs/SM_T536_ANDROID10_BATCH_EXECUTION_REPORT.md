@@ -197,3 +197,12 @@ AOSP Health documentation was checked against the SM-T536 kernel/SYSTEM evidence
 The SM-T536 has an identified SM5703 fuel-gauge/charger driver path, but the retained evidence does not establish the actual runtime power_supply names, attributes, units, sign conventions or charging-state mapping. No target Health HAL provider was found in the retained SYSTEM inventory. The normal framework, off-mode charger and recovery must all use correct battery information; in particular, recovery battery checks must not be replaced with an always-healthy stub.
 
 Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 Health HAL version-selection research boundary; implementation, SELinux/VINTF integration and controlled battery/charging validation remain open.
+
+
+## Android 10 Memtrack HAL compatibility check (2026-12-22)
+
+AOSP Android 10 Memtrack interface/build sources were checked. The Android 10 interface is HIDL `android.hardware.memtrack@1.0`; AOSP supplies a default passthrough service for legacy libhardware modules, and Android 10 device product examples package a device-specific memtrack module alongside the generic implementation and service.
+
+The retained SM-T536 AVG5 inventory lists `memtrack.exynos5.so`, but does not contain its raw bytes, exported symbols, module API/version, dependency closure or runtime accounting results. It is therefore a candidate only, not a proven compatible HAL. The exact `memtrack_module_t` contract and meaningful per-process GPU/graphics memory records must be verified before enabling the wrapper. No dummy or always-zero provider, active product package, service rc, VINTF entry or SELinux rule was created.
+
+Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 Memtrack interface-selection research boundary; implementation and runtime validation remain open.
