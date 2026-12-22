@@ -11,7 +11,7 @@ Last updated: 2026-12-22
 - Documentation: research, ELF ABI/dependency inventory, LineageOS 17.1 ABI make-logic review, and Korean board-revision/GPIO audit expanded through 2026-12-22.
 - Kernel candidate: exact source/config/toolchain baseline successfully built to Image.gz in kernel-only CI; Android 10 integration not built.
 - Device tree: non-buildable templates only; four Korean DTS revision variants and material GPIO differences documented, but no active Android 10 DTB package.
-- Vendor blobs: no proprietary payload copied or approved; exact AVG5 path/hash/ELF inventory is stronger, but seven candidate unresolved dependency names remain.
+- Vendor blobs: no proprietary payload copied or approved. Fresh exact AVG5 audit artifact `17525404422` confirms QCA CLD module dependency/SDIO alias and candidate WLAN/BT firmware files, plus target audio/sensor HAL and mixer XML paths/hashes; firmware request mapping, XML contents, HAL API closure and seven candidate unresolved ELF dependency names remain open.
 - Boot image: legacy header, page size, addresses, four-DTB DTBH structure, and stock image-ID recipe audited; bootloader acceptance and physical revision selection remain unknown.
 - Partition map: stock by-name labels, mount points and filesystems known; exact AVG5 PIT geometry and capacities remain unknown.
 - Stock restore package: full trusted AP/BL/CSC + PIT restore set not verified and assembled.
@@ -27,7 +27,7 @@ Last updated: 2026-12-22
 | Partitions | Names/mounts/filesystems known from stock fstab; PIT sizes/offsets/capacities unavailable | Partial |
 | Kernel | Pinned source/config/toolchain successfully produced Image.gz in CI; Android 10 integration/DTB packaging still pending | Partial |
 | Device tree | Only research templates; no active BoardConfig/product/Android 10 DTS package | Blocked |
-| Vendor | Path/hash/ELF inventory and selected HAL dependencies known; actual approved blob set and Android 10 interface compatibility incomplete | Blocked |
+| Vendor | Exact AVG5 module/HAL/firmware path+hash inventory expanded; actual approved blob payload, firmware request mapping, XML contents, ELF closure and Android 10 interface compatibility incomplete | Partial / hard build gate |
 | Recovery | Exact trusted stock AP/PIT restore package not verified or preserved as a complete archive | Blocked |
 | ROM | Reproducible host build and artifact validation | Blocked |
 
