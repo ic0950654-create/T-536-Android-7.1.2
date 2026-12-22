@@ -33,7 +33,7 @@ A closed item must not be re-investigated just to produce another report. Re-ope
 | Current DTB report | Previously read selected-DTB property reports rev03; this is not independent PCB measurement | PARTIAL |
 | Working board candidate | rev03 is preferred for further source work; physical PCB identity and bootloader selection behavior are not independently proven | BLOCKED — INPUT/DEVICE TEST |
 | Rev03 node comparison | Focused 589-node / 4,044-property FDT inspection matched root identity and key touch, SM5703, fuel gauge, accelerometer nodes | PARTIAL — exhaustive semantic comparison not completed |
-| DTS anomaly | Stock/source contain plural `samsung,pins-function` at accelerometer pinctrl while inspected driver reads singular `samsung,pin-function`; stock behavior unresolved | BLOCKED — INPUT |
+| DTS anomaly | Earlier plural/singular pinctrl-property concern was rechecked; the touchscreen regulator driver parser and DTS property names match. Physical wiring/regulator behavior and runtime touch remain unverified | CLOSED (source-name comparison); runtime PARTIAL |
 | Touchscreen | rev03 uses STM FTS at I2C 0x49; source-level driver parser/property-name comparison found matching names; physical wiring, regulator behavior and runtime touch remain unverified | PARTIAL / DEVICE TEST |
 | Display/panel | DECON/DSIM, 1280x800, panel `ili101al06`, TC358764 recorded in device source; runtime modeset/panel sequencing not proven | PARTIAL / DEVICE TEST |
 | GPIO variants | Four Korean board DTS variants contain material GPIO/pinctrl differences; preserve variants until revision is independently confirmed | CLOSED (comparison); hardware selection blocked |
