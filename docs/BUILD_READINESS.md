@@ -1243,3 +1243,12 @@ activated, no tablet command was run, and no build/flash was performed.
 - The explicit updatable path is `mainline_system.mk` -> `updatable_apex.mk`, which sets `ro.apex.updatable=true` and `TARGET_FLATTEN_APEX := false` unless overridden. A separate `mainline_system_arm64` product in the generic product list does not imply the SM-T536 product uses it.
 - Flattened APEX remains the leading candidate for a conventional tablet product, but cannot be declared selected until the SM-T536 product is activated and its complete inheritance/build variables are resolved.
 - No product, kernel or device settings changed; no build or device operation performed. See `docs/SM_T536_ANDROID10_APEX_KERNEL_COMPATIBILITY.md`.
+
+
+## ART / userspace ABI review — 2026-12-22
+
+- Existing scaffold records stock userspace ABI as 32-bit ARM (`armeabi-v7a,armeabi`) and stock ramdisk zygote32. Exact pinned kernel is ARM64 and its defconfig has `CONFIG_COMPAT=y` and `CONFIG_BINFMT_ELF=y`.
+- AOSP Android 10 `base_system.mk` defaults to `init.zygote32.rc` / `ro.zygote=zygote32`. Dual 32/64-bit app support is an explicit `core_64_bit.mk` opt-in and selects `zygote64_32`; an ARM64 kernel alone does not imply 64-bit userspace.
+- Preferred initial candidate: 32-bit ARM userspace + zygote32 on the ARM64 kernel, matching stock ABI and existing zygote evidence. This is provisional, not an activated product/build decision.
+- Remaining gates: exact proprietary ELF closure, linker namespaces/vendor compatibility, full ART/dex2oat source/build validation, media/graphics/HAL dependency closure and final product inheritance. Do not inherit core_64_bit.mk merely because the kernel is ARM64.
+- Detailed review: `docs/SM_T536_ANDROID10_ART_ABI_COMPATIBILITY.md`. No source tree sync, build, product activation or device action performed.
