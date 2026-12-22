@@ -14,11 +14,7 @@ The two ELF64 entries are:
 - `lib/modules/qca_cld/qca_cld_wlan.ko` — kernel module
 - `lib64/libSecMMCodec.so` — secure media codec library
 
-The same SONAME also exists as a 32-bit `lib/libSecMMCodec.so`. This means
-the 64-bit copy alone does not prove that the Android 10 product needs a
-64-bit primary userspace. It does, however, need an explicit usage check
-before the final ABI choice. The 32-bit zygote and 32-bit core HAL baseline
-remain the strongest first test direction.
+The same SONAME also exists as a 32-bit `lib/libSecMMCodec.so`. No audited ELF object has a direct `DT_NEEDED` reference to either copy, and the exact AVG5 `build.prop` advertises only `armeabi-v7a,armeabi`. The 64-bit copy may be unused residue or dynamically loaded by a non-core path; it does not by itself justify 64-bit primary userspace. ARM32 primary remains the strongest first Android 10 test direction, pending a caller/dlopen check and complete service inventory.
 
 ## Candidate dependency closure gaps
 
