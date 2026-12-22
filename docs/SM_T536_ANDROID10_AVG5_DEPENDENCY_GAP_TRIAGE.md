@@ -1,0 +1,67 @@
+# SM-T536 AVG5 unresolved ELF dependency triage
+
+Date: 2026-12-22
+Target: SM-T536 / matisse10wifikx / KOO / T536KXU1AVG5
+Source artifact: `sm-t536-avg5-system-audit`, artifact ID `17527307434`, workflow run `51011001303`
+System image SHA-256: `ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0`
+
+## Acquisition status — exact distinction
+
+- The exact AVG5 AP archive has been downloaded and checksum-verified by the existing CI workflow; the extracted system image was audited read-only.
+- The retained workflow artifact contains text reports (paths, hashes, ELF headers, SONAME and DT_NEEDED metadata). It does **not** contain proprietary ELF payloads.
+- The repository's `vendor/samsung/matisse10wifikx/proprietary/` directory is still unpopulated; there is no approved vendor binary set.
+- Therefore the project has exact source identity and metadata for selected blobs, but has **not acquired/committed the actual proprietary libraries** for Android 10 integration.
+- The latest audit artifact was downloaded and its report ZIP inspected locally for this triage. No firmware or binary payload was extracted or copied from the artifact into the repository.
+
+## Exact DT_NEEDED referrer mapping
+
+The seven previously identified absent basenames resolve to these exact referring ELF objects in the 543-record report:
+
+| Candidate absent basename | Exact AVG5 referring ELF object(s) | Likely feature group | Triage |
+|---|---|---|---|
+| `libloc_core.so` | `vendor/lib/hw/flp.default.so`; `vendor/lib/libflp.so`; `vendor/lib/libgeofence.so`; `vendor/lib/libizat_core.so` | Qualcomm location / FLP / geofence | Keep unresolved. The stock GPS HAL's direct dependency list does not include this group. Do not assume FLP/geofence is required for basic GPS or remove it without service/package graph evidence. |
+| `libgps.utils.so` | Same four location objects above | Qualcomm location / FLP / geofence | Same group-level gate; resolve exact partition path, symlink or omitted payload. |
+| `liblbs_core.so` | `vendor/lib/hw/flp.default.so`; `vendor/lib/libflp.so`; `vendor/lib/libgeofence.so` | Qualcomm location / FLP / geofence | Same group-level gate. |
+| `libloc_api_v02.so` | `vendor/lib/libizat_core.so` | Qualcomm IZat/location API | Same group-level gate. |
+| `libGLESv3.so` | `lib/libsaiv_vision.so` | Samsung SAIV vision / graphics | Resolve against framework exports, alternate paths and symlinks before treating as a missing vendor blob. The referring object is an optional-looking vision feature path, not the core gralloc/HWC object in this report. |
+| `libfrsdk.so` | `lib/libfilterpack_facedetect.so` | Face-detection filter / camera-vision feature | Feature dependency, not a demonstrated core boot dependency. Keep camera/vision files quarantined until product package selection; user camera preference alone is not permission to remove shared dependencies. |
+| `libseckeyprov.so` | `priv-app/SmartManager_v3_NoIcon/lib/arm/libjni_drk.so` | SmartManager app JNI | The observed direct referrer is the SmartManager app JNI library. This does **not** establish a Gatekeeper, Keymaster or TEE HAL dependency. Do not transplant a guessed security provider or provisioning material. |
+
+## Exact referrer identity (SHA-256)
+
+These hashes identify the referring AVG5 objects, not the absent dependency files:
+
+- `lib/libsaiv_vision.so`: `744e7e9edfe0c0b1aa95538b2ba4587bd32112727139dff38bbf609eab578c9c`
+- `lib/libfilterpack_facedetect.so`: `f0b6de2b89aeb4bb621c8e20ba38c5c2b5d15539c5389074bafd36fc3674c723`
+- `vendor/lib/hw/flp.default.so`: `bb96efe013f5ea3c68fd14ccdbdb7c7a491a16ba1cad0d2115bb3a0190d7afc2`
+- `vendor/lib/libflp.so`: `385f58a4feff970a5bfe2c85ff84b6988daeee0d1480405d2891b7113d43f495`
+- `vendor/lib/libgeofence.so`: `6327ebe58b83cf6fda834e31873bedfee3dbc1e92f59499545d2cb5c42769bdf`
+- `vendor/lib/libizat_core.so`: `991ea717ee22a8a259525a86885848a909c2f0a9f47e7b6dd4a39cc696452f4e`
+- `priv-app/SmartManager_v3_NoIcon/lib/arm/libjni_drk.so`: `04ae44a3766794e852553d25aa0ba00c4dc0189e4db64a87a25d076dc9882d8a`
+
+## What this triage establishes — and does not
+
+Established:
+- The seven candidates are not one single missing core library group; they split into location/FLP, SAIV vision, face-detection, and SmartManager JNI feature groups.
+- Five location-library references are concentrated in four FLP/IZat objects; the stock `lib/hw/gps.default.so` is not among those referrers.
+- The exact system inventory contains SmartManager and SAIV/face-related package and framework paths corresponding to the referrer families.
+- All seven referring objects are ELF32 ARM, consistent with the stock 32-bit userspace evidence.
+
+Not established:
+- Whether any candidate basename exists as a symlink alias or under an unindexed alternate partition. The current workflow uses `find -type f`; its path inventory omits symlinks.
+- Whether each referring library is loaded by a service/package retained in the eventual Android 10 product.
+- Whether Android framework namespaces provide any candidate basename.
+- Whether a candidate dependency is truly absent at runtime, dynamically loaded, optional, or unused.
+- Android 10 linker namespace, symbol-version, API, service/HIDL, SELinux or runtime compatibility.
+
+## Next safe evidence steps
+
+1. Extend the read-only audit to record symlink paths and targets across the mounted exact AVG5 system image, then re-run the basename/path resolution before labelling any file missing.
+2. Map the four FLP/IZat referrers to exact stock service declarations and package permissions; keep basic GPS separate from optional fused-location/geofence functionality.
+3. Map SAIV and face-detection referrers to the packages/services that load them; only then decide whether those features belong in the initial Android 10 product.
+4. Inspect SmartManager JNI loading context before deciding whether its app package is included. Do not substitute a guessed security library.
+5. For every retained object, require exact source path, SHA-256, ELF ABI, transitive dependency closure, licence/redistribution decision and Android 10 interface/namespace plan before adding it to a proprietary manifest.
+
+## Safety and status
+
+No proprietary ELF binary was committed or redistributed. No active vendor/product makefile was created. No device, ADB, flashing, wipe, partition or runtime test was performed. The project remains NOT BUILDABLE / NOT FLASHABLE.
