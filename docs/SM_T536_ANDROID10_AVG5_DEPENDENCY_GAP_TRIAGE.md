@@ -108,3 +108,12 @@ The same inventory confirms these location-related system paths: `priv-app/Fused
 - `etc/gps.xml` identifies a Broadcom GLGPS configuration and serial path `/dev/ttySAC1`; it enables LBS but disables RIL integration. `gps.conf` contains SUPL and XTRA settings. Feature XML declares Android location/network/GPS and Samsung SLocation level 10.
 - Important scope correction: the downloaded artifact did not contain an `init-rc-content.txt` report, so this run does not establish init service declarations. The system-image inventory previously showed no `*.rc`; boot-ramdisk analysis remains a separate pending step. Do not equate the manifest service declaration with an init RC service.
 - Static evidence only; no proprietary binaries committed, and no device/ADB/flash/wipe/partition/runtime operation performed.
+
+## AVG5 boot-ramdisk init/GPS service mapping — 2026-12-22
+
+- Reused the existing exact AVG5 preserved boot artifact (run 50759806450, artifact 17421315347); verified ramdisk SHA-256 4e0f837a2d8a3dbf247fd8209e755103a7d5aabe9e7c780cf621fc8381f63488. No duplicate firmware extraction was run.
+- Unpacked the gzip/Cpio ramdisk read-only. init.samsungexynos7870.rc declares gpsd /system/bin/gpsd -c /system/etc/gps.xml as a main-class service running as user gps with system/inet/net_raw groups. It configures /dev/ttySAC1, the Samsung GPS power sysfs node and /data/system/gps.
+- No init RC service named FLP, IZat, fused-location or geofence was found. This only means no separate init daemon with those names was declared; the fused framework service is separately declared inside FusedLocation.apk, and native libraries can be loaded inside app/service processes.
+- init.rc links /vendor to /system/vendor; default.prop sets ro.zygote=zygote32. The board RC imports init.fac.rc, but that file is absent from the ramdisk CPIO listing; contents and significance remain unknown.
+- Keep three layers separate: stock gpsd daemon, Android com.android.location.fused.FusedLocationService, and Qualcomm FLP/IZat native library set. Android 10 integration is not established by stock RC evidence.
+- Static host inspection only; no device/ADB/flash/wipe/partition/runtime action.
