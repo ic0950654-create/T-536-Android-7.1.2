@@ -371,3 +371,24 @@ References: AOSP Keymaster overview (https://source.android.com/docs/security/fe
 - Non-A/B recovery-based OTA is only a provisional investigation candidate, not an approved implementation. It remains blocked on exact PIT, stock recovery/restore evidence, Samsung recovery-entry behavior, signed-package verification and controlled recovery validation.
 - Android 10 CDD requires signed update verification and offline OTA via reboot for Wi-Fi-capable devices; A/B support is recommended, not assumed mandatory for this legacy target.
 - No recovery/OTA package was built or installed; no device, partition or bootloader operation occurred.
+
+
+## Android 10 Thermal HAL / Health HAL compatibility boundary — 2026-12-23
+
+### Thermal HAL
+- AOSP Android 10 introduces Thermal HAL 2.0 and the framework thermal service. For Android 10 through Android 13, the vendor-facing IThermal HAL contract is HIDL; Android 14 moves this interface to AIDL.
+- Thermal HAL 2.0 exposes current thermal sensor information, cooling-device information and severity-change callbacks. Android 10 framework clients consume thermal status and mitigation events; the reported severity must accurately represent the required mitigation level.
+- The SM-T536 kernel TMU path is already identified in the project evidence. That does not establish an Android Thermal HAL provider, its sensor names/types, sysfs paths, units, thresholds, cooling-device mapping, callback behavior, or runtime registration.
+- Safe integration direction: implement a target-specific HIDL Thermal 2.0 provider only after the exact TMU/thermal sysfs ABI and thermal-zone mapping are verified. Preserve kernel and framework thermal mitigation; do not suppress sensors, invent temperatures/thresholds, or disable throttling/shutdown behavior. Runtime thermal validation remains outstanding.
+
+### Health HAL
+- Android 10 integration must be evaluated against the Health HIDL 2.0 contract. The interface reports battery and charger properties through IHealth and callbacks; AOSP's Health implementation can bridge legacy battery-monitor/sysfs inputs, but the existence of that helper does not prove target-specific sysfs compatibility.
+- SM-T536's SM5703 battery/charger kernel path is identified, but exact /sys/class/power_supply nodes, property units, status/health/technology mapping, current/voltage sign conventions, capacity behavior, charger detection, and off-mode charger/recovery integration are not verified from the available raw payload.
+- Safe integration direction: retain the existing kernel battery/charger drivers and derive a Health 2.0 provider from exact stock sysfs evidence. Do not fabricate battery values, hard-code capacity, or alter charging/protection limits. Verify BatteryService, charger and recovery consumers separately.
+
+### Evidence boundary / status
+- These are AOSP interface and integration-boundary findings, not proof that either HAL is implemented or operational on SM-T536.
+- No HAL binary/service, VINTF declaration, init rule, SELinux policy, product package, threshold table or sysfs mapping was created or activated. No build, flash, ADB or device operation occurred.
+- Remaining blockers: exact AVG5 raw SYSTEM/VENDOR payload and init/ueventd configuration; exact thermal-zone and power-supply sysfs inventory; validated property units and semantics; provider implementation; VINTF/init/SELinux integration; controlled build and runtime thermal/charging tests.
+
+References: AOSP Thermal mitigation (https://source.android.com/docs/core/power/thermal-mitigation); Android 10 release notes (https://source.android.com/docs/whatsnew/android-10-release); AOSP Performance and Health (https://android.googlesource.com/platform/docs/source.android.com/+/02a62fc2556af74122fd3ab113a393961bec4ec7/en/devices/tech/health/index.md); Health 2.1 implementation documentation (https://source.android.com/docs/core/perf/health/implementation-2-1).
