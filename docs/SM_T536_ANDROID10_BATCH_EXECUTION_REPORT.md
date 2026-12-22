@@ -179,3 +179,12 @@ The exact AVG5 audit identifies `power.exynos5.so` as an ELF32 ARM legacy power-
 The retained artifact does not contain the raw module bytes or exported symbols, so it is not yet proven that this Samsung binary exposes a compatible module interface. Exact sysfs nodes, CPU/GPU hint operations, service registration, SELinux policy and runtime behavior are also unverified. No frequencies, governor controls or boost values have been guessed. Thermal and battery protections must remain enabled.
 
 Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 interface-selection research boundary; Power HAL implementation remains blocked on exact binary/source evidence and controlled validation.
+
+
+## Android 10 Thermal HAL compatibility check (2026-12-22)
+
+AOSP Android 10 documentation was checked against the retained SM-T536 kernel and SYSTEM inventory. Android 10's thermal mitigation design uses HIDL Thermal HAL 2.0 to expose current temperatures, thresholds, severity-change callbacks and cooling-device information. Thermal HAL 1.0 provides only the older polling contract and does not report current throttling severity, so it is not a complete Android 10 implementation.
+
+The SM-T536 investigation has established the Exynos TMU/thermal framework and CPU/GPU cooling source paths, but exact runtime thermal-zone enumeration, sensor type/name mapping, trip thresholds, cooling-device states and sysfs control semantics remain unknown. No target Thermal HAL provider was identified in the retained SYSTEM inventory. Therefore no provider, threshold table, or sysfs mapping was invented; implementation remains blocked on exact kernel/runtime evidence and later controlled validation. Thermal throttling and shutdown protections must remain enabled.
+
+Updated the vendor/HAL cross-check and master investigation matrix. This closes only the Android 10 Thermal HAL interface-selection research boundary; implementation and device validation remain open.
