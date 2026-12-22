@@ -108,3 +108,12 @@ The system image also contains the following radio-related candidate files:
 This inventory confirms that the AVG5 system image contains both a QCA CLD WLAN module and multiple Qualcomm radio firmware/configuration candidates. It does **not** establish which individual firmware file is requested by the module at runtime, whether every file belongs to Wi-Fi versus Bluetooth, or whether the stock CNSS boot-ramdisk module and the system QCA CLD module form a working pair on the candidate Android 10 kernel. Preserve the full set for offline dependency mapping; do not arbitrarily select or rename firmware.
 
 The candidate dependency inventory also includes six files under `etc/secure_storage/**/ss_id`. These are explicitly excluded from vendor extraction and redistribution. They are device/security provisioning state, not ordinary HAL libraries.
+
+
+## AArch64 user-space library cross-check
+
+The two ELF64 records require separate interpretation:
+- `lib/modules/qca_cld/qca_cld_wlan.ko` is an AArch64 kernel module, consistent with the ARM64 kernel. It is not a 64-bit Android userspace library.
+- `lib64/libSecMMCodec.so` is an AArch64 userspace library, but the same system image also contains `lib/libSecMMCodec.so` as an ELF32 ARM object with the same SONAME and a 32-bit-compatible dependency list.
+
+No ELF `DT_NEEDED` record in the audited metadata directly names `libSecMMCodec.so`; however, Android code may load it dynamically through JNI or another runtime lookup, which this static dependency scan cannot exclude. The existence of the 32-bit counterpart means this one 64-bit copy does not, by itself, require a 64-bit primary Android userspace. Confirm the actual loader/call path before excluding either copy.
