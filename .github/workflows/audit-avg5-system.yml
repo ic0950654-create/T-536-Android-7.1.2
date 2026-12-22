@@ -198,6 +198,38 @@ jobs:
               } >> work/report/graphics-symbols.txt
             done
 
+            # Targeted GPS HAL / gpsd dynamic-symbol inventory. Read-only text only.
+            # This verifies exported ABI entry points without copying proprietary payloads.
+            : > work/report/gps-hal-symbols.txt
+            for rel in \
+              lib/hw/gps.default.so \
+              lib/libwrappergps.so \
+              system/bin/gpsd \
+              bin/gpsd \
+              vendor/bin/gpsd \
+              vendor/bin/hw/gpsd; do
+              f="work/mnt/$rel"
+              [ -f "$f" ] || continue
+              {
+                echo "===== $rel ====="
+                file "$f"
+                sha256sum "$f"
+                if readelf -h "$f" >/dev/null 2>&1; then
+                  echo "-- ELF header --"
+                  readelf -h "$f" | grep -E 'Class:|Data:|Machine:|Type:'
+                  echo "-- Dynamic dependencies and SONAME --"
+                  readelf -d "$f" 2>/dev/null | grep -E 'NEEDED|SONAME' || true
+                  echo "-- Defined dynamic symbols --"
+                  readelf --dyn-syms --wide "$f" 2>/dev/null | awk '$7 != "UND" && NR > 3 {print $8}' | sort -u
+                  echo "-- Undefined dynamic symbols --"
+                  readelf --dyn-syms --wide "$f" 2>/dev/null | awk '$7 == "UND" {print $8}' | sort -u
+                else
+                  echo "-- Not an ELF object --"
+                fi
+                echo
+              } >> work/report/gps-hal-symbols.txt
+            done
+
             # Targeted gralloc module metadata; text output only.
             GRALLOC="work/mnt/lib/hw/gralloc.exynos5.so"
             if [ -f "$GRALLOC" ]; then
