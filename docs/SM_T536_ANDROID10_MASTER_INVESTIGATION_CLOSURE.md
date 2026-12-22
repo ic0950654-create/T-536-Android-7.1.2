@@ -96,7 +96,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Vendor tree | No complete generated vendor tree or final proprietary-files manifest | NOT STARTED |
 | ABI/VNDK | 32-bit vendor blobs and framework/vendor boundary require exact dependency and VNDK compatibility review | BLOCKED — INPUT |
 | VINTF | HAL interface/dependency matrices and generic wrapper patterns have been reviewed and documented | CLOSED (research matrix) |
-| VINTF implementation | Final target manifest/matrix and compatibility checks not authored/run | NOT STARTED |
+| VINTF implementation | Integration architecture and safe authoring gates documented; no target manifest/matrix or service fragments approved, and no assemble_vintf/check_vintf run | BLOCKED — EXACT HAL/SERVICE SELECTION, FCM TARGET, PINNED LOS17.1 TREE |
 | Init | APF4 reference init imports/services classified; APF4 is not AVG5. No Android 10 init graph is activated | PARTIAL |
 | First-stage mount | Android 10 first-stage init, system-as-root, vendor fstab and mount ordering require exact partition map and boot strategy | BLOCKED — INPUT |
 | SELinux preparation | SELinux preparation README and enforcing-mode requirements exist; stock `androidboot.selinux=disabled` is documented as a setting to remove | CLOSED (requirements documented) |
