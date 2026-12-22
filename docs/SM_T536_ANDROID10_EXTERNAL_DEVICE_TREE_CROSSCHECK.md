@@ -33,6 +33,17 @@ These findings expose an important architecture conflict: the exact AVG5 stock s
 6. Its README says proprietary blobs are excluded; a file list alone does not supply or validate the required AVG5 payload.
 7. Some repository paths/configuration require further audit for cross-device carry-over before any reuse.
 
+## Reference-tree quality warnings
+
+The source tree itself contains signs that some files are inherited or stale:
+- It includes a separate `lineage_gtaxlwifi.mk` for SM-T580.
+- Its `setup-makefiles.sh` sets `DEVICE=gtaxlwifi` and generates files under the T580 vendor path, despite the repository being named for T536.
+- Its BoardConfig selects a 64-bit primary userspace, while the proprietary inventory lists several 32-bit Samsung HALs; this requires dependency and multilib validation.
+- Its fstab contains parallel ext4/f2fs entries for the same CACHE and USERDATA partitions and uses Android 15-era first-stage mount flags.
+- Its product config and package selection are specific to LineageOS 22.1 and include nonessential components outside this Android 10 target.
+
+These are concrete reasons to treat the repository as a clue source, not as a trusted port recipe. Do not copy its vendor extraction script, fstab, package list or sepolicy.
+
 ## Android 10 decisions
 
 - Keep the current Android 10 BoardConfig as a template only.
