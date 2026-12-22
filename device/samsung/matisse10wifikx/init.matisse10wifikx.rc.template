@@ -23,6 +23,23 @@
 #   - EFS and calibration files
 # Revalidate each node and SELinux label; do not bulk-copy Android 6 actions.
 #
+
+# Exact AVG5 Bluetooth observations (still NOT ported as active Android 10 actions):
+# - DT compatible is qca,qca6174. Power-control driver GPIO order is:
+#   BT_EN=GPD4_0, BT_WAKE=GPA1_2, BT_HOST_WAKE=GPA1_6.
+# - Stock init grants bluetooth access to /dev/ttySAC0 and rfkill0 state/extldo.
+# - wc_transport.start_hci=true starts /system/bin/wcnss_filter; false stops it.
+# - BD_ADDR path is /efs/bluetooth/bt_addr.
+# - Exact firmware request names and Android 10 HCI attach/HAL ownership remain
+#   unverified. Do not copy the LineageOS 22.1 QCOM Rome/HCI UART recipe.
+#
+# Exact CNSS SDIO source/DTS cross-check:
+# - WLAN node compatible qcom,cnss_sdio; WLAN_EN=GPD3_6,
+#   WLAN_HOST_WAKE=GPA2_2, vdd-wlan-supply=cnss_dcdc_en.
+# - cnss_dcdc_en is active-high GPIO GPA0_6 with 4000-us startup delay.
+# - CNSS source requires the supply and both GPIO properties, then raises
+#   WLAN_EN and enumerates SDIO. Runtime hardware behavior is not tested.
+
 # Android 10 migration TODO:
 # 1. Reconcile first-stage init and legacy Samsung boot image layout.
 # 2. Port only necessary actions/services, with correct SELinux labels.
