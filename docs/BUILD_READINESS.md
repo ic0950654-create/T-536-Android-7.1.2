@@ -875,3 +875,20 @@ was activated, no Android source tree was synced, and no ROM build was run.
 The full vendor ELF/dependency inventory, Android 10 linker/HAL validation,
 PIT geometry and active device configuration remain outstanding. Stage 4
 remains blocked before full ROM compilation; Stage 5 remains not started.
+
+
+## Vendor dependency triage update — 2026-12-22
+
+The public exact-codename proprietary-files reference manifest was reviewed
+read-only and contains 129 listed paths across audio, graphics, camera,
+GPS/sensors, WLAN firmware/driver, Bluetooth/radio, multimedia/DRM and
+secure-world-sensitive groups. This is a dependency map, not an AVG5
+extraction or a verified Android 10 vendor payload. Secure-world registry
+and provisioning-sensitive entries are quarantined from blind copying.
+The WLAN module and firmware require a separate kernel ABI/firmware match;
+stock module loading into a different kernel is not approved.
+
+No binaries were acquired or copied, no vendor makefile was activated, and
+no ROM build was run. Vendor gate remains blocked pending exact AVG5 payload
+and complete hash/ELF/dependency/HAL compatibility audit. Stage 4 remains
+blocked before full ROM compilation; Stage 5 remains not started.
