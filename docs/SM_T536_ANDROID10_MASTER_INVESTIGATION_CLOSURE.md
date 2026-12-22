@@ -410,3 +410,16 @@ References (official provider documentation):
 - The exact tested make form is `make -C kernel O="$GITHUB_WORKSPACE/out" ARCH=arm64 CROSS_COMPILE="$GITHUB_WORKSPACE/toolchain/bin/aarch64-linux-android-" -j2 Image.gz`. The command-line CROSS_COMPILE override is required because the source Makefile contains a hardcoded developer-local path.
 - The source supports a separate `dtbs` target, but the successful run did not build DTBs. Baseline-only compile, DTB output, final config, modules, boot packaging and ROM remain open. Detailed command sequence and caveats: `docs/SM_T536_ANDROID10_KERNEL_ANDROID_BUILD_INTEGRATION_AUDIT.md`.
 - No workflow edit/re-run, no source/defconfig change, no Android ROM build and no device operation occurred.
+
+
+## Exact SM-T536 DTB target audit — 2026-12-23
+
+- At kernel source commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`, the device-tree directory contains four board-specific source files: `exynos7870-matisse10wifi_kor_open_00.dts` (MATISSE10 WIFI KOR rev00; hw_rev 0), `_01.dts` (rev01; hw_rev 1), `_02.dts` (rev02; hw_rev 2), and `_03.dts` (rev03; hw_rev 3 through 255).
+- Each includes `exynos7870-matisse10wifi_common.dtsi` and revision-specific GPIO data. The common DTSI has a generic Samsung J7XELTE model string, while the four top-level board files identify MATISSE10 WIFI KOR. This is board-specific source evidence but does not establish the user's physical hardware revision.
+- `arch/arm64/boot/dts/Makefile` only adds generic `exynos7870-smdk7870.dtb`, `exynos7870-universal7870.dtb`, and `exynos7870-universal7870_rev01.dtb` under `CONFIG_SOC_EXYNOS7870`; it does **not** register the four MATISSE10 WIFI KOR DTS files in the default `dtbs` list. A generic `make dtbs` therefore does not prove T536 board DTS compilation.
+- `arch/arm64/Makefile` provides an explicit `%.dtb: scripts` target delegating to `arch/arm64/boot/dts`; direct named targets are the appropriate compile probe.
+- Updated `.github/workflows/kernel-build-probe.yml` to pin the observed GCC 4.9 toolchain branch head SHA `5e030eafe024784a73cdf47e6936ac0dbfc763dc` and build all four exact board-revision targets in the same out-of-tree configuration. It checks each output, records SHA-256 and uploads DTBs/build log. This does not choose a revision or package a boot image.
+- GitHub Actions run `51195119920` was queued when this note was written; its compile result was not yet established.
+- No DTS source, device-tree Makefile, defconfig or kernel source was modified. No device operation or flashable package was produced.
+
+**Status:** board-specific DTS sources and explicit target names identified. Four-revision DTB compile pending CI result; physical board-revision selection and Samsung DTBH v2 packaging remain unresolved.
