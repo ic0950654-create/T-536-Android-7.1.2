@@ -167,3 +167,59 @@ References:
 - SamFrew exact AVG5 archive metadata: https://samfrew.com/download/Galaxy__Tab__4__Advanced__/42qs/KOO/T536KXU1AVG5/T536KOO1AVG5
 - Sfirmware SM-T536 firmware index: https://sfirmware.com/samsung-sm-t536/
 - Samsung Smart Switch emergency recovery guide: https://update.kies.samsung.com/SmartSwitchPC_recovery_guide/firmware/emergencyrecovery/
+
+
+## Public exact-codename manifest dependency triage — 2026-12-22
+
+Read-only review of the public exact-codename reference manifest
+`ancalina/android_device_samsung_matisse10wifikx/proprietary-files.txt`
+found 129 listed paths. This is a reference inventory only: it is not
+proof that these exact files exist in AVG5, that their hashes match the
+retained stock audit, or that all are needed by the Android 10 product.
+No proprietary payload was copied.
+
+### Dependency groups identified
+
+- Audio: primary universal7870 audio HAL, tinyalsa/tinycompress, audioroute,
+  Samsung preprocessing/SoundAlive components and RIL audio helper.
+- Graphics: Exynos gralloc, EGL/GLES/Mali and Vulkan-related entries.
+- Camera: camera HAL, Exynos camera/scaler components and sensor setfiles.
+  Camera remains low priority for this project's user requirements, but
+  dependencies should not be deleted until the graphics/media build graph
+  and init/service dependencies are understood.
+- GPS/sensors: gpsd, GPS HAL/wrapper, universal7870 sensors HAL and sensor
+  helper libraries.
+- WLAN: QCA firmware/configuration files and the qca_cld kernel module.
+  The manifest's module path is `lib/modules/qca_cld/qca_cld_wlan.ko`;
+  the module is not interchangeable with the kernel's native CNSS driver.
+- Bluetooth/radio: Bluetooth configuration/vendor library, WCNSS helper,
+  RIL libraries and PLMN data.
+- Multimedia/DRM: Exynos OMX codecs, scaler/V4L2/JPEG helpers and DRM files.
+- Secure-world-sensitive entries: Trustonic/MobiCore `.drbin`, `.tlbin`,
+  registry files, McClient/McRegistry and related daemon paths. These are
+  excluded from any blind copy. Do not copy registry payloads, device
+  provisioning state, certificates, secure-storage identifiers or secrets.
+
+### Extraction and integration consequences
+
+1. The reference manifest is substantially broader than a handful of HAL
+   libraries. A correct vendor set requires dependency closure and init,
+   permission, firmware-path, SELinux and service-interface review.
+2. The exact AVG5 stock audit already confirms some 32-bit ARM audio,
+   graphics and sensor HALs, but the reference manifest alone cannot
+   establish a complete AVG5 file list or Android 10 linker compatibility.
+3. WLAN must be handled as a separate kernel/firmware integration problem:
+   exact module ABI/vermagic and firmware/configuration compatibility are
+   required. Do not force-load the stock module into a different kernel.
+4. Camera may be deferred as a feature goal, but do not remove its kernel
+   or media dependencies speculatively.
+5. Secure-world and provisioning-sensitive payloads remain quarantined;
+   an Android 10 build must not depend on blindly transplanting them.
+
+### Outcome
+
+This improves the dependency map but does not unlock the vendor gate. The
+exact AVG5 AP/CSC bytes, full per-file hashes/ELF dependency closure,
+Android 10 HAL compatibility and approved vendor payload are still missing.
+No active vendor makefile was generated, no binary was downloaded/copied,
+and no Android ROM build was run.
