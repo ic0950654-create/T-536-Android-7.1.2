@@ -133,3 +133,20 @@ A related Samsung SM-T580 / gtaxlwifi LineageOS 17.1 and Android 10 device-tree/
 This is a research milestone only. SM-T580 is not SM-T536. Its partition sizes, display/touch/sensor configuration, DTB, recovery settings and vendor binaries are not approved for SM-T536. The related tree has not been imported into the active build tree. The SM-T536 Android 10 device configuration therefore remains blocked pending exact PIT/partition proof, correct SM-T536 vendor extraction and Android 10 integration review.
 
 Detailed audit: docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_AUDIT.md.
+
+
+## Latest continuation — exact AVG5 HAL direct dependency closure (2026-12-22)
+
+A repeated exact AVG5 SYSTEM audit artifact (artifact ID `17527307434`, workflow run `51011001303`) reported the same SYSTEM image SHA-256 as the prior audit. A read-only direct ELF dependency check was completed for three target binaries:
+
+- `bin/wcnss_filter`: 7/7 direct `DT_NEEDED` basenames present in the retained SYSTEM inventory.
+- `lib/hw/audio.primary.universal7870.so`: 19/19 present, including tinyalsa/tinycompress/audioroute and Samsung processing/RIL-named libraries.
+- `lib/hw/sensors.universal7870.so`: 7/7 present.
+
+This closes only direct dependency basename presence for those three files. It does not establish transitive closure, Android 10 linker namespace compatibility, symbol/API compatibility, firmware selection, HAL service registration or runtime operation. The project must retain RIL-named audio dependencies until their actual role is understood.
+
+The exact AVG5 driver/firmware audit and master closure matrix were updated with this result. No tablet-side commands or hardware changes were made.
+
+## Remaining hard blockers — unchanged
+
+The project cannot honestly complete a full Android 10 ROM or install package from the currently retained evidence. Exact AVG5 PIT/partition geometry, complete raw proprietary payloads/configuration, authoritative board revision, resolved source SHAs and a pinned build host are absent. Bootloader acceptance, encryption, HAL runtime, and all hardware behavior require controlled device validation after a verified stock restore path exists. These are hard evidence gates, not tasks that can be safely closed by writing guessed configuration or generating a placeholder ZIP.
