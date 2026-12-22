@@ -65,7 +65,7 @@ def main():
                 digest.update(section)
                 digest.update(struct.pack("<I", len(section)))
             else:
-                digest.update(b"\\x00\\x00\\x00\\x00")
+                digest.update(bytes(4))
         return digest.digest()
 
     original_id = image_id(stock_dt)
