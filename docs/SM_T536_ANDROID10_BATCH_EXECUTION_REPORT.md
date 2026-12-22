@@ -348,3 +348,12 @@ Android 10's GNSS framework contract is HIDL `android.hardware.gnss@2.0` (with 1
 Because GPS is not a user requirement, GNSS is now explicitly optional/deferred, not a blocker for the Android 10 base OS. No service, VINTF, init, firmware, permission or SELinux changes were made; no device test occurred. Reopen only if GPS becomes required or exact board evidence demonstrates an essential dependency.
 
 References: Android 10 AOSP GNSS HIDL 2.0 interface (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-dev/gnss/2.0/IGnss.hal); AOSP HAL architecture (https://source.android.com/docs/core/architecture/hal).
+
+
+## NFC / cellular telephony scope closure — 2026-12-23
+
+The existing master matrix and retained SM-T536 inventory were checked first; no repeated hardware extraction was performed. No NFC controller, DT node, kernel driver, HAL provider or firmware is evidenced for this target. Although Android 10 supports an NFC framework/HAL architecture, it must not be included as a product capability without hardware evidence. NFC is marked not applicable for the current target.
+
+SM-T536 is the Wi-Fi-only variant, so modem/SIM/RIL/IMS/carrier/cellular data stack is not a product requirement and is marked not applicable. Important exception: the previously audited audio HAL directly references RIL-named libraries (`libaudio-ril.so` and Samsung RIL client libraries). These names do not prove cellular functionality or dispensability; retain them in dependency closure until exact symbol/runtime evidence resolves their purpose. Do not delete or stub them as part of telephony exclusion.
+
+No product packages, feature declarations, services, VINTF, init, firmware or SELinux policy were changed/activated. These are documented scope exclusions only; no build or device test is claimed.
