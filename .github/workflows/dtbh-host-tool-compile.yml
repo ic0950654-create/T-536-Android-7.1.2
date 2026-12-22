@@ -1,0 +1,34 @@
+name: Samsung DTBH host-tool compile check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/dtbh-host-tool-compile.yml"
+      - "docs/SM_T536_ANDROID10_BOOT_FLOW_PORT_PLAN.md"
+
+jobs:
+  compile-pinned-exynos7870-dtbh-tool:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Install host build dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libfdt-dev git
+      - name: Fetch pinned reference source
+        run: |
+          git clone https://github.com/samsungexynos7870/android_device_samsung_gtaxlwifi.git reference
+          cd reference
+          git checkout 49dadf0ddf3d67cfc0b7a856f54bd101cc2b973a
+      - name: Compile DTBH generator only
+        run: |
+          cd reference/dtbhtool
+          gcc -Wall -Wextra -Werror -Iinclude -Ilibdtbimg \
+            mkdtbimg.c dtbimg.c -lfdt -o "$GITHUB_WORKSPACE/dtbhtoolExynos"
+          "$GITHUB_WORKSPACE/dtbhtoolExynos" 2>usage.txt || status=$?
+          test "${status:-0}" -eq 1
+          grep -q -- "--dt_dir" usage.txt
+      - name: Record scope
+        run: |
+          echo "PASS: pinned Exynos7870 DTBH generator compiled and its CLI usage was checked."
+          echo "This is a compile smoke test only: no T536 DTB inputs, no AVG5 byte comparison, and no boot image were produced."
