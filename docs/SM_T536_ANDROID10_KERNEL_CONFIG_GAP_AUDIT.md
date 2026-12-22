@@ -65,6 +65,26 @@ is enabled. The inherited common DTSI nevertheless includes
 Android 10 DTB/boot command line and the policy must be brought up enforcing.
 A kernel SELinux config alone does not make the userspace policy complete.
 
+## Kernel CI probe safety limitation
+
+The successful kernel CI probe is a compile diagnostic only, not a production-ready
+kernel configuration. Its workflow disables `CONFIG_TIMA_RKP` because the public
+kernel checkout does not contain Samsung's proprietary `init/vmm.elf` input
+required by that legacy build path. The workflow also adds CPUSETS, MEMCG, and
+BLK_CGROUP only in the CI output configuration; it does not change the tracked
+device defconfig.
+
+Consequences:
+- The CI result proves that the tested source can compile an `Image.gz` with
+  those cgroup options under the probe conditions.
+- It does not prove that the unmodified production security chain builds,
+  that TIMA/RKP can be safely enabled, or that S-Boot accepts a modified image.
+- Do not use the probe kernel for flashing or normal device operation.
+- A production kernel path must resolve the proprietary TIMA/RKP build dependency
+  or establish a reviewed, device-appropriate security configuration before
+  any boot-image integration. No security feature should be silently disabled
+  merely to make a compile pass.
+
 ## WLAN coupling remains unresolved
 
 The kernel source enables CNSS SDIO as a module. The stock ramdisk audit
