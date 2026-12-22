@@ -193,3 +193,26 @@ Do not ask the user to upload a 1.4 GB firmware archive unless a specific missin
 
 
 - Android 10 linker namespace review: existing 543-object ELF inventory, direct `DT_NEEDED` pass, three direct path closures and seven candidate missing names were already documented and were not repeated. AOSP distinguishes legacy linker config for non-Treble devices, VNDK Lite, and full VNDK isolation; full VNDK isolation is associated with devices launched Android 9+, VNDK Lite with Android 8.x launches, and legacy with non-Treble devices. SM-T536 originated on Android 6.0.1; no Treble vendor interface/VNDK snapshot is established in this project. Do not set `BOARD_VNDK_VERSION := current` or enable full namespaces merely because the framework target is Android 10. Keep legacy/non-Treble as provisional baseline unless a deliberate Treble conversion is evidenced. The seven already-recorded names (`libloc_core.so`, `libgps.utils.so`, `liblbs_core.so`, `libfrsdk.so`, `libGLESv3.so`, `libseckeyprov.so`, `libloc_api_v02.so`) remain candidate gaps, not confirmed loader failures. Exact raw SYSTEM/VENDOR ELF payload, transitive/dlopen edges, symbols, SONAME/symlink and runtime closure are missing. Do not invent linker overrides, widen paths, or copy foreign blobs. Actual vendor linker compatibility remains blocked.
+
+
+## 2026-12-22 remaining-work sweep — no-repeat disposition
+
+This sweep re-read the current master closure matrix and BUILD_READINESS before selecting work. It intentionally did not repeat closed research (including Wi-Fi board wiring/module identity, kernel-only compilation, boot header/DTB static analysis, cgroup/APEX/ART, audio-policy framework requirements, and the completed HAL/source audits).
+
+### Work that can proceed only after a named input exists
+
+1. **Exact partition map / PIT:** BLOCKED — INPUT. Required input is a trusted, exact KOO AVG5 PIT binary or authoritative Samsung service partition map. Existing public filename/index clues are not sufficient. Do not use an unverified PIT or enable repartitioning.
+2. **Complete exact AVG5 proprietary payloads:** BLOCKED — INPUT. Required input is a legally obtained, checksum-verified system/vendor payload or a complete raw-ELF/config/firmware audit artifact. Current metadata/path inventories cannot establish transitive dependencies, exported symbols, firmware requests, mixer XML contents, or HAL ABI compatibility.
+3. **Board revision selection:** BLOCKED — INPUT/DEVICE TEST. Four DTB variants remain preserved; rev03 is only a candidate. No revision may be selected as final without independent board evidence.
+4. **Pinned LOS 17.1 source graph:** NOT STARTED. The root manifest snapshot is identified, but a resolved per-project SHA lock requires a full repo manifest resolution/source sync in a suitable x86_64 Linux environment. Do not treat a branch name or root manifest commit as a complete lockfile.
+5. **Target implementation:** NOT STARTED. Device/product activation, final BoardConfig/fstab, vendor extraction, VINTF, init, enforcing SELinux, HAL adapters, kernel/DTB packaging, and first-stage mount remain implementation tasks. They depend on the partition, board, and vendor evidence above.
+6. **Build and validation:** NOT STARTED/BLOCKED. The existing successful artifact is a kernel-only Image.gz, not an Android 10 ROM. Full build, boot/recovery images, CTS/VTS and hardware validation cannot be claimed until implementation and a safe restore path exist.
+
+### Execution order
+
+- First obtain the minimum trusted evidence: exact AVG5 PIT/partition map and complete AVG5 system/vendor payload or equivalent raw audit data; independently resolve board revision.
+- Then pin the full LineageOS 17.1 project SHA manifest and provision the documented x86_64 Linux build host.
+- Only then activate target product/device/vendor configuration and integrate kernel/DTB, HAL, VINTF, init and SELinux.
+- Build and run offline artifact checks before any controlled device validation. Device operations remain outside this research-only plan until an adult-supervised, verified restore/recovery plan exists.
+
+No new hardware test, ADB command, flash, wipe, repartition, proprietary blob copy, or ROM build was performed in this sweep. This entry is a disposition of existing evidence, not a claim that blocked implementation gates are complete.
