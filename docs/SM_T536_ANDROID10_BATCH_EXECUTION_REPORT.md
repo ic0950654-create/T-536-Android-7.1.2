@@ -294,3 +294,15 @@ The master closure matrix and prior hardware/HAL findings were reviewed first; t
 For SM-T536, the kernel TMU and SM5703 battery/charger paths are known candidates only. Exact thermal-zone and power_supply sysfs nodes, units, thresholds, current/voltage semantics, property mapping, charger detection, and off-mode charger/recovery behavior remain unverified because the complete raw AVG5 payload/configuration is unavailable. No target HAL provider, VINTF entry, init rule, SELinux policy, product package or guessed mapping was created or activated. No build, flash, ADB or tablet operation occurred. Next evidence required: exact AVG5 sysfs/init/ueventd inventory, followed by provider implementation and controlled build/runtime validation.
 
 References: AOSP Thermal mitigation (https://source.android.com/docs/core/power/thermal-mitigation); Android 10 release notes (https://source.android.com/docs/whatsnew/android-10-release); AOSP Performance and Health (https://android.googlesource.com/platform/docs/source.android.com/+/02a62fc2556af74122fd3ab113a393961bec4ec7/en/devices/tech/health/index.md).
+
+
+## Lights HAL / Memtrack HAL Android 10 research closure — 2026-12-23
+
+The existing Lights and Memtrack investigations were checked first; no hardware discovery was repeated. The closure matrix now distinguishes interface research from target implementation.
+
+- Lights: Android 10's applicable interface is HIDL `android.hardware.light@2.0`. AOSP supplies a legacy libhardware wrapper pattern. The T536 backlight PWM/KTD3156B hardware path is already documented, but the retained stock inventory only found emulator-specific `lights.goldfish.so`; exact backlight sysfs node, maximum value, brightness curve, and LED devices remain unknown. Do not package the emulator module or invent sysfs mappings.
+- Memtrack: Android 10 provides HIDL `android.hardware.memtrack@1.0`; AOSP's default passthrough service can bridge a legacy libhardware module. `memtrack.exynos5.so` remains a filename-level candidate only: raw ELF, `memtrack_module_t` exports/API, dependency closure, and meaningful per-process GPU/graphics accounting are not verified. Do not substitute fabricated or always-zero records.
+- Neither HAL was implemented or enabled. No product packages, service rc, VINTF declarations, ueventd rules, SELinux policy, or device configuration were changed. No build, flash, ADB or tablet operation occurred.
+- Remaining blockers: exact raw AVG5 payload and init/ueventd/sysfs evidence; target module/API inspection; accurate mapping and permissions; provider/service/VINTF/SELinux integration; controlled build and runtime brightness/memory-accounting tests.
+
+References: AOSP HAL overview (https://source.android.com/docs/core/architecture/hal); Android 10 device example showing Light and Memtrack HIDL packages (https://android.googlesource.com/device/google/sunfish/+/refs/heads/android10-d4-release/device.mk); AOSP Memtrack 1.0 interface and passthrough service (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-release/memtrack/1.0/).
