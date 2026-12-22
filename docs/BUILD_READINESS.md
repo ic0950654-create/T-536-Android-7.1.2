@@ -1260,3 +1260,11 @@ activated, no tablet command was run, and no build/flash was performed.
 - AOSP's 2020 ART change 9389c54713d8a25413068fb7605d587ba0c95c73 documents dual dex2oat32/dex2oat64 support; it does not prove target need or vendor compatibility.
 - Exact AVG5 raw proprietary ELF payloads are absent from audited project materials, so ELF class and dependency closure remain unverified. Existing metadata inventory cannot replace raw ELF inspection.
 - Keep vendor compatibility blocked pending exact payload or expanded ELF audit artifact. Detailed update: `docs/SM_T536_ANDROID10_ART_ABI_COMPATIBILITY.md`. No build or device operation performed.
+
+
+## AVG5 unresolved ELF dependency triage — 2026-12-22
+
+- Reopened the latest exact AVG5 SYSTEM audit artifact 17527307434 (run 51011001303; system image SHA-256 unchanged) and extracted the exact referrer paths for all seven candidate missing DT_NEEDED basenames.
+- The seven candidates split into four feature groups: Qualcomm FLP/IZat location stack (five library names, referenced by four FLP/geofence objects), SAIV vision (`libGLESv3.so` from `libsaiv_vision.so`), face-detection (`libfrsdk.so` from `libfilterpack_facedetect.so`), and SmartManager JNI (`libseckeyprov.so` from `libjni_drk.so`). The basic GPS HAL is not among the FLP/IZat referrers. The SmartManager referrer does not prove a Keymaster/Gatekeeper dependency.
+- The audit artifact contains metadata only, not proprietary ELF payloads; vendor proprietary directory remains unpopulated. The current inventory uses `find -type f` and omits symlinks, so all seven remain candidate gaps pending symlink/alternate-path and framework namespace resolution.
+- Detailed referrer hashes, feature triage and next evidence steps: `docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md`. No binaries copied, no product/vendor activation, no build or device operation performed.
