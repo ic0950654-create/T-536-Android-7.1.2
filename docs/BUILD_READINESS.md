@@ -1003,3 +1003,28 @@ must be removed and enforcing policy must be built independently.
 
 Detailed record: `docs/SM_T536_ANDROID10_KERNEL_CONFIG_GAP_AUDIT.md`.
 This is source/config inspection, not proof of runtime compatibility.
+
+
+## Android 10 HAL / VINTF dependency matrix — 2026-12-22
+
+Created a subsystem matrix mapping retained exact AVG5 ELF/HAL evidence
+against Android 10 HIDL service patterns for graphics allocator/mapper,
+composer, audio, sensors, power, lights, Bluetooth, Wi-Fi, GNSS, camera,
+health, thermal, memtrack and security.
+
+Key conclusions:
+- ELF32 ARM proves vendor process ABI, not HIDL generation or service
+  transport. A legacy HAL needs a compatible wrapper/adapter or replacement;
+  a VINTF manifest declaration alone cannot perform that conversion.
+- Android 10 reference manifests demonstrate version variation by device.
+  Do not copy a foreign manifest or pin HAL versions without inspecting the
+  exact AVG5 module API and matching implementation.
+- Graphics/HWC, audio, Wi-Fi, health/charging and thermal remain high-risk
+  integration areas. Security/provisioning payloads remain quarantined.
+- The target Android 10 VINTF manifest is not authored or activated.
+
+Detailed record: docs/SM_T536_ANDROID10_HAL_VINTF_DEPENDENCY_MATRIX.md.
+This is source-level planning only: no new blob acquisition, active device
+configuration, full build, runtime validation or tablet operation occurred.
+Stage 2 remains incomplete; Stage 4 remains blocked; Stage 5 remains not
+started.
