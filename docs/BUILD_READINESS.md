@@ -1461,3 +1461,8 @@ The current master matrix and HAL/VINTF dependency matrix were reviewed before s
 5. **Out of scope for this Wi-Fi-only target:** NFC (no hardware evidence), cellular telephony/modem/RIL/IMS stack. Preserve RIL-named audio dependencies pending symbol/runtime proof; do not remove them as a consequence of excluding telephony.
 
 **Important gates:** This order does not authorize flashing, partition changes, bootloader unlock, recovery replacement, or tablet-side commands. P0 remains blocked by exact PIT/partition map, complete AVG5 vendor payload, physical board/DTB proof, resolved LOS17.1 source tree and verified restore route. A successful kernel-only compile does not satisfy the Android 10 ROM build gate.
+
+
+## LineageOS source manifest audit — 2026-12-23
+
+The exact recorded manifest commit `c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56` was re-fetched and its `default.xml` parsed: 652 project entries; the default remote revision remains moving `refs/heads/lineage-17.1`, while the AOSP remote is pinned to `refs/tags/android-10.0.0_r41`. Only two project entries carry explicit per-project revision attributes. Therefore the manifest-definition commit is pinned, but the complete source checkout is not. Required next gate: a suitable host, full repo sync from the exact manifest commit, export/review of the resolved project SHAs (`repo manifest -r`), and retention of that lockfile and build tool versions. No full sync or ROM build was run. The host environment is not yet specified or validated, so no hardware/OS/RAM/storage suitability claim is made.
