@@ -474,7 +474,7 @@ A fresh read-only parse of the four FDT payloads inside the preserved exact AVG5
 
 This resolves the static DTBH-entry-to-FDT selector consistency question for AVG5. It does not reveal the tablet's physical board revision, bootloader's live selection decision, Samsung signature validation, or successful boot behavior.
 
-The DTBH inspector now parses FDT root selector properties and compares them with DTBH entry fields; mismatches are intended to fail inspection. Synthetic tests cover a valid matching block and a deliberately mismatched selector. Latest CI is pending, so the code change is not yet marked passed.
+The DTBH inspector now parses FDT root selector properties and compares them with DTBH entry fields; mismatches are intended to fail inspection. Synthetic tests cover a valid matching block and a deliberately mismatched selector. The selector-metadata parser CI run `50923083010` subsequently completed successfully, as recorded below; the exact AVG5 image parse remains host-side evidence, not device boot validation.
 
 
 The selector-metadata parser CI run `50923083010` completed successfully. Synthetic unit tests passed, including a deliberate DTBH/FDT selector mismatch rejection. The exact AVG5 image itself was separately parsed on the host; this does not constitute device boot validation.
