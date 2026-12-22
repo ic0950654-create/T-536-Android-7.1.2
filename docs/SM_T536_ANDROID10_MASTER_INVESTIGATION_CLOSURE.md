@@ -120,7 +120,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 |---|---|---|
 | Build gate workflow | CI prerequisite gate exists and intentionally stops when active config/vendor prerequisites are missing | CLOSED (gate behavior) |
 | Full Android source sync | Not completed with a pinned manifest/revision | NOT STARTED |
-| Host build environment | Not recorded/pinned; LineageOS 17.1 guidance identifies OpenJDK 9 and Python 3, with roughly 16 GB RAM / 200 GB storage as a general build target. Exact CI/host image and package versions still need pinning | NOT STARTED |
+| Host build environment | Source-backed candidate baseline documented: isolated Ubuntu 20.04-compatible x86_64 container/VM, OpenJDK 9, Python 3, 16 GB RAM and 200 GB disk planning minimum. Immutable image digest, package/repo versions and actual provisioning remain open | PARTIAL — baseline researched; reproducible environment NOT STARTED |
 | Device/product build | No active configuration; no full ROM build. Existing research scaffold is not a buildable product | NOT STARTED |
 | Kernel+DTB integration build | Kernel-only Image.gz exists; no final DTBH-aware boot output | NOT STARTED |
 | Recovery | No Android 10 recovery image built; stock restore recovery package not fully verified | NOT STARTED / BLOCKED |
