@@ -205,3 +205,11 @@ The same inventory confirms these location-related system paths: `priv-app/Fused
 5. Do not modify target product packages, VINTF, init, SELinux, or proprietary manifests until those gates pass.
 
 - No code or binary was imported, no build/device/ADB/flash/wipe/partition/runtime test was performed. GNSS remains unported and unvalidated.
+
+### Android 10 framework compatibility-matrix check — 2026-12-22
+
+- Checked AOSP Android 10 framework compatibility matrix level 5 (compatibility_matrix.5.xml). Its optional android.hardware.gnss HIDL entry specifies version 2.0-1 for IGnss/default; it does not list 1.0 as the accepted GNSS version for that matrix.
+- Therefore, the exact-device public tree's GNSS HIDL 1.0 manifest/package set is useful legacy lineage evidence but cannot be adopted unchanged as the Android 10 target service declaration.
+- HIDL GNSS 2.0 extends the 1.1 interface lineage; a 2.0-facing service/adapter may still wrap the existing legacy gps_device_t / GpsInterface implementation. The unresolved engineering question is whether a source-backed Android 10 GNSS 2.0 adapter can bridge the AVG5 32-bit HAL and gpsd stack while preserving ABI and daemon IPC compatibility.
+- Keep the old 1.0 package as reference evidence only. Do not copy the unrelated Exynos/A720 2.0 proprietary stack. Target 2.0 adaptation remains unimplemented and requires the AVG5 dynamic-symbol/dependency result first.
+- AOSP matrix source: platform/hardware/interfaces/compatibility_matrices/compatibility_matrix.5.xml, framework matrix level 5, GNSS entry specifies HIDL 2.0-1 for IGnss/default.
