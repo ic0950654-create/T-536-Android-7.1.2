@@ -5,22 +5,17 @@
 TARGET_BOOTLOADER_BOARD_NAME := matisse10wifikx
 TARGET_BOARD_PLATFORM := exynos7870
 
-# Exact AVG5 stock userspace is 32-bit ARM (armeabi-v7a, armeabi),
-# while the pinned kernel is ARM64 and supports 32-bit COMPAT/Binder.
-# First Android 10 ABI strategy to TEST (NOT ENABLED):
-# TARGET_ARCH := arm
-# TARGET_ARCH_VARIANT := armv8-a
-# TARGET_CPU_ABI := armeabi-v7a
-# TARGET_CPU_ABI2 := armeabi
-# TARGET_CPU_VARIANT := cortex-a53
-# Keep the ARM64 kernel; validate the LOS17.1 arm-userspace/arm64-kernel
-# integration and resulting 32-bit Binder config before activation.
-# This is a provisional test priority based on exact stock vendor evidence,
-# not a final architecture decision: inventory every vendor ELF/executable,
-# dependency, HAL service bitness and Android 10 linker namespace first.
-# Do not set FORCE_32_BIT or TARGET_SUPPORTS_64_BIT_APPS as a shortcut.
-# ARM64 primary + ARM32 secondary remains an alternative only if the complete
-# proprietary dependency graph and Binder/HAL arrangement prove it necessary.
+# Architecture is NOT DECIDED.
+# Exact AVG5 stock system and known vendor HALs are 32-bit ARM
+# (armeabi-v7a,armeabi), while the pinned kernel is ARM64 with COMPAT support.
+# A public exact-codename SM-T536 LineageOS 22.1 reference tree instead uses
+# ARM64 primary + ARM32 secondary. That newer tree is useful evidence, but it
+# is not an Android 10 recipe and its vendor payload/build stack differ.
+# Android 10 must choose only after a complete AVG5 ELF/dependency inventory,
+# HAL service bitness review, linker namespace review, and Binder test.
+# Candidate A (stock-compatible investigation): ARM primary userspace.
+# Candidate B (newer-tree reference only): ARM64 primary + ARM32 secondary.
+# Do not activate either architecture or use FORCE_32_BIT as a shortcut.
 # Reference-only platform candidate (NOT ENABLED):
 # TARGET_BOARD_PLATFORM := exynos5  # used by T580 LOS17.1; T536 not proven
 # TARGET_SOC := exynos7870
@@ -30,11 +25,11 @@ TARGET_BOARD_PLATFORM := exynos7870
 # Android 10 source tree and complete vendor inventory validate them.
 
 
-# Architecture audit update (2026-12-22):
-# The previous 64-bit-primary + 32-bit-secondary working hypothesis is
-# superseded as the FIRST test priority by 32-bit primary userspace, because
-# exact AVG5 stock userspace and known Samsung HALs are 32-bit. This remains
-# provisional; no architecture variables have been activated.
+# Architecture cross-check update (2026-12-22):
+# The exact-codename public LineageOS 22.1 reference tree uses ARM64 primary
+# and ARM32 secondary, while AVG5 stock userspace/HALs are 32-bit. This
+# conflict means neither architecture can be selected yet. See
+# docs/SM_T536_ANDROID10_EXTERNAL_DEVICE_TREE_CROSSCHECK.md.
 
 # Boot image header, page size, base, offsets, cmdline, DTB handling,
 # partition sizes, filesystem types, and recovery properties are UNKNOWN.
