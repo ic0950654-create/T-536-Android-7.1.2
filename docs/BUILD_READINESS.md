@@ -1271,3 +1271,11 @@ activated, no tablet command was run, and no build/flash was performed.
 - The seven candidates split into four feature groups: Qualcomm FLP/IZat location stack (five library names, referenced by four FLP/geofence objects), SAIV vision (`libGLESv3.so` from `libsaiv_vision.so`), face-detection (`libfrsdk.so` from `libfilterpack_facedetect.so`), and SmartManager JNI (`libseckeyprov.so` from `libjni_drk.so`). The basic GPS HAL is not among the FLP/IZat referrers. The SmartManager referrer does not prove a Keymaster/Gatekeeper dependency.
 - The audit artifact contains metadata only, not proprietary ELF payloads; vendor proprietary directory remains unpopulated. The current inventory uses `find -type f` and omits symlinks, so all seven remain candidate gaps pending symlink/alternate-path and framework namespace resolution.
 - Detailed referrer hashes, feature triage and next evidence steps: `docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md`. No binaries copied, no product/vendor activation, no build or device operation performed.
+
+
+## AVG5 location manifest audit — 2026-12-22
+
+- Workflow run `51024384512` succeeded; artifact `17533206080` was reviewed. The stock Fused Location APK declares package `com.android.location.fused`, the fused-provider service/action, and four location/system permissions. Samsung SLocation package presence is confirmed, but its service/native loading graph remains unverified.
+- GPS config identifies a Broadcom GLGPS setup and `/dev/ttySAC1`; feature XML declares GPS/network location and Samsung SLocation.
+- The artifact did not include an init RC report. System-image inventory has no `*.rc`, so boot-ramdisk inspection is still required for init service declarations. No build or device action performed.
+- Detailed evidence: `docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md`.
