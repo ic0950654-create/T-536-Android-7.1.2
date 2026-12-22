@@ -78,11 +78,15 @@ the working tree. The build then failed at the assembler `.incbin` step with
 `file not found: init/vmm.elf`. This is a build-cleanup issue, not evidence
 that the payload is absent from the source repository.
 
-The CI workflow has now been corrected to restore both tracked binary inputs
-(`init/vmm.elf` and `firmware/gnss_firmware.bin`) from the pinned source
-revision after `make mrproper`, then verify their presence before compiling.
+The CI workflow restores both tracked binary inputs
+(`init/vmm.elf` and `firmware/gnss_firmware.bin`) after `make mrproper`.
+The next RKP-enabled attempt exposed a second issue: this legacy source uses
+an out-of-tree build directory, while the assembler's `.incbin` path is
+resolved relative to that output directory. The source file was present, but
+`out/init/vmm.elf` had not been staged. The workflow now copies the VMM
+payload into `out/init/vmm.elf` as well as restoring it in the source tree.
 A new RKP-enabled build is pending; until it succeeds, the production-security
-build path remains unverified. Do not flash the earlier probe kernel.
+build path remains unverified. Do not flash either earlier probe output.
 
 ## WLAN coupling remains unresolved
 
