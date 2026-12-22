@@ -221,3 +221,25 @@ The same inventory confirms these location-related system paths: `priv-app/Fused
 - device.mk includes gpsd_shim in PRODUCT_PACKAGES, but the inspected board init RC starts gpsd directly as /system/bin/gpsd -c /system/etc/gps.xml and contains no LD_PRELOAD setting or explicit shim invocation. The checked source paths do not establish whether gpsd_shim is loaded through DT_NEEDED, another preload/configuration mechanism, or is merely packaged unused. Do not assume it is active.
 - The reference proprietary-files.txt lists bin/gpsd, lib/hw/gps.default.so and lib/libwrappergps.so, but provides no source firmware hash or build identity tying those exact payloads to this project's AVG5 files. No binary provenance equivalence is established.
 - A new AVG5 audit run (51026462364) is extracting the gps.default.so, libwrappergps.so and gpsd candidate ELF dynamic-symbol/dependency inventories. Until that artifact is available and reviewed, legacy GPS HAL ABI compatibility remains unknown.
+
+
+### AVG5 GPS HAL ELF symbol audit — 2026-12-22
+
+Audit provenance:
+- Workflow run 51026462364 succeeded; artifact 17533368017, digest sha256:0bf45fc115f84443443c7835b9bd95d331c317ececfcfe79de2c074cedda700f.
+- Exact system image SHA-256 remains ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0.
+
+Observed in AVG5:
+- system/lib/hw/gps.default.so is ELF32 ARM EABI5; SHA-256 346472f6ea0118bb5f4eed243337003b49cf7bc19d436a73df02513474eea5b4; SONAME gps.samsungT0EVOLightandroid.so.
+- Its defined dynamic symbols include HMI, gps_get_hardware_interface and gps_proxy_get_gps_interface. HMI is the legacy Android HAL module-info export expected by hw_get_module("gps"), which is strong evidence this is a legacy hardware GPS HAL module rather than only an internal vendor library. The report does not decode the HMI structure contents or prove the returned gps_device_t / GpsInterface function-table ABI at runtime; wrapper compatibility is therefore strongly indicated but not fully proven.
+- Direct DT_NEEDED entries are liblog, libcutils, libutils, libc++, libdl, libc and libm. No Qualcomm FLP/IZat dependency appears in this direct dependency list. This is not a complete dlopen/transitive dependency closure.
+- system/lib/libwrappergps.so is ELF32 ARM; SHA-256 22de0c55a5ada404716bf7c24f1efb56baafcf67815f6572efefc127498d1fd0. Its exported symbols are RIL wrapper/OEM request callbacks; it is not the GNSS HIDL adapter.
+- system/bin/gpsd is ELF32 ARM; SHA-256 29defba22027ffabce66ba37220ed19f95b8b98d39856bf685ec41758d0d5dde. Its DT_NEEDED includes libwrappergps.so, libssl.so, libcrypto.so, libgui.so, libbinder.so, libandroid.so and other platform libraries. Its undefined dynamic symbols include SSLv3_client_method and the legacy SensorManager API family.
+
+Shim implication:
+- The exact-device reference gpsd_shim source defines SSLv3_client_method as a TLS_client_method alias and implements SensorManager compatibility methods; its Android.mk builds a 32-bit shared library linked with libssl/libutils. This matches the missing symbol families visible in AVG5 gpsd, so the shim's intended purpose is now well corroborated.
+- However, gpsd's recorded DT_NEEDED list does not include gpsd_shim, and the inspected reference init service starts gpsd directly without an LD_PRELOAD setting. Repository code search found no explicit preload reference. The actual symbol-injection/load mechanism remains unresolved; do not assume PRODUCT_PACKAGES alone causes the shim to load.
+
+Conclusion:
+- AVG5 exposes the legacy HAL module marker and GPS interface-related exports needed to keep the HIDL 2.0 adapter-over-legacy-HAL path under consideration. This is a meaningful ABI feasibility improvement, not proof of exact struct/API compatibility or working GNSS.
+- Remaining gates: inspect HMI/module structure and open() device API version safely from static metadata/disassembly; resolve gpsd_shim injection mechanism; close gpsd and HAL dependencies; verify gpsd socket protocol against the HIDL adapter; establish Android 10 vendor/system linker compatibility. No binary was imported or redistributed and no device/runtime operation occurred.
