@@ -1279,3 +1279,11 @@ activated, no tablet command was run, and no build/flash was performed.
 - GPS config identifies a Broadcom GLGPS setup and `/dev/ttySAC1`; feature XML declares GPS/network location and Samsung SLocation.
 - The artifact did not include an init RC report. System-image inventory has no `*.rc`, so boot-ramdisk inspection is still required for init service declarations. No build or device action performed.
 - Detailed evidence: `docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md`.
+
+## AVG5 boot-ramdisk init/GPS mapping — 2026-12-22
+
+- Reused existing preserved boot artifact 17421315347 (run 50759806450) and inspected its gzip/Cpio ramdisk; no duplicate extraction was needed.
+- Confirmed stock board init declares gpsd /system/bin/gpsd -c /system/etc/gps.xml, configures /dev/ttySAC1 and Samsung GPS power permissions, and creates /data/system/gps.
+- No separately named FLP/IZat/fused/geofence init daemon was found. The Fused Location Android service is separately declared in its APK manifest; do not conflate app service with init daemon.
+- Stock init links /vendor to /system/vendor; ro.zygote=zygote32. An import of init.fac.rc has no matching file in the ramdisk listing and remains unexplained.
+- Detailed evidence: docs/SM_T536_AVG5_BOOT_RAMDISK_AUDIT.md and docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md. Static inspection only; no device action.
