@@ -1367,3 +1367,11 @@ Remaining tasks are not all independently closable by more web/static research:
 - **BLOCKED pending implementation and safe restore route:** offline image validation, controlled first boot, hardware tests, CTS/VTS and release validation.
 
 Priority sequence: trusted PIT + exact vendor payload + board revision evidence → pin complete LOS 17.1 source graph and provision host → implement target device/vendor/framework integration → build and offline validate → only then consider controlled device validation with adult supervision and a verified stock restore path. The successful kernel-only Image.gz is not a full ROM. No flashing, wipe, repartition, ADB, or tablet-side test is authorized by this plan.
+
+
+## LineageOS 17.1 manifest pinning follow-up — 2026-12-22
+
+- Inspected the exact immutable root manifest commit `c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56` and included LineageOS snippet. The source manifest declares 652 root projects + 149 snippet projects = 801 declarations.
+- Root default revision points to moving `refs/heads/lineage-17.1`; snippet contains additional moving branch overrides (`main`, `master`, CAF and other named branches). The AOSP remote defaults to `android-10.0.0_r41`. Thus the root manifest SHA alone is not a full per-project lock.
+- Added `docs/LINEAGEOS_17_1_SOURCE_PINNING.md` and `tools/resolve-los17-manifest.sh`. The script exports `repo manifest -r` and validates that every project has a 40-character commit SHA.
+- **Still partial:** the 801-project resolved manifest cannot be generated until a full sync is completed on the planned x86_64 Linux host. The host is not provisioned and no source sync has occurred. The ROM remains not buildable/flashable; other PIT/vendor/board/implementation gates remain.
