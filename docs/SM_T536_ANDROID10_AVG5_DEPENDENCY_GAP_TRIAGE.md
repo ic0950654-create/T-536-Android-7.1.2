@@ -243,3 +243,12 @@ Shim implication:
 Conclusion:
 - AVG5 exposes the legacy HAL module marker and GPS interface-related exports needed to keep the HIDL 2.0 adapter-over-legacy-HAL path under consideration. This is a meaningful ABI feasibility improvement, not proof of exact struct/API compatibility or working GNSS.
 - Remaining gates: inspect HMI/module structure and open() device API version safely from static metadata/disassembly; resolve gpsd_shim injection mechanism; close gpsd and HAL dependencies; verify gpsd socket protocol against the HIDL adapter; establish Android 10 vendor/system linker compatibility. No binary was imported or redistributed and no device/runtime operation occurred.
+
+
+## Exact AVG5 location APK/init metadata audit — workflow 51024384512 (completed 2026-12-22)
+
+- The previously pending read-only CI audit completed successfully. Artifact `17533206080` (`sm-t536-avg5-system-audit`, SHA-256 `47b0e8ea71a20f0dc68a7233ad896152481eecaa13ddd43553bbafd533c32d8c`) includes APK manifest metadata and exact location config text; the artifact contains paths/hashes and audit output, not redistributed proprietary binaries.
+- `priv-app/FusedLocation/FusedLocation.apk` is package `com.android.location.fused`, version 6.0.1 / SDK 23, with declared fused provider service `com.android.location.fused.FusedLocationService` and intent action `com.android.location.service.FusedLocationProvider`; it requests coarse/fine location, INSTALL_LOCATION_PROVIDER and INTERACT_ACROSS_USERS_FULL and uses `com.android.location.provider` shared library.
+- `app/SLocation/SLocation.apk` metadata identifies `com.samsung.location` v5.12j (SDK 19–23); retained manifest output shows no declared permission or component entries beyond the application node. This does not prove its runtime role or native dependencies.
+- Exact config text shows legacy Broadcom GPS settings: `/dev/ttySAC1`, `/sys/class/sec/gps/GPS_PWR_EN/value`, LBS server `BCMLS2.glpals.com`, and `RILEnabled=false`, `LbsCellEnable=false`. These are static config values, not proof of a working target GNSS chain or a reason to implement cellular/RIL support.
+- GNSS remains low priority because the user does not use GPS. Do not port/enable this legacy location stack unless a mandatory dependency is demonstrated. The audit closes only the pending APK-manifest/config inventory task; gps.default/gpsd ABI, shim load path and Android 10 GNSS 2.0 adapter remain unimplemented/unvalidated.
