@@ -48,7 +48,7 @@ Established:
 - All seven referring objects are ELF32 ARM, consistent with the stock 32-bit userspace evidence.
 
 Not established:
-- Whether any candidate basename exists as a symlink alias or under an unindexed alternate partition. The current workflow uses `find -type f`; its path inventory omits symlinks.
+- Whether any candidate basename exists under an unindexed alternate partition or outside the mounted system image. The completed AVG5 audit now includes system-image symlinks, but it does not prove absence from every firmware partition or Android 10 framework namespace.
 - Whether each referring library is loaded by a service/package retained in the eventual Android 10 product.
 - Whether Android framework namespaces provide any candidate basename.
 - Whether a candidate dependency is truly absent at runtime, dynamically loaded, optional, or unused.
@@ -56,7 +56,7 @@ Not established:
 
 ## Next safe evidence steps
 
-1. Extend the read-only audit to record symlink paths and targets across the mounted exact AVG5 system image, then re-run the basename/path resolution before labelling any file missing.
+1. Completed: extend the read-only audit to record symlink paths and targets across the mounted exact AVG5 system image, then re-run basename/path resolution. One alias was found (`libGLESv3.so` -> `libGLESv2.so`); six other candidate basenames had no exact system-file or system-symlink match.
 2. Map the four FLP/IZat referrers to exact stock service declarations and package permissions; keep basic GPS separate from optional fused-location/geofence functionality.
 3. Map SAIV and face-detection referrers to the packages/services that load them; only then decide whether those features belong in the initial Android 10 product.
 4. Inspect SmartManager JNI loading context before deciding whether its app package is included. Do not substitute a guessed security library.
@@ -65,3 +65,15 @@ Not established:
 ## Safety and status
 
 No proprietary ELF binary was committed or redistributed. No active vendor/product makefile was created. No device, ADB, flashing, wipe, partition or runtime test was performed. The project remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## Completed system-image symlink follow-up — 2026-12-22
+
+- Workflow run: `51023396364` (success), head commit `bd19f398dab8815ab4294aa8501f67e6dc641727`.
+- Artifact: `sm-t536-avg5-system-audit`, artifact ID `17530744474`; artifact digest `sha256:9a700b18077a1dfd374379d0740e570e49723058a42330715e138a28ddeaa0c7`.
+- Audited system image SHA-256 remains `ffdc99f172d560b1fbb4c85108d1e6c74695ca07251741e89477e0149c8ebcf0`.
+- Symlink inventory: 155 links; exactly one candidate dependency alias match.
+- `libGLESv3.so` resolves through `lib/libGLESv3.so -> libGLESv2.so` to the in-image `lib/libGLESv2.so`. The target is an ELF32 ARM shared object with SONAME `libGLESv2.so`. This establishes a filesystem alias, not proof that the SAIV consumer is ABI/API-compatible with the alias.
+- No exact system-file or system-symlink basename match was found for the other six candidates: `libloc_core.so`, `libgps.utils.so`, `liblbs_core.so`, `libloc_api_v02.so`, `libfrsdk.so`, and `libseckeyprov.so`.
+- Scope limitation: these are findings for the mounted system image inventory only. They do not establish absence from other firmware partitions, framework-provided libraries, dynamically loaded dependencies, or the eventual Android 10 runtime.
+- The report contains metadata and path inventories, not proprietary ELF payloads. No blobs were committed or redistributed; no device/ADB/runtime operation was performed.
