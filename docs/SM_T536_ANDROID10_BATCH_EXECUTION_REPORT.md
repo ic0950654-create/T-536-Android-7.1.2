@@ -285,3 +285,12 @@ The seven already-recorded names (`libloc_core.so`, `libgps.utils.so`, `liblbs_c
 No linker override, widened namespace, foreign library copy, package removal or device change was made. Before enabling a HAL/service, future work must trace selected executable dependencies and `dlopen()` edges across exact stock partitions, verify ELF class/machine/SONAME/symlink/symbol closure, then inspect the generated linker configuration and validate in a controlled build/runtime. This is an architecture selection milestone only; vendor linker compatibility remains blocked.
 
 References: AOSP linker namespace documentation (https://source.android.com/docs/core/architecture/vndk/linker-namespace); Android 10 legacy linker config (https://android.googlesource.com/platform/system/core/+/refs/tags/android-10.0.0_r1/rootdir/etc/ld.config.legacy.txt).
+
+
+## Android 10 Thermal HAL / Health HAL research — 2026-12-23
+
+The master closure matrix and prior hardware/HAL findings were reviewed first; the existing TMU and SM5703 kernel-driver discoveries were not repeated. AOSP documentation confirms Android 10's HIDL Thermal HAL 2.0 framework contract and the Health HIDL 2.0 integration model. Thermal 2.0 supplies sensor/cooling information and severity-change events; the framework relies on accurate severity reporting and thermal mitigation must not be disabled. Health 2.0 supplies battery/charger properties and callbacks; AOSP helper implementations can bridge legacy battery-monitor inputs, but do not prove the target's sysfs ABI.
+
+For SM-T536, the kernel TMU and SM5703 battery/charger paths are known candidates only. Exact thermal-zone and power_supply sysfs nodes, units, thresholds, current/voltage semantics, property mapping, charger detection, and off-mode charger/recovery behavior remain unverified because the complete raw AVG5 payload/configuration is unavailable. No target HAL provider, VINTF entry, init rule, SELinux policy, product package or guessed mapping was created or activated. No build, flash, ADB or tablet operation occurred. Next evidence required: exact AVG5 sysfs/init/ueventd inventory, followed by provider implementation and controlled build/runtime validation.
+
+References: AOSP Thermal mitigation (https://source.android.com/docs/core/power/thermal-mitigation); Android 10 release notes (https://source.android.com/docs/whatsnew/android-10-release); AOSP Performance and Health (https://android.googlesource.com/platform/docs/source.android.com/+/02a62fc2556af74122fd3ab113a393961bec4ec7/en/devices/tech/health/index.md).
