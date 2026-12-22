@@ -379,7 +379,7 @@ partition sizes, boot offsets, fstab, Wi-Fi module settings and board-specific
 recovery/display values are expressly excluded from reuse. T536's exact
 AVG5 PIT and boot packaging still govern those decisions.
 
-The BoardConfig template remains inactive; Stage 2 is not complete.
+The BoardConfig template remains inactive. Stage 2 scaffold creation and preparation documentation are complete, but final buildable device/product configuration is still blocked by the unresolved input and integration gates listed above.
 
 
 ## Exact AVG5 boot packaging evidence follow-up — 2026-12-22
