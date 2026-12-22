@@ -115,7 +115,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Camera HAL | Provider wrapper path mapped; provider-compatible module and dependencies unresolved; low priority but preserve inventory | PARTIAL |
 | Memtrack | Android 10 HIDL `android.hardware.memtrack@1.0` and AOSP legacy passthrough pattern confirmed; `memtrack.exynos5.so` remains only a candidate. Raw ELF exports/module API, dependencies and meaningful per-process GPU/graphics accounting remain unverified | INTERFACE RESEARCH CLOSED; IMPLEMENTATION BLOCKED — RAW MODULE/API/ACCOUNTING/RUNTIME EVIDENCE |
 | Media codecs | Full codec OMX/C2 library, XML, firmware and dependency closure not confirmed | BLOCKED — INPUT |
-| DRM/Widevine | No verified target Android 10 DRM provisioning/compatibility evidence; do not claim protected streaming support | BLOCKED — INPUT |
+| DRM/Widevine | Android 10 pre-11 DRM architecture uses the legacy HIDL plugin path (DRM HIDL 1.0–1.2 available); target TEE/Keymaster/Gatekeeper chain and matching Widevine/OEMCrypto/TA/provisioning remain unverified. No protected playback/security level may be claimed | INTERFACE RESEARCH CLOSED; IMPLEMENTATION BLOCKED — TRUST CHAIN/PROVISIONING/VENDOR PAYLOAD |
 | NFC | No target NFC hardware/provider identified in reviewed inventory | NOT APPLICABLE unless new evidence |
 | Telephony | Wi-Fi-only model; no cellular stack required | NOT APPLICABLE |
 
