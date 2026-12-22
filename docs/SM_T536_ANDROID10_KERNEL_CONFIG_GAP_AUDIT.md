@@ -67,26 +67,29 @@ A kernel SELinux config alone does not make the userspace policy complete.
 
 ## Kernel CI probe safety limitation and follow-up
 
-The first successful cgroup-only CI probe (run `50819696740`) disabled
-`CONFIG_TIMA_RKP`; it proved only that the cgroup-option kernel could compile
-with that security option disabled. It was not a production-ready kernel.
+The initial successful cgroup-only probe (run `50819696740`) disabled
+`CONFIG_TIMA_RKP`, so it was not an acceptable security-preserving result.
 
-A follow-up probe attempted to keep `CONFIG_TIMA_RKP=y`. The pinned public
-kernel source does contain the tracked Samsung VMM payload at
-`init/vmm.elf`, but the legacy `make mrproper` step removes that file from
-the working tree. The build then failed at the assembler `.incbin` step with
-`file not found: init/vmm.elf`. This is a build-cleanup issue, not evidence
-that the payload is absent from the source repository.
+The pinned source contains tracked `init/vmm.elf`. The later RKP-enabled
+probe exposed two legacy build quirks: `make mrproper` removes tracked
+generated inputs from the working tree, and the assembler resolves the
+`.incbin` path relative to the out-of-tree output directory. The workflow
+now restores the tracked VMM and GNSS firmware inputs and stages the VMM
+payload under the output directory.
 
-The CI workflow restores both tracked binary inputs
-(`init/vmm.elf` and `firmware/gnss_firmware.bin`) after `make mrproper`.
-The next RKP-enabled attempt exposed a second issue: this legacy source uses
-an out-of-tree build directory, while the assembler's `.incbin` path is
-resolved relative to that output directory. The source file was present, but
-`out/init/vmm.elf` had not been staged. The workflow now copies the VMM
-payload into `out/init/vmm.elf` as well as restoring it in the source tree.
-A new RKP-enabled build is pending; until it succeeds, the production-security
-build path remains unverified. Do not flash either earlier probe output.
+**Verified result (2026-12-22):** CI run `51007507259` completed
+successfully. The generated config confirms:
+- `CONFIG_TIMA_RKP=y`
+- `CONFIG_CPUSETS=y`
+- `CONFIG_MEMCG=y`
+- `CONFIG_BLK_CGROUP=y`
+
+The run produced `Image.gz` (SHA-256
+`73f4654d6981772ae57d7078cb889f87eca6ad5ae6350b333c0cca5e8d2b46a3`)
+and uploaded artifact `17525856072`. This resolves the kernel compile
+probe's TIMA/RKP and cgroup configuration issue. It does **not** prove
+bootloader acceptance, Android 10 integration, module compatibility,
+hardware operation, or production readiness. Do not flash this probe output.
 
 ## WLAN coupling remains unresolved
 
