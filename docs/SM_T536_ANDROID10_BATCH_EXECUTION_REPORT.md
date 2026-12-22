@@ -150,3 +150,14 @@ The exact AVG5 driver/firmware audit and master closure matrix were updated with
 ## Remaining hard blockers — unchanged
 
 The project cannot honestly complete a full Android 10 ROM or install package from the currently retained evidence. Exact AVG5 PIT/partition geometry, complete raw proprietary payloads/configuration, authoritative board revision, resolved source SHAs and a pinned build host are absent. Bootloader acceptance, encryption, HAL runtime, and all hardware behavior require controlled device validation after a verified stock restore path exists. These are hard evidence gates, not tasks that can be safely closed by writing guessed configuration or generating a placeholder ZIP.
+
+
+## Android 10 audio-policy migration check (2026-12-22)
+
+AOSP Android 10 documentation was checked against the exact legacy configuration filenames retained in the AVG5 inventory:
+
+- Android 10 removes support for the legacy `audio_policy.conf` format and the `USE_XML_AUDIO_POLICY_CONF` build flag. The stock AVG5 `audio_policy.conf` is therefore reference-only and cannot be installed as the active Android 10 policy file.
+- Android 10 needs an `audio_policy_configuration.xml` describing the real target audio topology. Because the retained audit artifact contains paths/hashes but not the XML bytes, no routes, ports, profiles or mixer control values were invented.
+- AOSP documents a default HIDL Core Audio HAL wrapper around legacy shared-library HALs. This means legacy module format alone does not disqualify the stock Samsung HAL, but the exact module ABI, symbol/dependency compatibility, effects configuration, service registration and runtime remain unproven.
+
+Updated the vendor/HAL cross-check and master investigation matrix. This closes the Android 10 policy-format question only; audio configuration and runtime remain blocked on the exact stock XML/binary contents and later controlled validation.
