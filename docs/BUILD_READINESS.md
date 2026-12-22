@@ -1028,3 +1028,28 @@ This is source-level planning only: no new blob acquisition, active device
 configuration, full build, runtime validation or tablet operation occurred.
 Stage 2 remains incomplete; Stage 4 remains blocked; Stage 5 remains not
 started.
+
+
+## Android 10 HAL service wrapper audit — 2026-12-22
+
+Inspected LineageOS 17.1 hardware-interface service sources and init/build
+definitions for graphics allocator 2.0, composer 2.1 and sensors 1.0, plus
+the audio HIDL implementation layout.
+
+Concrete findings:
+- Allocator 2.0 passthrough calls the legacy gralloc module loader; it does
+  not replace the device's gralloc implementation.
+- Composer 2.1 passthrough calls the legacy HWC loader. HWC2-on-1 and
+  framebuffer adapter libraries are linked in the reference build, but
+  applicability to the target HWC module is not established.
+- Sensors 1.0 default wrapper calls legacy hw_get_module()/sensors_open_1()
+  and explicitly requires legacy Sensors device API >= 1.3.
+- Audio HIDL 5.0 definitions are separate from the shared default core
+  wrapper that adapts the legacy audio HAL. A HIDL interface definition alone
+  does not make the stock audio.primary module a HIDL service.
+
+Detailed record: docs/SM_T536_ANDROID10_HAL_SERVICE_WRAPPER_AUDIT.md.
+Exact AVG5 legacy module API versions are not yet resolved. No service,
+VINTF entry, SELinux rule or product package was activated; no full build or
+tablet operation occurred. Stage 2 remains incomplete; Stage 4 remains
+blocked; Stage 5 remains not started.
