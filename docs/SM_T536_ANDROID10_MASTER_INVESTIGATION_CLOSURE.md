@@ -21,7 +21,7 @@ A closed item must not be re-investigated just to produce another report. Re-ope
 |---|---|---|
 | Model/codename/SoC | SM-T536, `matisse10wifikx`, Exynos7870 | CLOSED (research) |
 | Stock baseline | KOO, T536KXU1AVG5 / T536KOO1AVG5, Android 6.0.1 | CLOSED (research) |
-| Userspace ABI | Stock is 32-bit ARM / zygote32; ELF32 ARM vendor modules observed | PARTIAL — complete runtime linker closure and final Android 10 ABI choice remain |
+| Userspace ABI | Exact AVG5 audit reports 541/543 candidate ELF/module objects as ELF32 ARM; the two ELF64 objects are qca_cld_wlan.ko and lib64/libSecMMCodec.so (a 32-bit libSecMMCodec variant also exists) | PARTIAL — 32-bit primary is now the first-build test priority; inspect 64-bit codec usage and complete runtime/linker closure before activation |
 | Target release | Direct Android 10 / LineageOS 17.1 candidate; Android 7/8/9 intermediate ports are not prerequisites | CLOSED (decision) |
 | Community ROM availability | No verified prebuilt ROM for Korean Exynos SM-T536 in reviewed sources; never substitute Snapdragon/global-model builds | CLOSED (reviewed sources only) |
 
