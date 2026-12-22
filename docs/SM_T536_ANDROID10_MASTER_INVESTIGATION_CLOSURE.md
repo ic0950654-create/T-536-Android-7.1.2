@@ -125,7 +125,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 |---|---|---|
 | Build gate workflow | CI prerequisite gate exists and intentionally stops when active config/vendor prerequisites are missing | CLOSED (gate behavior) |
 | Full Android source sync | Not completed with a pinned manifest/revision | NOT STARTED |
-| Host build environment | Source-backed candidate baseline documented: isolated Ubuntu 20.04-compatible x86_64 container/VM, OpenJDK 9, Python 3, 16 GB RAM and 200 GB disk planning minimum. Immutable image digest, package/repo versions and actual provisioning remain open | PARTIAL — baseline researched; reproducible environment NOT STARTED |
+| Host build environment | Source-backed baseline mapped: isolated Ubuntu 20.04-compatible x86_64 environment, OpenJDK 9 explicitly present in pinned manifest, Python 3, 16 GB RAM and 200 GB disk planning floor | CLOSED (baseline research); immutable image/package/repo pins and actual environment provisioning NOT STARTED |
 | Device/product build | No active configuration; no full ROM build. Existing research scaffold is not a buildable product | NOT STARTED |
 | Kernel+DTB integration build | Kernel-only Image.gz exists; no final DTBH-aware boot output | NOT STARTED |
 | Recovery | No Android 10 recovery image built; stock restore recovery package not fully verified | NOT STARTED / BLOCKED |
