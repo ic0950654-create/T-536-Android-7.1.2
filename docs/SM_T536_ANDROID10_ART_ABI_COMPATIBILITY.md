@@ -53,3 +53,19 @@ No source tree was synced, no ROM was built, no product configuration was activa
 - AOSP Android 10 `core_64_bit.mk`: `https://android.googlesource.com/platform/build/+/android-10.0.0_r40/target/product/core_64_bit.mk`
 - AOSP Android 10 `aosp_arm64.mk`: `https://android.googlesource.com/platform/build/+/android-10.0.0_r40/target/product/aosp_arm64.mk`
 - Exact kernel defconfig: `moooonje/matisse10wifikx_kernel`, commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`, path `arch/arm64/configs/matisse10wifi_00_defconfig`.
+
+
+## ART compiler-bitness cross-check — 2026-12-22
+
+A second, narrower source review checked the ART compiler side of the selected zygote candidate:
+- AOSP ART build logic contains an explicit target-bitness selection for `dex2oat`: 64-bit is selected when the product's primary zygote is `zygote64`; otherwise the target dex2oat is built as 32-bit. This is consistent with the Android 10 base-system `zygote32` candidate and means ART's target compiler bitness must follow the product's primary runtime architecture rather than the kernel's ARM64 bitness.
+- AOSP ART change 9389c54713d8a25413068fb7605d587ba0c95c73 (April 2020) also documents the dual dex2oat32/dex2oat64 arrangement used for devices that need both bitnesses. This is evidence that ART supports multilib arrangements, not evidence that SM-T536 needs or can support dual-ABI.
+- The exact AVG5 raw proprietary ELF files are not present in the audited project material. Therefore no honest ELF-class/dependency closure audit can be completed in this step. Existing inventory/hash metadata is not a substitute for the raw ELF payload.
+
+**Updated gate:** retain 32-bit ARM + zygote32 as the preferred candidate; when the full build environment exists, verify the generated `dex2oat` target is 32-bit and inspect actual build outputs. Keep vendor compatibility blocked until exact AVG5 ELF payloads or an expanded machine-readable ELF audit artifact are available.
+
+No build, binary extraction, product activation, or device operation was performed.
+
+### Source references
+- AOSP ART change: https://android.googlesource.com/platform/art/%2B/9389c54713d8a25413068fb7605d587ba0c95c73
+- AOSP ART dex2oat build logic: https://android.googlesource.com/platform/art/%2B/refs/heads/android10-mainline-release/Android.mk
