@@ -41,7 +41,7 @@ This repository is for upgrading the Samsung Galaxy Tab 4 Advanced **SM-T536** t
 
 ## Important documents
 - [Master investigation closure matrix — use this to avoid repeating completed research](docs/SM_T536_ANDROID10_MASTER_INVESTIGATION_CLOSURE.md)
-- [Direct Android 10 port plan](docs/ANDROID_10_DIRECT_PORT_PLAN.md)
+- [Direct Android 10 port plan](docs/ANDROID_10_DIRECT_PORT_PLAN.md)\n- [LineageOS 17.1 source baseline snapshot](docs/SM_T536_ANDROID10_SOURCE_BASELINE.md)
 - [Build readiness tracker](docs/BUILD_READINESS.md)
 - [Stage 4/5 build and verification gate](docs/SM_T536_ANDROID10_STAGE4_STAGE5_BUILD_GATE.md)
 - [Batch execution report — all remaining stages](docs/SM_T536_ANDROID10_BATCH_EXECUTION_REPORT.md)
