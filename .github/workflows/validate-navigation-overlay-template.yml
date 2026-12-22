@@ -1,0 +1,47 @@
+name: Validate SM-T536 navigation overlay template
+
+on:
+  push:
+    paths:
+      - "device/samsung/matisse10wifikx/overlay/frameworks/base/core/res/res/values/config.xml.template"
+      - ".github/workflows/validate-navigation-overlay-template.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-navigation-template:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate XML syntax and requested navigation values
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "device/samsung/matisse10wifikx/overlay/frameworks/base/core/res/res/values/config.xml.template"
+          root = ET.parse(path).getroot()
+          if root.tag != "resources":
+              raise SystemExit("root element must be <resources>")
+
+          values = {}
+          for child in root:
+              name = child.attrib.get("name")
+              if not name or name in values:
+                  raise SystemExit(f"missing or duplicate resource name: {name!r}")
+              values[name] = (child.tag, (child.text or "").strip())
+
+          expected = {
+              "config_showNavigationBar": ("bool", "true"),
+              "config_navBarInteractionMode": ("integer", "0"),
+          }
+          for name, value in expected.items():
+              if values.get(name) != value:
+                  raise SystemExit(f"{name}: expected {value}, got {values.get(name)}")
+
+          print("Navigation overlay template XML and three-button values: OK")
+          PY
