@@ -462,7 +462,7 @@ Next graphics task: inspect Android 10 HIDL allocator/mapper/composer interfaces
 ### Confirmed in this pass
 - Rev03 WLAN DTS-to-driver binding is explicit: `qcom,cnss_sdio` node matches the in-tree CNSS SDIO platform driver; enable/host-wake GPIOs and regulator supply are identified. This closes the source-level board binding question.
 - The in-tree kernel repository contains CNSS support but does not contain the proprietary QCA CLD WLAN implementation matching the stock `qca_cld_wlan.ko`. The exact stock module/kernel ABI and firmware-to-driver relationship still require verification. Do not treat the in-tree CNSS glue driver as a replacement for the stock WLAN core.
-- Android 10 graphics HIDL contract audit completed: Composer 2.1 can wrap HWC1 through `libhwc2on1adapter`; allocator 2.0, mapper 2.0 and mapper 2.1 remain separate buffer-handle/descriptor integration gates. The stock HWC1.5 version is promising but not runtime-validated.
+- Android 10 graphics HIDL contract audit completed: Composer 2.1 can wrap the stock HWC1-family composer through `libhwc2on1adapter`; allocator 2.0, mapper 2.0 and mapper 2.1 remain separate buffer-handle/descriptor integration gates. The exact opened `hw_device_t.version` is not conclusively decoded, so do not label the stock composer HWC1.5.
 - Documentation updated in commit `ae5b79fe80d31601d5ae52ff06fd533e79117620` (`GRAPHICS_ION_COMPAT_FOLLOWUP.md`).
 
 ### Remaining gates (not yet completed)
@@ -510,11 +510,11 @@ A closer review of the exact LineageOS 17.1 allocator/mapper passthrough loaders
 - The separate Gralloc1On0Adapter is not the only or necessarily preferred route. For a stock gralloc0 module, the direct Gralloc0Hal route is a candidate; for a stock gralloc1 module, the Gralloc1Hal route is a candidate.
 
 Device-specific gate remains open:
-- The AVG5 graphics audit has not yet recorded the exact `gralloc.exynos5.so` `module_api_version` field and validated required allocator/mapper callbacks.
+- The AVG5 graphics audit has confirmed `gralloc.exynos5.so` `module_api_version` 0.2. Required allocator/mapper callback behavior and runtime buffer-handle compatibility remain unvalidated.
 - Its native buffer-handle/private metadata, import/free/lock semantics, Exynos stride/alignment, ION heap and sync behavior, and 32-bit ABI must still be checked.
 - No conclusion is made yet that the stock binary will run on Android 10. No Android 10 build or tablet test has been performed.
 
-Next action: inspect the already-preserved AVG5 ELF audit material for the gralloc module metadata, avoiding another system.img extraction. If the existing text artifact lacks the required data, add a narrowly scoped static inspection step to the audit workflow rather than changing or reflashing the tablet.
+Historical note: the metadata-inspection task above has since been completed; `module_api_version` 0.2 is confirmed. Remaining work is limited to callback/descriptor/buffer-handle compatibility analysis and, later, controlled runtime validation after all safety gates pass. No new system.img extraction or tablet operation is needed for the already-confirmed module version.
 
 
 ## Verified kernel bitness follow-up (2026-12-21)
