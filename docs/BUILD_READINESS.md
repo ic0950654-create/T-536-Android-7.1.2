@@ -1355,3 +1355,15 @@ activated, no tablet command was run, and no build/flash was performed.
 - Stock system image contains multiple Qualcomm firmware/board-data candidates (bdwlan30/32, qwlan30, TLV rampatch/NVM/UTF files, WCNSS_cfg.dat and qcom_cfg.ini). The exact runtime firmware request/board revision mapping is not yet established. The CNSS dependency was not found in the system-partition file list, but other partitions were not fully enumerated.
 - Do not reuse the stock module until exact kernel release, exported symbol CRCs/config, module load/signature policy and CNSS dependency are matched. Wi-Fi HAL/supplicant integration remains open. No binaries/configs were changed; no build or device operation occurred.
 - GNSS remains deferred because the user does not use GPS. Project remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## 2026-12-22 no-repeat remaining-work sweep
+
+The master closure matrix was re-read before selecting the next work. No closed audit was repeated. In particular, do not restart Wi-Fi board/module identity, kernel-only build, boot/DTB static inspection, cgroup/APEX/ART, audio-policy framework, or completed HAL/source research absent new evidence.
+
+Remaining tasks are not all independently closable by more web/static research:
+- **BLOCKED — INPUT:** exact trusted KOO AVG5 PIT/partition map; complete exact AVG5 raw system/vendor payload or equivalent raw ELF/config/firmware evidence; independent physical board-revision evidence.
+- **NOT STARTED:** resolved LineageOS 17.1 per-project SHA lock (requires repo manifest resolution/full source sync on a suitable x86_64 Linux host); actual device/product/vendor implementation; Android 10 kernel+DTB/boot integration; VINTF/init/enforcing SELinux/HAL implementation; full ROM/recovery/OTA build.
+- **BLOCKED pending implementation and safe restore route:** offline image validation, controlled first boot, hardware tests, CTS/VTS and release validation.
+
+Priority sequence: trusted PIT + exact vendor payload + board revision evidence → pin complete LOS 17.1 source graph and provision host → implement target device/vendor/framework integration → build and offline validate → only then consider controlled device validation with adult supervision and a verified stock restore path. The successful kernel-only Image.gz is not a full ROM. No flashing, wipe, repartition, ADB, or tablet-side test is authorized by this plan.
