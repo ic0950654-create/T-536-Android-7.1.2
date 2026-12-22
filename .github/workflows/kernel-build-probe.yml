@@ -30,7 +30,9 @@ jobs:
           git checkout 0b788fd1dbe22efd0e6b72cceae503dae53cc92b
           test "$(git rev-parse HEAD)" = "0b788fd1dbe22efd0e6b72cceae503dae53cc92b"
           make mrproper
-          git checkout -- firmware/gnss_firmware.bin
+          # mrproper removes these tracked binary inputs in this legacy tree;
+          # restore both from the pinned source commit before compiling.
+          git checkout -- firmware/gnss_firmware.bin init/vmm.elf
           test -s firmware/gnss_firmware.bin
           test -s init/vmm.elf
           git ls-files --error-unmatch init/vmm.elf
