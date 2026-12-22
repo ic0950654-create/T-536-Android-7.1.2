@@ -985,3 +985,18 @@ battery, SELinux or modem configuration without exact AVG5 comparison.
 Detailed record: `docs/SM_T536_ANDROID10_DTS_BOARD_REVISION_AUDIT.md`.
 Stage 2 remains incomplete; Stage 4 remains blocked; Stage 5 remains not
 started.
+
+
+## Kernel defconfig Android 10 gap audit — 2026-12-22
+
+Inspected the exact target `matisse10wifi_00_defconfig`. It confirms ARM64,
+32-bit COMPAT/Binder, ashmem, ION/IOMMU, CNSS SDIO, FTS7 touchscreen,
+K2HH accelerometer, Exynos MFC, Mali T83x and SELinux. The stock-era
+configuration lacks CPUSETS, MEMCG, BLK_CGROUP and USB_CONFIGFS; it uses the
+legacy Samsung USB composite/MTP gadget. The previously built cgroup
+candidate enabled CPUSETS/MEMCG/BLK_CGROUP but does not add schedtune or
+configfs support. The common DTSI's inherited `androidboot.selinux=disabled`
+must be removed and enforcing policy must be built independently.
+
+Detailed record: `docs/SM_T536_ANDROID10_KERNEL_CONFIG_GAP_AUDIT.md`.
+This is source/config inspection, not proof of runtime compatibility.
