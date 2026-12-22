@@ -109,7 +109,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Thermal HAL | Kernel TMU path exists; Android 10 Thermal HAL 2.0 provider and runtime sensor/cooling mapping not implemented | NOT STARTED |
 | Health HAL | Kernel battery/charger path exists; Android 10 Health HAL 2.x provider and sysfs mapping not implemented | NOT STARTED |
 | Lights | Exact DTSI defines ili101al06 panel PWM on GPC0-1 and pwm0 with KTD3156B backlight driver; defconfig enables EXYNOS_LCD_PWM_BACKLIGHT, backlight class, Samsung PWM and LED class. No notification LED evidence in reviewed board DTS | CLOSED (backlight hardware/source research); Android 10 Lights HAL, sysfs/SELinux and runtime brightness behavior remain NOT STARTED / DEVICE TEST |
-| Vibrator | Generic default module exists but target actuator behavior is not established | PARTIAL |
+| Vibrator | Four Korean board DTS variants/common DTSI have no vibrator/haptic actuator node; defconfig disables DRV260X, DRV2667 and Android timed-output support | CLOSED (available source research); physical actuator presence and runtime backend remain unproven, so do not advertise vibrator capability |
 | GNSS | Legacy GNSS wrapper contract mapped; target module API/dependency closure not confirmed; cellular GNSS is not a Wi-Fi tablet requirement unless evidence shows otherwise | PARTIAL / likely N/A |
 | Bluetooth HAL | HIDL wrapper source mapped; controller transport/firmware and permissions unresolved | BLOCKED — INPUT |
 | Camera HAL | Provider wrapper path mapped; provider-compatible module and dependencies unresolved; low priority but preserve inventory | PARTIAL |
