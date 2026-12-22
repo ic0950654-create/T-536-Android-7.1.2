@@ -1388,3 +1388,12 @@ Priority sequence: trusted PIT + exact vendor payload + board revision evidence 
 
 - Added `.github/workflows/validate-navigation-overlay-template.yml` to parse the inactive XML template and assert the requested three-button resource values. This is a static template guard only, not Android resource compilation or product integration.
 - Workflow commit: `f7eca3730d4d803dfe2fe41946c2945a7fdc331f`. No matching Actions run was available at the time of this update; automated run status remains pending. The template remains inactive and the ROM remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## ROM preflight reporting correction — 2026-12-22
+
+- Previous run 51067295010 intentionally failed because no active product files or approved vendor payload files exist. Its diagnostics were imprecise: it reported the inactive `.template` scaffolds as generic missing files.
+- The gate now distinguishes active files from matching inactive templates and genuinely absent inputs. It continues to block the ROM build until real product configuration and approved vendor payloads exist.
+- Three-button template validation run 51067648634 succeeded. This is a static XML/value check only, not Android resource compilation or device validation.
+- Corrected gate commits: 3670fed2fa76d0c9ba3955473160e15d572ccd66; loop syntax fix: 5ec19c045359325548d8f02f41be150bf488fc50. Corrected gate run status remains pending.
+- No ROM build, source sync, product activation, or device operation was performed.
