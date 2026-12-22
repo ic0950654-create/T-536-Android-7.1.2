@@ -362,3 +362,12 @@ References: AOSP linker namespace documentation (https://source.android.com/docs
 - Status: architecture boundary researched; target TEE/TA pairing, Keymaster/Gatekeeper API, RPMB provisioning and runtime validation remain blocked. No service, manifest, init, SELinux or product package was enabled.
 
 References: AOSP Keymaster overview (https://source.android.com/docs/security/features/keystore); AOSP Gatekeeper (https://source.android.com/docs/security/features/authentication/gatekeeper); Android 10 CDD security requirements (https://aosp.org.cn/static/docs/compatibility/10/android-10-cdd.pdf).
+
+
+## Android 10 OTA / recovery architecture review — 2026-12-22
+
+- Static review documented in docs/SM_T536_ANDROID10_OTA_RECOVERY_REVIEW.md.
+- No exact AVG5 PIT geometry, verified stock recovery image/capacity, A/B slot metadata or boot-control behavior is established. Do not enable A/B, Virtual A/B, slot suffixes, update_engine or boot_control HAL.
+- Non-A/B recovery-based OTA is only a provisional investigation candidate, not an approved implementation. It remains blocked on exact PIT, stock recovery/restore evidence, Samsung recovery-entry behavior, signed-package verification and controlled recovery validation.
+- Android 10 CDD requires signed update verification and offline OTA via reboot for Wi-Fi-capable devices; A/B support is recommended, not assumed mandatory for this legacy target.
+- No recovery/OTA package was built or installed; no device, partition or bootloader operation occurred.
