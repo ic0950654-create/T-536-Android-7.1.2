@@ -930,3 +930,24 @@ A host-only GitHub Actions check now builds the pinned Exynos7870 `dtbhtoolExyno
 Important nuance: the regenerated DTBH is **not required to be byte-for-byte identical as a whole**. The upstream tool enumerates directory entries and may assign different valid payload offsets; the test therefore compares selector metadata and the actual DTB payloads by selector, rather than requiring identical offset bytes. An earlier raw `cmp` correctly exposed this ordering difference at byte 34; it did not indicate a DTB payload mismatch.
 
 This establishes host-side DTBH generator compatibility with the preserved AVG5 DTBs. It does not establish boot-image repackaging, suffix/signature handling, S-Boot acceptance, or successful boot. No device was modified and no ROM was built.
+
+
+## AVG5 boot-layout and suffix audit — 2026-12-22
+
+The same host-only workflow was extended with a read-only audit of the preserved stock boot image. GitHub Actions run `50987024102` completed successfully.
+
+Verified from the exact preserved AVG5 `boot.img`:
+- Android boot magic is present and the legacy header is interpreted as header v0.
+- Page size: 2048 bytes.
+- Kernel size: 14,176,944 bytes.
+- Ramdisk size: 2,706,141 bytes.
+- Second-stage size: 0 bytes.
+- Page-aligned section arithmetic places the DTBH at byte offset 16,887,808.
+- Header `dt_size` at offset 40 is 460,800 bytes.
+- The original DTBH block ends at byte 17,348,608, followed by exactly 288 bytes through end-of-file.
+- The suffix begins with `SEANDROIDENFORCE`; the full 288 bytes are preserved as opaque data by the audit. No claim is made about the remaining bytes' cryptographic meaning or bootloader policy.
+- Whole boot image SHA256 matches the previously recorded value: `d17a831a05aa05717e16fcffab1921e367f6b002a1f35a5a7a6904a967c29762`.
+
+The regenerated DTBH output was also measured at exactly 460,800 bytes, matching the stock header's `dt_size`. Thus, substituting the regenerated DTBH would not move the existing suffix or change the image's total byte length, assuming all other sections remain unchanged.
+
+This is still an input/layout audit, **not** a repacked boot image. We have not altered the boot header image ID, appended a new DTBH to a boot image, recreated or validated the suffix, verified Samsung signatures, or established S-Boot acceptance. The next safe task is to build a host-only *dry-run assembly validator* that calculates expected output offsets and checks preservation rules without emitting a flashable image. Any real boot image generation remains blocked until suffix/signature behavior is understood and independently reviewed.
