@@ -326,3 +326,14 @@ Bluetooth remains on the HIDL HCI boundary (`android.hardware.bluetooth@1.0`, wi
 No packages, service rc, firmware files, VINTF declarations, ueventd permissions or SELinux rules were added or activated. No device/ADB/runtime test occurred. Wi-Fi and Bluetooth interface research is closed; implementation remains blocked on exact AVG5 raw payload, controller-specific evidence and later supervised runtime validation.
 
 References: AOSP Wi-Fi HAL overview (https://source.android.com/docs/core/connect/wifi-hal); Android 10-era HIDL Bluetooth 1.1 interface definition (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-release/bluetooth/1.1/).
+
+
+## Android 10 Camera HAL compatibility check — 2026-12-23
+
+The current closure matrix and vendor crosscheck were inspected first. Existing stock audit already records an ELF32 ARM camera HAL and Exynos camera/V4L2/scaler/JPEG/ION/metadata dependency families; that discovery was not repeated. Public AOSP Android 10 architecture research confirms the HIDL camera provider/device/session boundary and the availability of a legacy provider wrapper around `camera_module_t`. Camera HAL1 remains supported for legacy devices but is deprecated; HAL3 is recommended for devices launching on Android 9 or later. Android 10 adds camera device HAL 3.5 and camera module updates, but platform version alone does not prove the T536 vendor module implements those versions.
+
+Target gaps remain: raw camera HAL binary and exports; module/device API version; HAL1-vs-HAL3 support; actual sensor IDs/count and V4L2 subdevice topology; metadata and stream capability tables; tuning/firmware; JPEG/scaler/ION/gralloc buffer compatibility; full dependency closure; init/ueventd/SELinux requirements; and provider enumeration/capture runtime evidence. The emulator/external camera provider is not a substitute for the integrated Exynos hardware stack.
+
+No camera provider service, product package, VINTF entry, init rule, XML, firmware, permissions or SELinux policy was created/activated. No build or device test occurred. Camera is low priority but retained in the system compatibility checklist. Result: interface research closed; target implementation/runtime remains blocked.
+
+References: AOSP Camera HAL architecture (https://source.android.com/docs/core/camera/camera3); AOSP Camera HAL version history (https://source.android.com/docs/core/camera/versioning).
