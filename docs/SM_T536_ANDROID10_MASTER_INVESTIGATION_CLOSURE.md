@@ -216,3 +216,13 @@ This sweep re-read the current master closure matrix and BUILD_READINESS before 
 - Build and run offline artifact checks before any controlled device validation. Device operations remain outside this research-only plan until an adult-supervised, verified restore/recovery plan exists.
 
 No new hardware test, ADB command, flash, wipe, repartition, proprietary blob copy, or ROM build was performed in this sweep. This entry is a disposition of existing evidence, not a claim that blocked implementation gates are complete.
+
+
+## LineageOS 17.1 manifest structure and lock procedure — 2026-12-22
+
+- Re-opened the immutable manifest snapshot at root commit `c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56`; fetched and inspected both root `default.xml` and its included `snippets/lineage.xml`.
+- Root manifest declares 652 projects; the included LineageOS snippet declares 149; total 801 project declarations.
+- Root default revision is moving `refs/heads/lineage-17.1`; snippet adds moving refs including `main`, `master`, CAF branch names and other branch overrides. AOSP remote default is `refs/tags/android-10.0.0_r41`. Only a small subset of projects carry explicit fixed revisions in the source manifest. Therefore the root commit is not a complete source lock.
+- Added `docs/LINEAGEOS_17_1_SOURCE_PINNING.md` and `tools/resolve-los17-manifest.sh`. The script runs `repo manifest -r` and rejects any project revision that is not a full 40-character SHA before writing the resolved XML.
+- Script and procedure are committed, but the actual 801-project resolved lock is **not generated**: no full source checkout has been synced, and the documented x86_64 Linux host is not provisioned. Do not mark source pinning CLOSED until the script passes and the resolved XML is committed.
+- This is a meaningful closure of manifest structure analysis and lock-generation tooling only. It does not sync sources, build Android, or change the tablet. Exact PIT, vendor payload, board revision, target implementation and safe restore gates remain open.
