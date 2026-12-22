@@ -25,6 +25,28 @@ The newer tree's `proprietary-files.txt` has 129 candidate paths: 25 app/TEE, 3 
 | Lights/thermal/health | No target-specific lights/thermal/health provider found in retained stock audit; kernel thermal and power_supply drivers exist. | Newer tree packages Lineage lights service and has battery/charger paths. | Implement Android 10 provider only after exact sysfs/backlight/thermal/power_supply node evidence. Do not infer from LOS22.1. |
 | TEE/DRM | AVG5 security/provisioning payloads are quarantined pending trust-chain review. | 25 app/TEE candidates and Widevine/DRM/McClient/McRegistry files. | Keep security payloads excluded until exact versions, ownership, dependencies and redistribution basis are established. |
 
+## Exact CNSS SDIO platform wiring cross-check
+
+The pinned kernel source and all four Korean SM-T536 DTS variants were checked directly.
+
+The `cnss_sdio.c` platform driver:
+- Requires the `vdd-wlan` regulator supply.
+- Requires `wlan-en-gpio` and `wlan-host-wake` GPIO properties.
+- Optionally accepts `vdd-wlan-io`, `vdd-wlan-xtal`, `vdd-wlan-sp2t`, and `wlan-soc-swreg` supplies.
+- Drives WLAN_EN high, waits the configured 10 ms enable delay, enumerates SDIO, then initializes its board-data cache.
+- Exports CNSS registration/board-data functions for the WLAN driver side; this file is the platform power/SDIO glue, not the QCA CLD WLAN data driver itself.
+
+All four exact-device DTS variants contain the same WLAN node wiring:
+- `compatible = "qcom,cnss_sdio"`
+- `wlan-en-gpio = <&gpd3 6 0x1>`
+- `wlan-host-wake = <&gpa2 2 0>`
+- `vdd-wlan-supply = <&cnss_dcdc_en>`
+- Default pinctrl references `cnss_wlanen` and `cfg_wlanhostwake`.
+
+The shared fixed regulator `cnss_dcdc_en` is active-high, uses GPIO `gpa0 6`, and declares a 4000-us startup delay. The CNSS source property names match the DTS node names. This closes a source-level property-name mismatch concern, but it does not prove physical PCB wiring or runtime power sequencing.
+
+The exact stock AVG5 init audit says `cnss_sdio.ko` is inserted on boot. The system audit separately finds `qca_cld_wlan.ko` with SDIO alias `0271:0701`. The exact loader/registration sequence between the platform glue and QCA CLD module is still not proven from the retained init audit. Do not assume that inserting the platform module alone creates wlan0, or that the QCA module can be loaded independently.
+
 ## Important conclusions
 
 1. The later tree is not a drop-in port. It is LineageOS 22.1 and includes Android 15-era product, HIDL, first-stage fstab, security and recovery decisions.
