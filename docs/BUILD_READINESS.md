@@ -1190,3 +1190,11 @@ opened composer device API version remains unknown.
 
 This correction changes project status documentation only. No template was
 activated, no tablet command was run, and no build/flash was performed.
+
+
+## Keymaster / Gatekeeper / TEE security review — 2026-12-22
+
+- Static Android 10 architecture review is documented in `docs/SM_T536_ANDROID10_KEYMASTER_GATEKEEPER_TEE_REVIEW.md`.
+- Exact AVG5 security-related Trustonic/MobiCore candidates remain quarantined; a complete TEE + trusted applications + Keymaster/Gatekeeper + secure storage/RPMB provisioning chain is not proven.
+- No keys, trustlets, keyboxes, RPMB keys or secure-storage contents were accessed, copied or modified. No security HAL/service/VINTF/init/SELinux integration was enabled.
+- Hardware-backed Keystore, secure credential verification and attestation remain unvalidated; do not claim a security level or use software stubs as substitutes.
