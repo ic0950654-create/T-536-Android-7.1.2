@@ -119,6 +119,9 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | NFC | No target NFC hardware, controller, kernel driver or provider identified in reviewed SM-T536 inventory; Android 10 NFC HAL/framework support is not a reason to add NFC to a product without hardware | NOT APPLICABLE — NO TARGET HARDWARE EVIDENCE |
 | Telephony | SM-T536 is the Wi-Fi-only product variant; no modem, SIM/cellular data, RIL, IMS or carrier stack is required for the target. Preserve RIL-named audio dependencies until their role is proven; do not remove libraries based on their names | NOT APPLICABLE — CELLULAR PRODUCT STACK |
 
+
+| LineageOS source manifest audit | Exact `lineage-17.1` manifest commit `c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56` and `default.xml` blob verified; 652 project entries inherit moving `refs/heads/lineage-17.1` except explicit overrides. Full project SHA lock requires completed sync and resolved manifest export | PARTIAL — MANIFEST DEFINITION PINNED; PROJECT REVISION LOCK / FULL SYNC NOT STARTED |
+
 ## F. Build, validation, and release
 
 | Area | Finding | Status |
