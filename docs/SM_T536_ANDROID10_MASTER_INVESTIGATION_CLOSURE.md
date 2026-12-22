@@ -43,7 +43,7 @@ A closed item must not be re-investigated just to produce another report. Re-ope
 | Storage | eMMC, EXT4, microSD-related kernel support indicated; actual card, mount, fsck and encryption behavior not validated | PARTIAL |
 | GPS/RIL | Model is Wi-Fi-only; cellular RIL/modem path is not a product requirement unless exact hardware evidence contradicts this | NOT APPLICABLE (cellular RIL) |
 | Bluetooth | Stock clues point to UART/rfkill via `/dev/ttySAC0`, `wcnss_filter`, `rfkill0`, `BT_EN/WAKE/HOST_WAKE`; exact controller/HCI/firmware mapping remains unresolved. LOS22.1 reference uses QCOM Rome/HCI UART, but this is not verified for AVG5 | PARTIAL / BLOCKED — INPUT |
-| Wi-Fi | Stock ramdisk loads `cnss_sdio.ko`; stock QCA CLD module advertises SDIO alias `0271:0701` and ARM64 Linux 3.18.14 vermagic. Newer exact-codename LOS22.1 tree lists QCA firmware/config payloads but internally disagrees between `qca_cld_wlan.ko` and `wlan.ko`; init driver insertion is commented out. No exact AVG5 firmware/NVRAM-to-module pairing proven | BLOCKED — INPUT |
+| Wi-Fi | Stock init loads `cnss_sdio.ko`; exact DTS/source names match for `vdd-wlan-supply`, WLAN_EN GPD3_6 and HOST_WAKE GPA2_2, using active-high `cnss_dcdc_en` on GPA0_6. QCA CLD module is ELF64 with SDIO alias `0271:0701` and 3.18.14 ARM64 vermagic. Firmware/NVRAM and module registration/load sequence remain unproven | PARTIAL — source wiring closed; module/firmware pairing BLOCKED — INPUT |
 
 ## C. Kernel and boot chain
 
