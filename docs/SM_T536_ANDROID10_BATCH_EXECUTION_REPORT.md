@@ -315,3 +315,14 @@ The master closure matrix and prior TEE/security inventory were reviewed first. 
 For SM-T536, the exact matching Widevine DRM plugin, OEMCrypto library, TEE OS/driver, trusted applications, secure storage/RPMB provisioning and secure codec/output path are not established. The existing 32-bit/64-bit `libSecMMCodec.so` candidates are not proven to be a DRM plugin or ordinary codec. No security keys, keyboxes, trustlets or provisioning data were accessed or modified; no DRM service, VINTF, init or SELinux configuration was enabled. No protected playback or security-level claim is made. Implementation remains blocked on authorized exact vendor payload/trust-chain evidence and controlled validation.
 
 References: AOSP DRM architecture (https://source.android.com/docs/core/media/drm); Android 10 HIDL DRM 1.2 interface (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-release/drm/1.2/).
+
+
+## Bluetooth/Wi-Fi Android 10 integration gate recheck — 2026-12-23
+
+The existing detailed Bluetooth/Wi-Fi crosscheck was reviewed before this pass; no GPIO, DTS, module, firmware-candidate or UART discovery was repeated. The official AOSP Wi-Fi interface description confirms three distinct surfaces: Vendor Wi-Fi HAL, Supplicant HAL and Hostapd HAL. Vendor HAL is optional for ordinary infrastructure STA and SoftAP, but required for Wi-Fi Aware and RTT; AOSP provides a HIDL shim path over the legacy Wi-Fi HAL. Therefore the minimum Wi-Fi goal should remain ordinary STA first; do not package optional Vendor HAL features or advertise Aware/RTT without evidence. Android 10 predates the AIDL migration, so use the HIDL-era contracts.
+
+Bluetooth remains on the HIDL HCI boundary (`android.hardware.bluetooth@1.0`, with 1.1 extension available). The service interface alone does not implement the controller-specific UART/transport, firmware download, reset/power, address, or vendor initialization. The retained T536 evidence still lacks a proven controller/transport mapping and complete HCI bring-up sequence. In particular, WLAN's QCA CLD driver does not identify the Bluetooth controller.
+
+No packages, service rc, firmware files, VINTF declarations, ueventd permissions or SELinux rules were added or activated. No device/ADB/runtime test occurred. Wi-Fi and Bluetooth interface research is closed; implementation remains blocked on exact AVG5 raw payload, controller-specific evidence and later supervised runtime validation.
+
+References: AOSP Wi-Fi HAL overview (https://source.android.com/docs/core/connect/wifi-hal); Android 10-era HIDL Bluetooth 1.1 interface definition (https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/android10-release/bluetooth/1.1/).
