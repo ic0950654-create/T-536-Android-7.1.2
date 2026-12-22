@@ -1298,3 +1298,9 @@ activated, no tablet command was run, and no build/flash was performed.
 - The Android fused provider APK, Samsung SLocation APK, stock gpsd service, and Qualcomm FLP libraries are distinct layers. Their Android 10 integration is not implemented.
 - Android 10 requires a GNSS HIDL service path (AOSP `android.hardware.gnss@2.0`/`@1.1` era). The legacy AVG5 `gps.default.so` alone does not establish a compatible Android 10 service; no target HIDL service/VINTF implementation has been identified.
 - Detailed evidence and restrictions: `docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md`. Static audit only; project remains NOT BUILDABLE / NOT FLASHABLE.
+## GNSS HIDL implementation candidate review — 2026-12-22
+
+- Found an exact-codename public reference tree (`matisse10wifikx`) that packages GNSS HIDL 1.0 plus a 32-bit `gpsd_shim`; it uses Broadcom GLGPS config and the same UART/power-node lineage. This is a useful legacy reference, not an Android 10 GNSS 2.0 implementation.
+- Found an Exynos 7870-family common tree that packages `android.hardware.gnss@2.0-service` alongside A720 (Galaxy A7 2018) GNSS blobs and 64-bit paths. It is not T536-compatible evidence and cannot be copied as-is.
+- No verified T536-specific Android 10 GNSS 2.0 adapter wrapping the AVG5 32-bit GPS HAL/gpsd was identified. Do not add package/manifest/init/SELinux/proprietary entries until that bridge is demonstrated.
+- Detailed comparison and next evidence gate: `docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md`. GNSS remains unported; project remains NOT BUILDABLE / NOT FLASHABLE.
