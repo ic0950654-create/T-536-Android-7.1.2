@@ -2,17 +2,17 @@
 
 > **Active target changed on 2026-12-21: direct Android 10 / LineageOS 17.1 candidate.** Any Android 7.1.2-specific checklist below is historical/reference evidence, not the active release target. Android 7/8/9 are not prerequisites.
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## Current state
-- Documentation: prepared.
-- Kernel candidate: exact source/config/toolchain baseline successfully built to Image.gz in a kernel-only CI probe; Android 10 integration not built.
-- Device tree: non-buildable templates only.
-- Vendor blobs: none collected or approved.
-- Boot image: legacy header, page size, kernel/ramdisk addresses and four-DTB Samsung DTBH structure analyzed; exact bootloader selection and repacking recipe remain unknown.
-- Partition map: stock by-name labels, mount points and filesystem types known; PIT geometry and partition capacities remain unknown.
-- Stock restore package: not verified in this repository.
-- ROM ZIP / boot image: not built.
+- Documentation: research, ELF ABI/dependency inventory, LineageOS 17.1 ABI make-logic review, and Korean board-revision/GPIO audit expanded through 2026-12-22.
+- Kernel candidate: exact source/config/toolchain baseline successfully built to Image.gz in kernel-only CI; Android 10 integration not built.
+- Device tree: non-buildable templates only; four Korean DTS revision variants and material GPIO differences documented, but no active Android 10 DTB package.
+- Vendor blobs: no proprietary payload copied or approved; exact AVG5 path/hash/ELF inventory is stronger, but seven candidate unresolved dependency names remain.
+- Boot image: legacy header, page size, addresses, four-DTB DTBH structure, and stock image-ID recipe audited; bootloader acceptance and physical revision selection remain unknown.
+- Partition map: stock by-name labels, mount points and filesystems known; exact AVG5 PIT geometry and capacities remain unknown.
+- Stock restore package: full trusted AP/BL/CSC + PIT restore set not verified and assembled.
+- ROM ZIP / Android 10 boot image: not built.
 
 ## Build gates
 | Gate | Required evidence | Status |
