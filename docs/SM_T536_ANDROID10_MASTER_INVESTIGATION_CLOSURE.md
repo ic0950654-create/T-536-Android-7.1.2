@@ -226,3 +226,11 @@ No new hardware test, ADB command, flash, wipe, repartition, proprietary blob co
 - Added `docs/LINEAGEOS_17_1_SOURCE_PINNING.md` and `tools/resolve-los17-manifest.sh`. The script runs `repo manifest -r` and rejects any project revision that is not a full 40-character SHA before writing the resolved XML.
 - Script and procedure are committed, but the actual 801-project resolved lock is **not generated**: no full source checkout has been synced, and the documented x86_64 Linux host is not provisioned. Do not mark source pinning CLOSED until the script passes and the resolved XML is committed.
 - This is a meaningful closure of manifest structure analysis and lock-generation tooling only. It does not sync sources, build Android, or change the tablet. Exact PIT, vendor payload, board revision, target implementation and safe restore gates remain open.
+
+
+## Three-button navigation overlay preparation — 2026-12-22
+
+- Corrected the overlay documentation to match the user's confirmed preference: persistent on-screen Back/Home/Overview three-button navigation, not gesture navigation.
+- Checked Android 10 AOSP `frameworks/base/core/res/res/values/config.xml` at tag `android-10.0.0_r33`: `config_showNavigationBar=true` enables the software navigation bar; `config_navBarInteractionMode=0` selects three-button mode (1=two-button, 2=gestural).
+- Added inactive `device/samsung/matisse10wifikx/overlay/frameworks/base/core/res/res/values/config.xml.template` and updated overlay/device README files. The template is intentionally not renamed to active `config.xml`, not added to DEVICE_PACKAGE_OVERLAYS, and not wired into product configuration.
+- Portrait-first remains a preference; no global orientation lock, density, panel, or dimension values were guessed. No build, flash, or device operation occurred. This closes the UI resource-name research and preparation only; product activation remains NOT STARTED until the full device/product gate is satisfied.
