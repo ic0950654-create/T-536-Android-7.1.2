@@ -1321,3 +1321,10 @@ activated, no tablet command was run, and no build/flash was performed.
 - Exact-device reference builds gpsd_shim as a 32-bit shared library linked to libssl/libutils and includes it in PRODUCT_PACKAGES. The inspected gpsd init service invokes gpsd directly; no LD_PRELOAD or explicit shim invocation was found. Whether the shim is loaded through ELF DT_NEEDED or another mechanism remains unknown.
 - Reference proprietary-files metadata lists gpsd, gps.default.so and libwrappergps.so but does not establish matching AVG5 binary hashes/provenance. The new AVG5 symbol audit is running (workflow 51026462364); no ABI conclusion yet.
 - Details: docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md. GNSS remains unported; project remains NOT BUILDABLE / NOT FLASHABLE.
+
+## AVG5 GPS HAL symbol audit result — 2026-12-22
+
+- AVG5 gps.default.so is 32-bit ARM and exports HMI, gps_get_hardware_interface and gps_proxy_get_gps_interface. This strongly supports a conventional legacy Android GPS HAL module path that a GNSS HIDL adapter could wrap, but static symbol names alone do not prove the full gps_device_t / GpsInterface ABI or runtime operation.
+- AVG5 gpsd has DT_NEEDED on libwrappergps.so and legacy undefined SensorManager plus SSLv3_client_method symbols. The exact-device gpsd_shim supplies those compatibility symbols, but no DT_NEEDED or explicit LD_PRELOAD/invocation path has yet been proven; shim loading remains a blocker.
+- Audit run 51026462364 succeeded; artifact 17533368017. Detailed hashes, symbol evidence and remaining gates: docs/SM_T536_ANDROID10_AVG5_DEPENDENCY_GAP_TRIAGE.md.
+- GNSS remains unported and unvalidated. Project remains NOT BUILDABLE / NOT FLASHABLE.
