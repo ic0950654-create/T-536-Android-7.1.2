@@ -89,6 +89,27 @@ request filenames and the HCI attach sequence still need inspection of the
 matching AVG5 `wcnss_filter` and Bluetooth vendor binary behavior; do not
 copy the later ROM's settings unchanged.
 
+## Exact AVG5 config/firmware file presence
+
+The retained full SYSTEM path inventory confirms these exact files exist:
+- Audio: `etc/audio_policy.conf`, `etc/audio_effects.conf`,
+  `etc/mixer_gains.xml`, `etc/mixer_paths.xml`,
+  `etc/mixer_paths_rev03.xml`.
+- Wi-Fi: `etc/firmware/bdwlan30.bin`, `bdwlan32.bin`,
+  `qwlan30.bin`, `qwlan30_ibss.bin`, `otp30.bin`,
+  `etc/firmware/wlan/WCNSS_cfg.dat`,
+  `etc/firmware/wlan/qcom_cfg.ini`, and `grippower.info`.
+- Qualcomm TLV firmware family: `rampatch_tlv.img`,
+  `rampatch_tlv_1.3.tlv`, `rampatch_tlv_2.1.tlv`,
+  `rampatch_tlv_3.0.tlv`, `rampatch_tlv_3.2.tlv`,
+  `rampatch_tlv_tf_1.1.tlv`, and corresponding `nvm_tlv*` files.
+
+Presence in the image inventory does not identify which exact firmware file
+is requested by the QCA WLAN module or `wcnss_filter`. The audit workflow
+was updated to include mixer/WCNSS/HCI/rfkill paths and to collect module
+`depends`, `firmware`, `srcversion`, and targeted firmware strings on the
+next audit run. No new full firmware audit run has yet been verified.
+
 ## Important conclusions
 
 1. The later tree is not a drop-in port. It is LineageOS 22.1 and includes Android 15-era product, HIDL, first-stage fstab, security and recovery decisions.
