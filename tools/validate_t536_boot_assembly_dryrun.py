@@ -58,14 +58,18 @@ def main():
 
     # mkbootimg's legacy image-ID recipe: section bytes followed by LE size;
     # an absent second stage contributes four zero bytes.
-    digest = hashlib.sha1()
-    for section, present in ((kernel, True), (ramdisk, True), (second, bool(second_size)), (dtbh, True)):
-        if present:
-            digest.update(section)
-            digest.update(struct.pack("<I", len(section)))
-        else:
-            digest.update(b"\\x00\\x00\\x00\\x00")
-    expected_id = digest.digest()
+    def image_id(dt_section):
+        digest = hashlib.sha1()
+        for section, present in ((kernel, True), (ramdisk, True), (second, bool(second_size)), (dt_section, True)):
+            if present:
+                digest.update(section)
+                digest.update(struct.pack("<I", len(section)))
+            else:
+                digest.update(b"\\x00\\x00\\x00\\x00")
+        return digest.digest()
+
+    original_id = image_id(stock_dt)
+    replacement_id = image_id(dtbh)
     stock_id = boot[576:596]
 
     print("PASS: read-only boot image layout and section bounds")
@@ -73,9 +77,10 @@ def main():
     print(f"DTBH offset={dt_off}; stock/replacement DTBH size={stock_dt_size}")
     print(f"suffix bytes={len(suffix)}; suffix SHA256={hashlib.sha256(suffix).hexdigest()}")
     print(f"replacement DTBH SHA256={hashlib.sha256(dtbh).hexdigest()}")
-    print(f"hypothetical mkbootimg image ID={expected_id.hex()}")
+    print(f"stock-DTBH recomputed image ID={original_id.hex()}")
     print(f"stock header image ID={stock_id.hex()}")
-    print("stock image-ID recipe match:", "yes" if stock_id == expected_id else "no (record only; no signing conclusion)")
+    print("stock image-ID recipe match:", "yes" if stock_id == original_id else "no (investigate before repacking)")
+    print(f"replacement-DTBH hypothetical image ID={replacement_id.hex()}")
     print("DRY RUN ONLY: no boot image was emitted, modified, signed, or declared bootable.")
 
 
