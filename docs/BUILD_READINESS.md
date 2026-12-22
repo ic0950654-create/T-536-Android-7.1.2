@@ -1207,3 +1207,13 @@ activated, no tablet command was run, and no build/flash was performed.
 - Non-A/B recovery-based OTA is only a provisional investigation candidate, not an approved implementation. It remains blocked on exact PIT, stock recovery/restore evidence, Samsung recovery-entry behavior, signed-package verification and controlled recovery validation.
 - Android 10 CDD requires signed update verification and offline OTA via reboot for Wi-Fi-capable devices; A/B support is recommended, not assumed mandatory for this legacy target.
 - No recovery/OTA package was built or installed; no device, partition or bootloader operation occurred.
+
+
+## Android 10 CTS / VTS validation plan — 2026-12-22
+
+- Added `docs/SM_T536_ANDROID10_CTS_VTS_VALIDATION_PLAN.md` (commit `a3f0eddb64ac627f07c0bbff1db303df2607bf90`).
+- Mapped the Android 10 CDD requirement for applicable CTS and CTS Verifier tests, plus the distinct roles of CTS, CTS Verifier, VTS and focused platform tests.
+- Recorded device-relevant test groups: boot/framework, display/touch, Wi-Fi/USB/Bluetooth, audio, sensors, power/thermal, storage/media, security/update and stability.
+- Defined staged gates from reproducible build provenance through offline checks, controlled first boot, basic hardware validation, VTS, CTS and release review.
+- Current status remains **not test-ready**: no full Android 10 build, active vendor/VINTF implementation or verified restore route. No tablet tests, ADB commands, reset, wipe or flashing were performed.
+- Safety note: CTS preparation can involve a factory reset and data erasure; do not perform this without an adult and a verified backup/restore plan.
