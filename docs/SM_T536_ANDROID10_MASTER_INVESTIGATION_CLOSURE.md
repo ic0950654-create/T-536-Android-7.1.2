@@ -90,10 +90,12 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Device/product configuration finalization | Templates intentionally remain inactive; no verified PIT, complete vendor set, final ABI/VINTF, first-stage mount or enforcing policy yet | BLOCKED — INPUT / IMPLEMENTATION |
 | Vendor tree | No complete generated vendor tree or final proprietary-files manifest | NOT STARTED |
 | ABI/VNDK | 32-bit vendor blobs and framework/vendor boundary require exact dependency and VNDK compatibility review | BLOCKED — INPUT |
-| VINTF | HAL interface/dependency matrices and generic wrapper patterns have been reviewed and documented | CLOSED (research matrix) |\n| VINTF implementation | Final target manifest/matrix and compatibility checks not authored/run | NOT STARTED |
+| VINTF | HAL interface/dependency matrices and generic wrapper patterns have been reviewed and documented | CLOSED (research matrix) |
+| VINTF implementation | Final target manifest/matrix and compatibility checks not authored/run | NOT STARTED |
 | Init | APF4 reference init imports/services classified; APF4 is not AVG5. No Android 10 init graph is activated | PARTIAL |
 | First-stage mount | Android 10 first-stage init, system-as-root, vendor fstab and mount ordering require exact partition map and boot strategy | BLOCKED — INPUT |
-| SELinux preparation | SELinux preparation README and enforcing-mode requirements exist; stock `androidboot.selinux=disabled` is documented as a setting to remove | CLOSED (requirements documented) |\n| SELinux policy implementation | No target policy rules, contexts, compile or neverallow validation yet | NOT STARTED |
+| SELinux preparation | SELinux preparation README and enforcing-mode requirements exist; stock `androidboot.selinux=disabled` is documented as a setting to remove | CLOSED (requirements documented) |
+| SELinux policy implementation | No target policy rules, contexts, compile or neverallow validation yet | NOT STARTED |
 | Encryption | Stock `encryptable=footer` is not accepted as Android 10 FBE design; kernel crypto, metadata, vold and recovery behavior unproven | BLOCKED — INPUT/DEVICE TEST |
 | Graphics | Gralloc module API 0.2 confirmed; HWC1 family confirmed. A separate older summary says HWC1.5, but the retained exact API audit does not conclusively decode opened `hw_device_t.version`; treat exact HWC device version as unknown. EGL/GLES/ION closure and composition runtime remain incomplete | PARTIAL |
 | Audio | RT5659 is the best-supported machine-driver path; COD3026X is a declared codec node but not the enabled machine-card path. Exact module/device API, mixer/policy/effects XML contents and route selection remain incomplete | BLOCKED — INPUT |
@@ -117,7 +119,8 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | Area | Finding | Status |
 |---|---|---|
 | Build gate workflow | CI prerequisite gate exists and intentionally stops when active config/vendor prerequisites are missing | CLOSED (gate behavior) |
-| Full Android source sync | Not completed with a pinned manifest/revision | NOT STARTED |\n| Host build environment | Not recorded/pinned; LineageOS 17.1 guidance identifies OpenJDK 9 and Python 3, with roughly 16 GB RAM / 200 GB storage as a general build target. Exact CI/host image and package versions still need pinning | NOT STARTED |
+| Full Android source sync | Not completed with a pinned manifest/revision | NOT STARTED |
+| Host build environment | Not recorded/pinned; LineageOS 17.1 guidance identifies OpenJDK 9 and Python 3, with roughly 16 GB RAM / 200 GB storage as a general build target. Exact CI/host image and package versions still need pinning | NOT STARTED |
 | Device/product build | No active configuration; no full ROM build. Existing research scaffold is not a buildable product | NOT STARTED |
 | Kernel+DTB integration build | Kernel-only Image.gz exists; no final DTBH-aware boot output | NOT STARTED |
 | Recovery | No Android 10 recovery image built; stock restore recovery package not fully verified | NOT STARTED / BLOCKED |
