@@ -1198,3 +1198,12 @@ activated, no tablet command was run, and no build/flash was performed.
 - Exact AVG5 security-related Trustonic/MobiCore candidates remain quarantined; a complete TEE + trusted applications + Keymaster/Gatekeeper + secure storage/RPMB provisioning chain is not proven.
 - No keys, trustlets, keyboxes, RPMB keys or secure-storage contents were accessed, copied or modified. No security HAL/service/VINTF/init/SELinux integration was enabled.
 - Hardware-backed Keystore, secure credential verification and attestation remain unvalidated; do not claim a security level or use software stubs as substitutes.
+
+
+## Android 10 OTA / recovery architecture review — 2026-12-22
+
+- Static review documented in docs/SM_T536_ANDROID10_OTA_RECOVERY_REVIEW.md.
+- No exact AVG5 PIT geometry, verified stock recovery image/capacity, A/B slot metadata or boot-control behavior is established. Do not enable A/B, Virtual A/B, slot suffixes, update_engine or boot_control HAL.
+- Non-A/B recovery-based OTA is only a provisional investigation candidate, not an approved implementation. It remains blocked on exact PIT, stock recovery/restore evidence, Samsung recovery-entry behavior, signed-package verification and controlled recovery validation.
+- Android 10 CDD requires signed update verification and offline OTA via reboot for Wi-Fi-capable devices; A/B support is recommended, not assumed mandatory for this legacy target.
+- No recovery/OTA package was built or installed; no device, partition or bootloader operation occurred.
