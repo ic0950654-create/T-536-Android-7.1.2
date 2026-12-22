@@ -42,7 +42,7 @@ A closed item must not be re-investigated just to produce another report. Re-ope
 | USB | Kernel config/source indicates Samsung Android USB gadget/MTP support; host/device mode, charging/data behavior not validated | PARTIAL |
 | Storage | eMMC, EXT4, microSD-related kernel support indicated; actual card, mount, fsck and encryption behavior not validated | PARTIAL |
 | GPS/RIL | Model is Wi-Fi-only; cellular RIL/modem path is not a product requirement unless exact hardware evidence contradicts this | NOT APPLICABLE (cellular RIL) |
-| Bluetooth | QCA9377/transport candidate evidence exists but HCI transport, firmware request names, config and runtime path remain unresolved | BLOCKED — INPUT |
+| Bluetooth | Stock clues point to UART/rfkill via `/dev/ttySAC0`, `wcnss_filter`, `rfkill0`, `BT_EN/WAKE/HOST_WAKE`; QCA6174 DT compatible is accepted by the power-control driver. Exact controller silicon, HCI sequence and TLV firmware request/pairing remain unresolved | PARTIAL / BLOCKED — INPUT |
 | Wi-Fi | Stock ramdisk loads `cnss_sdio.ko`; source contains CNSS SDIO; QCA CLD userspace/module/firmware/NVRAM identity and ABI closure remain incomplete | BLOCKED — INPUT |
 
 ## C. Kernel and boot chain
@@ -94,8 +94,8 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 | First-stage mount | Android 10 first-stage init, system-as-root, vendor fstab and mount ordering require exact partition map and boot strategy | BLOCKED — INPUT |
 | SELinux | Stock bootargs disable SELinux; Android 10 policy must be enforcing. No complete target policy or neverallow validation exists | NOT STARTED |
 | Encryption | Stock `encryptable=footer` is not accepted as Android 10 FBE design; kernel crypto, metadata, vold and recovery behavior unproven | BLOCKED — INPUT/DEVICE TEST |
-| Graphics | Gralloc module API 0.2 and HWC1 family evidence confirmed; complete device API version, allocator/gralloc behavior, EGL/GLES/ION closure and composition runtime remain incomplete | PARTIAL |
-| Audio | Legacy audio wrapper source mapped; exact module/device API, function pointers, XML/effects and audio routing remain incomplete | BLOCKED — INPUT |
+| Graphics | Gralloc module API 0.2 confirmed; HWC1 family confirmed. A separate older summary says HWC1.5, but the retained exact API audit does not conclusively decode opened `hw_device_t.version`; treat exact HWC device version as unknown. EGL/GLES/ION closure and composition runtime remain incomplete | PARTIAL |
+| Audio | RT5659 is the best-supported machine-driver path; COD3026X is a declared codec node but not the enabled machine-card path. Exact module/device API, mixer/policy/effects XML contents and route selection remain incomplete | BLOCKED — INPUT |
 | Sensors | Android 10 wrapper requires legacy sensor API >=1.3; exact target module/device version remains unknown | BLOCKED — INPUT |
 | Power | `power.exynos5.so` exists; exact API/version and hint behavior unknown | BLOCKED — INPUT |
 | Thermal HAL | Kernel TMU path exists; Android 10 Thermal HAL 2.0 provider and runtime sensor/cooling mapping not implemented | NOT STARTED |
@@ -131,11 +131,11 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 2. **Complete exact AVG5 system/vendor payload:** a legally obtained, verified read-only stock system/vendor image or expanded audit artifact with raw target ELF files and all XML/config/firmware assets. Unlocks exact HAL API/device versions, complete ELF dependency closure, audio configuration, Wi-Fi/Bluetooth firmware mapping and reproducible vendor extraction.
 3. **Physical board evidence:** service/PCB revision evidence or controlled inspection by a qualified technician. Unlocks final DTB revision selection; current selected-DTB property only says what the running DTB reports.
 4. **Controlled hardware test (not authorized in this research stage):** thermal-zone and power_supply behavior, panel/touch input, Wi-Fi/BT, audio, USB, sensors, charging, suspend/resume, recovery and bootloader acceptance.
-5. **Pinned Android 10 source manifest and host build environment:** unlocks actual device tree/vendor implementation and reproducible full ROM build after items 1–3 are resolved.
+5. **Pinned Android 10 source manifest and host build environment:** unlocks actual device tree/vendor implementation and reproducible full ROM build after items 1–3 are resolved.\n\n## H. Evidence corrections and precision notes\n\n- Bluetooth source/init audit has already narrowed the stock path to UART/rfkill clues (`ttySAC0`, `wcnss_filter`, `rfkill0`, BT GPIOs). The remaining gap is the exact controller/HCI sequence and which TLV NVM/rampatch files are requested; do not repeat the basic UART/rfkill discovery.\n- Audio source audit has already identified the RT5659 machine driver as the best-supported path. The COD3026X node/driver exists but the target defconfig does not select the COD3026X machine-card path. Do not restart codec identification; only the exact XML contents, route selection and runtime HAL compatibility remain.\n- HWC1 family is established, but the exact opened composer device API version is not conclusively decoded from retained metadata. If another summary labels it HWC1.5, treat that minor version as provisional until direct `hw_device_t.version` evidence exists.\n- The exact K2HH accelerometer path is supported by the driver and stock init sysfs clues. Do not infer gyroscope, proximity, light or other sensors from generic IIO permission entries.\n\n## I. No-repeat policy and final gate
 
 Do not ask the user to upload a 1.4 GB firmware archive unless a specific missing binary cannot be recovered from an existing artifact/source and is genuinely needed. Prefer the smallest targeted evidence (PIT or selected HAL ELF/config files) and explain why.
 
-## H. No-repeat policy and final gate
+## I. No-repeat policy and final gate
 
 - Do not repeat completed static investigations in sections A–C or the completed wrapper/source audits in section E.
 - When an item is **BLOCKED — INPUT**, record the exact missing input and move on; do not keep searching the same public sources without a new lead.
