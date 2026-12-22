@@ -18,7 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y cargo python3 e2fsprogs android-sdk-libsparse-utils file binutils binutils-arm-linux-gnueabi kmod
+          sudo apt-get install -y cargo python3 e2fsprogs android-sdk-libsparse-utils aapt file binutils binutils-arm-linux-gnueabi kmod
           cargo install --git https://github.com/topjohnwu/samloader-rs samloader
 
       - name: Download and verify exact KOO AVG5 AP archive
@@ -70,6 +70,37 @@ jobs:
             echo "mounted_read_only" > work/report/mount-status.txt
             sudo find work/mnt -maxdepth 2 -type f -name 'build.prop' -print -exec sudo sh -c 'echo "--- $1"; grep -E "^(ro.build.fingerprint|ro.build.version.release|ro.build.version.sdk|ro.product.cpu.abi|ro.product.cpu.abilist)=" "$1" || true' _ {} \; > work/report/build-properties.txt
             sudo find work/mnt -type f -printf '%P\n' | sort > work/report/all-system-files.txt
+            sudo find work/mnt -type f -name '*.rc' -print0 | sort -z | while IFS= read -r -d '' f; do
+              rel="${f#work/mnt/}"
+              { echo "===== ${rel} ====="; sudo cat "$f"; echo; } >> work/report/init-rc-content.txt
+            done
+            : > work/report/location-config-content.txt
+            for rel in \
+              etc/gps.conf \
+              etc/gps.xml \
+              etc/permissions/android.hardware.location.gps.xml \
+              etc/permissions/com.android.location.provider.xml \
+              etc/permissions/com.sec.feature.slocation_level10.xml; do
+              f="work/mnt/$rel"
+              [ -f "$f" ] || continue
+              { echo "===== $rel ====="; sudo cat "$f"; echo; } >> work/report/location-config-content.txt
+            done
+            : > work/report/location-apk-manifest-audit.txt
+            for rel in \
+              app/SLocation/SLocation.apk \
+              priv-app/FusedLocation/FusedLocation.apk; do
+              f="work/mnt/$rel"
+              [ -f "$f" ] || continue
+              {
+                echo "===== $rel : package metadata ====="
+                aapt dump badging "$f" 2>&1 | head -n 80 || true
+                echo "===== $rel : declared permissions ====="
+                aapt dump permissions "$f" 2>&1 || true
+                echo "===== $rel : manifest component tree ====="
+                aapt dump xmltree "$f" AndroidManifest.xml 2>&1 || true
+                echo
+              } >> work/report/location-apk-manifest-audit.txt
+            done
             # Record every symlink, including dangling links, and inspect its target.
             sudo find work/mnt -type l -printf '%P -> %l\n' | sort > work/report/all-system-symlinks.txt
             : > work/report/resolved-system-symlinks.txt
