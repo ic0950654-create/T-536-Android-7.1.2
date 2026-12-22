@@ -1252,3 +1252,11 @@ activated, no tablet command was run, and no build/flash was performed.
 - Preferred initial candidate: 32-bit ARM userspace + zygote32 on the ARM64 kernel, matching stock ABI and existing zygote evidence. This is provisional, not an activated product/build decision.
 - Remaining gates: exact proprietary ELF closure, linker namespaces/vendor compatibility, full ART/dex2oat source/build validation, media/graphics/HAL dependency closure and final product inheritance. Do not inherit core_64_bit.mk merely because the kernel is ARM64.
 - Detailed review: `docs/SM_T536_ANDROID10_ART_ABI_COMPATIBILITY.md`. No source tree sync, build, product activation or device action performed.
+
+
+## ART dex2oat target-bitness cross-check — 2026-12-22
+
+- AOSP ART build logic selects target `dex2oat` bitness based on primary zygote bitness (`zygote64` selects 64-bit; otherwise 32-bit), not kernel bitness. This supports keeping the Android 10 `zygote32` candidate internally consistent with a 32-bit target ART compiler.
+- AOSP's 2020 ART change 9389c54713d8a25413068fb7605d587ba0c95c73 documents dual dex2oat32/dex2oat64 support; it does not prove target need or vendor compatibility.
+- Exact AVG5 raw proprietary ELF payloads are absent from audited project materials, so ELF class and dependency closure remain unverified. Existing metadata inventory cannot replace raw ELF inspection.
+- Keep vendor compatibility blocked pending exact payload or expanded ELF audit artifact. Detailed update: `docs/SM_T536_ANDROID10_ART_ABI_COMPATIBILITY.md`. No build or device operation performed.
