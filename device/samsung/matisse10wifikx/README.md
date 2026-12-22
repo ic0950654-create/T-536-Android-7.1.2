@@ -19,7 +19,7 @@ The active project target is Android 10 directly. Do not create intermediate And
 - The preserved stock boot image uses a legacy boot header and Samsung DTBH/FDT container with four candidate board-revision DTBs.
 - The exact AVG5 ramdisk archive has now been opened; stock fstab mount definitions, zygote32 setting, Wi-Fi init module load and device-specific init categories are documented in `docs/SM_T536_ANDROID10_DEVICE_TREE_DRAFT_STATUS.md`.
 - The pinned exact-device Linux 3.18.14 source and stock-era defconfig completed a baseline kernel build. This is not an Android 10-adapted kernel.
-- Stock graphics uses a legacy HWC1 + ION stack. The preserved gralloc module reports HWC 1.5 (`common.version = 0x01050001`), which is above the Android 10 HWC1.1 adapter minimum. This is a promising compatibility signal, not proof of full gralloc/ION/Mali runtime compatibility.
+- Stock graphics uses a legacy HWC1 + ION stack. The gralloc module API 0.2 and composer HWC1 family are confirmed. The exact opened composer device version is not conclusively decoded; an earlier HWC1.5 claim based on `common.version` is not accepted as proof of `hw_device_t.version`. Full gralloc/ION/Mali runtime compatibility remains open.
 - No complete Android 10 ROM, recovery, or boot image has been built.
 
 ## Required gates before enabling builds
@@ -48,7 +48,7 @@ See `docs/SM_T536_ANDROID10_BOARDCONFIG_EVIDENCE_MATRIX.md` for the exact-device
 
 ## Files in this scaffold
 
-- `BoardConfig.mk.template`: intentionally incomplete board settings.
+- `BoardConfig.mk.template`: intentionally incomplete board settings (created; final values remain unverified).
 - `device.mk.template`: placeholder product package configuration.
 - `lineage_matisse10wifikx.mk.template`: placeholder product definition.
 - `AndroidProducts.mk.template`: product registration template.
