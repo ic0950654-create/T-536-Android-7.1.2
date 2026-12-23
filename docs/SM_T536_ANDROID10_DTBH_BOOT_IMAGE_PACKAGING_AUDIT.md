@@ -116,3 +116,33 @@ The AP archive itself need not be uploaded to chat or copied into the public rep
 5. Do not upload the proprietary stock `boot.img` to the public GitHub repository or redistribute it. The repository should contain only analysis notes, metadata, and hashes unless redistribution rights are independently established. If a small extracted image is shared privately for analysis, first check its size and avoid exposing personal data.
 
 This is a proposed extraction workflow only. The user has not confirmed downloading the package or extracting `boot.img`. No file was acquired, extracted, uploaded, or inspected in this step. No device-side action is involved.
+
+
+## Actual uploaded boot.img structural inspection — 2026-12-23
+
+The user uploaded a file to this repository at boot.img. The GitHub connector fetched the exact repository object and its bytes were decoded and inspected read-only. This is a real file inspection, not an inferred result from the screenshot.
+
+- Repository path: boot.img
+- Git blob SHA: 4ecc53e01fd2405e80d5f79fd9750a9fd3231b64
+- File size: 17,348,896 bytes (16,942.28 KiB)
+- Boot magic: ANDROID!
+- Legacy boot header page size: 2048 bytes
+- Kernel size: 14,176,944 bytes
+- Ramdisk size: 2,706,141 bytes
+- Second-stage size: 0
+- Header dt_size: 460,800 bytes
+- Computed DTBH section offset: 16,887,808 bytes
+- Computed DTBH section end: 17,348,608 bytes, within the file
+- Exactly one DTBH magic occurrence was found at the computed DT section start.
+
+The DTBH header decodes as version 2 with four records. All four records contain chip 7870, platform code 0x50a6, subtype code 0x217584da, and 2048-byte page alignment. The four revision ranges are exactly 0–0, 1–1, 2–2, and 3–255. Each DTB payload is 114,688 bytes; offsets are 2,048, 116,736, 231,424, and 346,112 bytes relative to the DTBH section. This matches the previously identified T536 Korean DTB metadata and all four revision alternatives.
+
+**Interpretation:** the uploaded image is structurally a legacy Android boot image containing a Samsung DTBH v2 section whose metadata matches the source-derived SM-T536 Korean matisse10wifi DTB family. This is strong evidence of correct format and device-family metadata. It does not independently prove the file was extracted from the exact AVG5 KOO firmware: the repository filename/path and matching size alone are not provenance. The original stock package identity, cryptographic hash chain, stock ramdisk provenance, S-BOOT acceptance, and physical board revision are still unverified. The four-entry table is not evidence that the device's actual revision is known.
+
+The file has not been flashed, repacked, modified, or used to create a boot image. No tablet operation occurred.
+
+### Workflow note / user constraint
+
+The user was working from a phone and could not install an archive app. The earlier local PC extraction steps above are therefore not an immediate next action for the current workflow. The user instead uploaded the extracted boot.img directly to the existing repository. The repository audit workflow file .github/workflows/stock-bootimg-audit.yml was added at commit 1ecea1f847209a422858d5ebc16308e1f3126c6f, but no successful workflow run has yet been observed; do not report it as executed. The structural values above were independently parsed from the repository file through the GitHub connector.
+
+**Updated status:** stock-format/DTBH structural inspection PASSED; exact AVG5 provenance and bootloader acceptance remain OPEN; no image is flash-ready.
