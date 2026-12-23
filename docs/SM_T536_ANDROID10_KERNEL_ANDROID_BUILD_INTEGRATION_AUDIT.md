@@ -196,3 +196,12 @@ No device-tree source, defconfig, kernel source or tablet state was changed. No 
 **Updated status:** pinned kernel compile probe and all four explicit board DTB compile checks are CI-verified. Final product kernel config, physical revision selection, DTBH/boot packaging, module ABI and Android 10/LineageOS product integration remain open.
 
 Evidence: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51195119920
+
+
+## Samsung DTBH v2 packaging contract audit — 2026-12-23
+
+A separate exact-device packaging audit now establishes a strong source-supported Samsung DTBH v2 candidate for T536: the T536-aware `dtbgen.sh` handles `matisse10wifi` Korean variants and lists the four exact `matisse10wifi_kor_open_00..03` DTBs, with DTBH platform `0x50a6`, subtype `0x217584da`, and 2048-byte page size. The pinned T536 DTS files match the expected metadata strings `model_info-platform="android"` and `model_info-subtype="samsung"`, chip 7870, and revision ranges 0, 1, 2, and 3–255.
+
+The Exynos7870 Samsung hardware tool source defines DTBH version 2 and describes a legacy boot header with a custom `dt_size` field; the DTBH payload is a separate page-aligned section. This is distinct from AOSP Android boot header version 2. Do not substitute raw DTB concatenation or generic `mkbootimg.py --dtb` without proving stock S-BOOT compatibility. The exact AVG5 stock boot image/ramdisk, stock header/offsets/size/signature, physical board revision, PIT and actual bootloader acceptance remain unverified. No boot image was generated. Full evidence and source links: `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKAGING_AUDIT.md`.
+
+**Status:** DTBH v2 packaging family identified from matching T536 source; boot-image contract remains UNVERIFIED / NOT FLASHABLE.
