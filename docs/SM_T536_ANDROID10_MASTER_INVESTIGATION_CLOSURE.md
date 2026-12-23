@@ -423,3 +423,14 @@ References (official provider documentation):
 - No DTS source, device-tree Makefile, defconfig or kernel source was modified. No device operation or flashable package was produced.
 
 **Status:** board-specific DTS sources and explicit target names identified. Four-revision DTB compile pending CI result; physical board-revision selection and Samsung DTBH v2 packaging remain unresolved.
+
+
+## Verified kernel probe and four board-revision DTB build — 2026-12-23
+
+GitHub Actions run `51195119920` completed successfully. It used the exact pinned SM-T536 kernel source commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` and verified the AArch64 GCC 4.9 toolchain commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc`. The workflow retained `CONFIG_TIMA_RKP=y`, enabled `CPUSETS`, `MEMCG`, and `BLK_CGROUP` for a compile probe, and successfully generated `Image.gz` plus all four explicitly named T536 Korean board DTBs (rev00–rev03). Image SHA-256: `bd5c5c25efcf487c4398ddc2e29f6b36bc2ad8be3ba9a28a7edc73acd93e4f28`. Full hashes, generated config, run and artifact identifiers are recorded in `docs/SM_T536_ANDROID10_KERNEL_ANDROID_BUILD_INTEGRATION_AUDIT.md`.
+
+This closes only compile-time kernel-probe and DTB-target checks. It does not select the user's physical board revision, approve a final kernel config, prove runtime cgroup/TIMA behavior, establish module ABI, package Samsung DTBH/boot.img, or build Android 10. The artifact `sm-t536-kernel-build-probe` (ID `17606265541`) contains the kernel image, four DTBs, config and logs; it expires 2027-01-05 UTC.
+
+**Project release disposition remains NOT BUILDABLE / NOT FLASHABLE.** Exact AVG5 vendor payload, trusted PIT/partition map, board revision, final product/kernel config, boot packaging, HAL/init/SELinux integration, resolved LOS 17.1 manifest, suitable full-build host, complete source sync and full ROM build remain open. No ROM/flashable ZIP/OTA was created and no tablet-side operation was performed.
+
+Evidence: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51195119920
