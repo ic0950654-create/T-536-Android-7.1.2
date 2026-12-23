@@ -146,3 +146,8 @@ The file has not been flashed, repacked, modified, or used to create a boot imag
 The user was working from a phone and could not install an archive app. The earlier local PC extraction steps above are therefore not an immediate next action for the current workflow. The user instead uploaded the extracted boot.img directly to the existing repository. The repository audit workflow file .github/workflows/stock-bootimg-audit.yml was added at commit 1ecea1f847209a422858d5ebc16308e1f3126c6f, but no successful workflow run has yet been observed; do not report it as executed. The structural values above were independently parsed from the repository file through the GitHub connector.
 
 **Updated status:** stock-format/DTBH structural inspection PASSED; exact AVG5 provenance and bootloader acceptance remain OPEN; no image is flash-ready.
+
+
+## Workflow correction — phone-only upload path (2026-12-23)
+
+The earlier local archive-manager extraction procedure above is historical guidance and is not applicable to the user's current phone-only situation (no app installation available). The user subsequently uploaded a `boot.img` object directly to the repository, and its structure was inspected read-only as documented above. Do not ask the user to repeat the extraction or install an archive app. This upload does not establish exact AVG5 KOO provenance. The four DTBH revision ranges are 0–0, 1–1, 2–2, and 3–255; specifically, REV03—not REV02—covers 3–255. No successful run of `.github/workflows/stock-bootimg-audit.yml` has been observed; structural parsing was performed independently from the repository object.
