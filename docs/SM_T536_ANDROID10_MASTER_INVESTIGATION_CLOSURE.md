@@ -434,3 +434,10 @@ This closes only compile-time kernel-probe and DTB-target checks. It does not se
 **Project release disposition remains NOT BUILDABLE / NOT FLASHABLE.** Exact AVG5 vendor payload, trusted PIT/partition map, board revision, final product/kernel config, boot packaging, HAL/init/SELinux integration, resolved LOS 17.1 manifest, suitable full-build host, complete source sync and full ROM build remain open. No ROM/flashable ZIP/OTA was created and no tablet-side operation was performed.
 
 Evidence: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51195119920
+
+
+## Samsung DTBH v2 packaging family identified — 2026-12-23
+
+Source inspection of the exact T536 DTB metadata and a T536-aware Exynos7870 DTB-generation script identifies Samsung DTBH v2 as the best-supported boot packaging candidate: four Korean `matisse10wifi` board revisions, chip 7870, platform/subtype codes `0x50a6` / `0x217584da`, and 2048-byte page size. Samsung's tool source describes a legacy boot header with a custom `dt_size` section; this must not be confused with AOSP Android boot header version 2. Exact AVG5 stock boot image/ramdisk, S-BOOT compatibility, partition size/PIT, physical board revision and Android 10 build integration are still unverified. No boot image or flashable package was produced. See `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKAGING_AUDIT.md`.
+
+**Release status remains NOT BUILDABLE / NOT FLASHABLE.**
