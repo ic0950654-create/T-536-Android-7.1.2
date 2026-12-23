@@ -1,0 +1,76 @@
+name: SM-T536 stock boot image audit
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Inspect boot image header and sections
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, struct
+          p = pathlib.Path("boot.img")
+          if not p.is_file():
+              raise SystemExit("boot.img is missing")
+          b = p.read_bytes()
+          if len(b) < 608 or b[:8] != b"ANDROID!":
+              raise SystemExit("Not a legacy Android boot image (ANDROID! magic missing)")
+          u32 = lambda off: struct.unpack_from("<I", b, off)[0]
+          fields = {
+              "file": p.name,
+              "file_size_bytes": len(b),
+              "sha256": hashlib.sha256(b).hexdigest(),
+              "magic": b[:8].decode("ascii"),
+              "kernel_size": u32(8),
+              "kernel_addr": hex(u32(12)),
+              "ramdisk_size": u32(16),
+              "ramdisk_addr": hex(u32(20)),
+              "second_size": u32(24),
+              "second_addr": hex(u32(28)),
+              "tags_addr": hex(u32(32)),
+              "page_size": u32(36),
+              "dt_size": u32(40),
+              "unused": hex(u32(44)),
+              "name": b[48:64].split(b"\\0",1)[0].decode("ascii","replace"),
+              "cmdline": b[64:576].split(b"\\0",1)[0].decode("ascii","replace"),
+          }
+          page = fields["page_size"]
+          if not page or page & (page-1):
+              raise SystemExit("Invalid page size in header")
+          align = lambda n: (n + page - 1) // page * page
+          k_off = page
+          r_off = k_off + align(fields["kernel_size"])
+          s_off = r_off + align(fields["ramdisk_size"])
+          d_off = s_off + align(fields["second_size"])
+          fields.update({
+              "kernel_offset": k_off,
+              "ramdisk_offset": r_off,
+              "second_offset": s_off,
+              "dt_section_offset": d_off,
+              "computed_end_offset": d_off + fields["dt_size"],
+              "dt_section_within_file": d_off + fields["dt_size"] <= len(b),
+          })
+          dt = b[d_off:d_off+fields["dt_size"]] if fields["dt_size"] and d_off+fields["dt_size"] <= len(b) else b""
+          fields["dt_section_sha256"] = hashlib.sha256(dt).hexdigest() if dt else None
+          fields["dtbh_magic_offsets"] = [i for i in range(len(dt)) if dt.startswith(b"DTBH", i)][:8]
+          fields["dtbh_ascii_hits_in_dt_section"] = [x.decode("ascii") for x in (b"DTBH", b"DTB0", b"DTB1") if x in dt]
+          pathlib.Path("boot-image-audit.json").write_text(json.dumps(fields, indent=2) + "\\n")
+          print(json.dumps(fields, indent=2))
+          if d_off + fields["dt_size"] > len(b):
+              raise SystemExit("Computed DT section extends beyond file")
+          PY
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-t536-boot-image-audit
+          path: boot-image-audit.json
+          if-no-files-found: error
