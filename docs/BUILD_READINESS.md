@@ -1626,3 +1626,12 @@ Evidence: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/5
 - Detailed audit: `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKAGING_AUDIT.md`.
 
 **Gate:** packaging family identified; exact stock boot-image/bootloader validation and Android 10 packaging integration remain OPEN. Project remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## Exact stock AVG5 baseline package identified — 2026-12-23
+
+A public record now identifies the exact matching Korean stock baseline: SM-T536 / KOO / PDA `T536KXU1AVG5` / CSC `T536KOO1AVG5` / Android 6.0.1. The third-party index reports a 1.37 GB full package and MD5 `002ed3d2cb766483ba0105ae48ab2717`; Samsung's own update record independently confirms the build and release metadata. The firmware file has not been downloaded or independently hash-verified. No boot.img has been extracted or inspected. Exact stock boot header, DTBH payload, ramdisk, boot partition size and S-BOOT acceptance remain unverified.
+
+Detailed evidence and limitations: `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKAGING_AUDIT.md`.
+
+**Gate:** source package identified, but acquisition and inspection remain OPEN; project remains NOT BUILDABLE / NOT FLASHABLE.
