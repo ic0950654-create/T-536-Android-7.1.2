@@ -82,3 +82,24 @@ Therefore:
 - Samsung Exynos DTBH tool source: https://github.com/Exynos7870/android_hardware_samsung-new/tree/8783821c45e63c1cbcadee4bfd45f7b0e3391886/dtbhtool
 - AOSP Android 10 DTB placement documentation: https://source.android.com/docs/core/architecture/bootloader/dtb-images
 - Successful four-DTB CI run: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51195119920
+
+
+## Exact stock AVG5 firmware availability identified — 2026-12-23
+
+A public firmware record matching the project's exact stock baseline has been located:
+- Model: `SM-T536`
+- PDA/AP: `T536KXU1AVG5`
+- CSC: `T536KOO1AVG5` (KOO / South Korea)
+- Android: 6.0.1
+- Reported full package size: 1.37 GB
+- Reported MD5: `002ed3d2cb766483ba0105ae48ab2717`
+
+Samsung's own software-update record confirms SM-T536, build `T536KXU1AVG5`, Android 6.0.1, release date 2022-07-18, and security patch level 2017-06-01. A third-party firmware index lists the matching PDA/CSC and package details and states that the file is served from Samsung Cloud; the file itself has **not** been downloaded or independently hash-verified in this project.
+
+This identifies a plausible exact source package from which the AP archive's boot image could be extracted. It does **not** yet provide the boot image, its header values, DTBH contents, ramdisk, partition size or bootloader evidence. Do not claim any of those are verified until the actual package is acquired and inspected. The user's Windows 10 32-bit / 2 GB RAM computer is not an appropriate host for a large Android source build, but it may still be able to handle a firmware archive with suitable free disk space and an archive tool; no download is assumed.
+
+References:
+- Samsung update record: https://doc.samsungmobile.com/SM-T536/000191170327/kor.html
+- Matching firmware index (reported MD5 and package size): https://samfw.com/firmware/sm-t536/KOO/T536KXU1AVG5
+
+**Gate status:** exact stock package identified publicly; package acquisition, MD5 verification, AP extraction, boot.img/DTBH inspection and stock header comparison remain OPEN.
