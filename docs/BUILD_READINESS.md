@@ -1651,3 +1651,22 @@ It parses as Samsung DTBH v2 with four records: chip 7870, platform `0x50a6`, su
 Exact AVG5 KOO AP provenance, package hash chain, ramdisk provenance, S-BOOT acceptance, boot partition size/PIT and physical board revision remain unverified. Four entries are alternatives, not proof of the tablet's physical revision. Audit workflow `.github/workflows/stock-bootimg-audit.yml` exists, but no successful run is observed; values were independently parsed from the GitHub object. User is phone-only and cannot install archive apps, so earlier local archive-manager steps are superseded.
 
 **Gate:** DTBH structure PASS; AVG5 provenance and bootloader acceptance OPEN. No repacking, flashable image, ROM or device operation. Project remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## Windows laptop / WSL2 host suitability check — 2026-12-23
+
+The user's available Samsung Notebook 9 NT900X5N was assessed using the configuration reported during setup:
+- Windows 10 Home 22H2, 64-bit; RAM 4 GB.
+- C: had approximately 26 GB free at the latest check.
+- D: is a removable SDXC card, exFAT, approximately 477.44 GB total with 418.91 GB free; the user created `D:\\T536_Linux`.
+- WSL reports default version 2; Windows Subsystem for Linux and Virtual Machine Platform were enabled and the machine rebooted successfully.
+- `wsl --list --verbose` reported that no Linux distribution is installed. Ubuntu is visible in Microsoft Store, but installation has not started.
+- Existing laptop and SDXC contents are to be preserved. No formatting, repartitioning, moving or deleting files is authorized.
+
+**Decision:** This laptop is not a suitable full LineageOS 17.1 build host: 4 GB RAM is below the project's approximately 16 GB planning floor, and 26 GB free on the internal system drive is far below the approximately 200 GB storage planning baseline. The removable exFAT SDXC card is not approved as the active WSL2/build workspace because accidental removal and removable-media reliability make it unsuitable for a persistent build environment. Do not install Ubuntu to C: or place the active distro on this SDXC card as a workaround.
+
+WSL2 feature setup is confirmed at the reported level, but Ubuntu provisioning, source sync and Android build have not occurred. Ubuntu may be reconsidered for small host-side analysis only if a safe storage arrangement is available; it will not make this machine capable of a full ROM build.
+
+No files were deleted/moved/formatted, no cloud account or paid resource was created, and no tablet operation occurred.
+
+**Disposition:** host suitability check CLOSED — NOT SUITABLE for full ROM build. Project remains NOT BUILDABLE / NOT FLASHABLE pending a suitable persistent x86_64 Linux host and all device/vendor integration gates.
