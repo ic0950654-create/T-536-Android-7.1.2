@@ -1640,3 +1640,14 @@ Detailed evidence and limitations: `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKA
 ## AVG5 AP / boot.img low-bandwidth extraction workflow — 2026-12-23
 
 The 1.31 GB AP archive does not need to be uploaded to chat or committed to the public repository. Proposed local workflow on the user's Windows 10 32-bit PC: extract the AP ZIP to obtain its TAR.MD5, open that archive with a compatible archive manager, and extract only `boot.img`. Record exact filename and byte size; stop on archive errors. The reported MD5 `002ed3d2cb766483ba0105ae48ab2717` applies to the full firmware package, not automatically to the AP child archive or boot.img. Do not publish or redistribute the proprietary stock boot image; keep public GitHub records to metadata, hashes and analysis notes unless redistribution rights are established. This workflow is proposed only: no package download, extraction, hash verification, boot.img inspection or upload has occurred. Detailed steps: `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKAGING_AUDIT.md`.
+
+
+## Uploaded boot.img structural inspection — 2026-12-23 (supersedes earlier extraction-pending notes)
+
+Read-only inspection of repository object `boot.img` (blob `4ecc53e01fd2405e80d5f79fd9750a9fd3231b64`, 17,348,896 bytes) found legacy Android boot magic, 2048-byte page size, kernel 14,176,944 bytes, ramdisk 2,706,141 bytes, second stage 0, and `dt_size=460800`. The DTBH section is at byte 16,887,808–17,348,608 and contains one DTBH magic at its computed start.
+
+It parses as Samsung DTBH v2 with four records: chip 7870, platform `0x50a6`, subtype `0x217584da`, 2048-byte alignment; revision ranges 0–0, 1–1, 2–2, 3–255. Each payload is 114,688 bytes. **REV03 (not REV02) is the 3–255 range.** Structure matches the source-derived T536 Korean DTB family.
+
+Exact AVG5 KOO AP provenance, package hash chain, ramdisk provenance, S-BOOT acceptance, boot partition size/PIT and physical board revision remain unverified. Four entries are alternatives, not proof of the tablet's physical revision. Audit workflow `.github/workflows/stock-bootimg-audit.yml` exists, but no successful run is observed; values were independently parsed from the GitHub object. User is phone-only and cannot install archive apps, so earlier local archive-manager steps are superseded.
+
+**Gate:** DTBH structure PASS; AVG5 provenance and bootloader acceptance OPEN. No repacking, flashable image, ROM or device operation. Project remains NOT BUILDABLE / NOT FLASHABLE.
