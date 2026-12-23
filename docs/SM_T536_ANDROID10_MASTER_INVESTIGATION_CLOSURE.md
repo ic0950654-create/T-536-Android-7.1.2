@@ -451,3 +451,14 @@ A public listing identifies the project's exact stock baseline package (SM-T536,
 ## AVG5 AP extraction plan and repository handling — 2026-12-23
 
 To avoid uploading the 1.31 GB AP archive, the next proposed evidence-gathering step is to extract only `boot.img` locally: extract the AP ZIP to its TAR.MD5 container, open the TAR.MD5 with a compatible archive manager, and select only the `boot.img` member. Stop on any archive error. The full-package MD5 reported by the firmware index must not be treated as the AP or boot.img hash. Do not publish the proprietary stock boot image in the public GitHub repository absent redistribution rights; store metadata, hashes and analysis notes instead. No package download, extraction, image inspection or upload has been confirmed. All boot-image/DTBH/ramdisk/header compatibility gates remain OPEN; release status remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## Uploaded boot.img structural inspection — 2026-12-23 (supersedes earlier pending-extraction note)
+
+The uploaded repository object `boot.img` (blob `4ecc53e01fd2405e80d5f79fd9750a9fd3231b64`, 17,348,896 bytes) was parsed read-only. Legacy Android boot header: page size 2048, kernel 14,176,944 bytes, ramdisk 2,706,141 bytes, second stage 0, `dt_size=460800`; DTBH section offset 16,887,808 and end 17,348,608, within the file. Exactly one DTBH marker occurs at the computed section start.
+
+DTBH v2 contains four chip-7870 records with platform `0x50a6`, subtype `0x217584da`, 2048-byte alignment and revision ranges 0–0, 1–1, 2–2, 3–255 (REV03 covers 3–255). Each DTB payload is 114,688 bytes. The structure matches the source-derived T536 Korean DTB family.
+
+This is structural evidence only. Exact AVG5 KOO AP provenance, stock package hash chain, ramdisk provenance, S-BOOT acceptance, boot partition size/PIT and physical board revision are unverified. The four DTBs are revision alternatives; they do not identify the user's actual board revision. The audit workflow file exists but no successful Actions run has been observed. The user is currently phone-only and cannot install archive apps; previous local extraction instructions are superseded.
+
+**Disposition:** DTBH structural inspection PASS; exact-stock provenance and bootloader compatibility remain OPEN. No image was repacked or flashed; no ROM/flashable ZIP/OTA exists. Overall project remains NOT BUILDABLE / NOT FLASHABLE.
