@@ -103,3 +103,16 @@ References:
 - Matching firmware index (reported MD5 and package size): https://samfw.com/firmware/sm-t536/KOO/T536KXU1AVG5
 
 **Gate status:** exact stock package identified publicly; package acquisition, MD5 verification, AP extraction, boot.img/DTBH inspection and stock header comparison remain OPEN.
+
+
+## Low-bandwidth AP extraction path — 2026-12-23
+
+The AP archive itself need not be uploaded to chat or copied into the public repository. The user has a Windows 10 32-bit / 2 GB RAM PC, so use a file-manager/archive-tool workflow rather than a local Android build or heavy extraction script:
+
+1. If the downloaded firmware is the SamFW child archive named `AP_T536KXU1AVG5_CL11698733_QB53806592_REV00_user_low_ship.tar.md5.zip`, extract that ZIP locally to obtain the AP `.tar.md5` file. Do not extract or flash BL/CSC as part of this task.
+2. Open the resulting AP `.tar.md5` with a compatible archive manager (for example, a 32-bit-compatible 7-Zip version or WinRAR). Browse its contents and extract only the member named `boot.img`; do not unpack every member.
+3. Record the extracted file's exact name and byte size. If the archive tool reports an error, stop and report the exact error; do not rename or modify the image to bypass verification.
+4. Before any further use, verify that the source package is the exact AVG5 KOO AP and compare the full firmware package against the reported MD5 `002ed3d2cb766483ba0105ae48ab2717` if the full package is available. The reported hash belongs to the full package, not automatically to the AP child archive or boot.img.
+5. Do not upload the proprietary stock `boot.img` to the public GitHub repository or redistribute it. The repository should contain only analysis notes, metadata, and hashes unless redistribution rights are independently established. If a small extracted image is shared privately for analysis, first check its size and avoid exposing personal data.
+
+This is a proposed extraction workflow only. The user has not confirmed downloading the package or extracting `boot.img`. No file was acquired, extracted, uploaded, or inspected in this step. No device-side action is involved.
