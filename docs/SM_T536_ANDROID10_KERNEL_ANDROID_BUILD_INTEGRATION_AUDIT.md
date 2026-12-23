@@ -169,3 +169,30 @@ References:
 - No DTS source, device-tree Makefile, defconfig or kernel source was modified. No device operation or flashable package was produced.
 
 **Status:** board-specific DTS sources and explicit target names identified. Four-revision DTB compile pending CI result; physical board-revision selection and Samsung DTBH v2 packaging remain unresolved.
+
+
+## CI result: cgroup/TIMA-RKP kernel probe and four T536 DTBs — 2026-12-23
+
+GitHub Actions run `51195119920` completed with job conclusion **success** (head `bb1816ba68e247098c328e6150cf9d078e6c5714`). This is the first verified result for the combined kernel image and explicit four-revision DTB targets in this workflow.
+
+- Kernel source: `moooonje/matisse10wifikx_kernel` commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+- Toolchain: the workflow verifies LineageOS AArch64 GCC 4.9 repository commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc` before compiling.
+- Configuration: starts from `matisse10wifi_00_defconfig`, verifies `CONFIG_TIMA_RKP=y`, then enables `CONFIG_CPUSETS`, `CONFIG_MEMCG`, and `CONFIG_BLK_CGROUP` and runs `olddefconfig`. The resulting config also has `CONFIG_CGROUP_CPUACCT=y` and `CONFIG_CGROUP_SCHED=y`. This is a compile-probe config, **not** an approved final Android 10 product config.
+- Kernel output: `out/arch/arm64/boot/Image.gz`, SHA-256 `bd5c5c25efcf487c4398ddc2e29f6b36bc2ad8be3ba9a28a7edc73acd93e4f28` (gzip payload reports original size 14,142,288 bytes).
+- Generated config: `kernel-config.txt`, SHA-256 `9a1fe1235a8bdbf7e4bfb0f68ba89f411c8b2615839d59f27491f86042dfc951`.
+- All four explicit Korean MATISSE10 WIFI board DTB targets compiled and passed non-empty-file checks:
+  - rev00: `e95d742f4983f631f0860f9320aa464ff6133df249f8400875b0fd7f26182169`
+  - rev01: `714da9ed1384761fd4c023b63eea8afd267627fbec6a13654be837af50426fbf`
+  - rev02: `bfd2769e6593c11ce82262a20d3cc451d3f24c821d9fd70b9e1486ca4394be9d`
+  - rev03: `c3f8a8ec75bcc4b2995a950939b4bf8ceadc46dc5c1d37e2340f584235205bac`
+- Artifact: `sm-t536-kernel-build-probe`, ID `17606265541`, 6,026,747 bytes; uploaded successfully and retained until 2027-01-05 UTC. It contains the kernel image, four DTBs, generated config, build summary and logs. Artifact ZIP SHA-256: `6755845aea9c320a69c4c33c4f8c83425a31e2bb1e5419566c35ae07ed871b0e`.
+
+### Interpretation and limits
+
+This closes the **compile-only** check that the pinned kernel tree can build an `Image.gz` with TIMA/RKP and the three enabled cgroup options, and can compile each of the four explicitly named T536 board DTBs with the pinned GCC 4.9 toolchain. It does not prove runtime cgroup behavior, TIMA/RKP runtime operation, which DTB matches the user's physical board revision, Samsung DTBH v2 packaging, bootloader acceptance, kernel/module ABI compatibility, Android 10 device-tree integration, boot-image creation, or a LineageOS 17.1 ROM build. The four DTBs are alternatives, not a selected or flash-ready image.
+
+No device-tree source, defconfig, kernel source or tablet state was changed. No boot/recovery/flashable ZIP or ROM was produced; no ADB, unlock, flash, wipe or tablet operation occurred.
+
+**Updated status:** pinned kernel compile probe and all four explicit board DTB compile checks are CI-verified. Final product kernel config, physical revision selection, DTBH/boot packaging, module ABI and Android 10/LineageOS product integration remain open.
+
+Evidence: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51195119920
