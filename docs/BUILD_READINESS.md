@@ -1635,3 +1635,8 @@ A public record now identifies the exact matching Korean stock baseline: SM-T536
 Detailed evidence and limitations: `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKAGING_AUDIT.md`.
 
 **Gate:** source package identified, but acquisition and inspection remain OPEN; project remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## AVG5 AP / boot.img low-bandwidth extraction workflow — 2026-12-23
+
+The 1.31 GB AP archive does not need to be uploaded to chat or committed to the public repository. Proposed local workflow on the user's Windows 10 32-bit PC: extract the AP ZIP to obtain its TAR.MD5, open that archive with a compatible archive manager, and extract only `boot.img`. Record exact filename and byte size; stop on archive errors. The reported MD5 `002ed3d2cb766483ba0105ae48ab2717` applies to the full firmware package, not automatically to the AP child archive or boot.img. Do not publish or redistribute the proprietary stock boot image; keep public GitHub records to metadata, hashes and analysis notes unless redistribution rights are established. This workflow is proposed only: no package download, extraction, hash verification, boot.img inspection or upload has occurred. Detailed steps: `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKAGING_AUDIT.md`.
