@@ -1,0 +1,84 @@
+# SM-T536 Android 10 — Samsung DTBH / boot-image packaging audit
+
+Date: 2026-12-23
+Target: Samsung SM-T536 / `matisse10wifikx` / Exynos7870
+Android target: Android 10 / LineageOS 17.1 candidate
+
+## Executive result
+
+The exact-device kernel source and an Exynos7870 Samsung kernel packaging script provide strong source-level evidence that the SM-T536 Korean `matisse10wifi` board family uses Samsung's legacy **DTBH v2** multi-DTB container, not an arbitrary concatenation of the four DTBs. The script explicitly selects all four `matisse10wifi_kor_open_00..03` DTBs and supplies DTBH platform code `0x50a6` and subtype code `0x217584da`.
+
+This is enough to identify the correct packaging family and the expected metadata values for a controlled *packaging-only* validation. It is **not** enough to build a flashable boot image: the exact AVG5 stock boot image/ramdisk, boot header and partition constraints, actual bootloader acceptance details, selected physical board revision, and the target Android 10 boot/ramdisk integration are not established.
+
+## Exact-device DTB metadata
+
+The pinned T536 kernel source is `moooonje/matisse10wifikx_kernel`, commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b`.
+
+Its four compiled DTB source files carry these root properties:
+
+| DTB | model_info-chip | model_info-platform | model_info-subtype | hw_rev range |
+|---|---:|---|---|---:|
+| `matisse10wifi_kor_open_00.dtb` | 7870 | `android` | `samsung` | 0–0 |
+| `matisse10wifi_kor_open_01.dtb` | 7870 | `android` | `samsung` | 1–1 |
+| `matisse10wifi_kor_open_02.dtb` | 7870 | `android` | `samsung` | 2–2 |
+| `matisse10wifi_kor_open_03.dtb` | 7870 | `android` | `samsung` | 3–255 |
+
+The independent `dtbgen.sh` script in `jcadduono/android_kernel_samsung_exynos7870` explicitly handles `matisse10wifi` with Korean variants `kor|ktt|lgt|skt`, lists exactly these four DTBs, and sets:
+- DTBH platform code: `0x50a6`
+- DTBH subtype code: `0x217584da`
+- DTB page size: 2048 bytes
+
+The same script invokes the Exynos DTB tool with those values. This is unusually strong target-specific corroboration because the device name, Korean variant, and four source filenames match the pinned T536 kernel tree.
+
+## DTBH v2 structure and tool behavior
+
+The Samsung Exynos7870 hardware repository `Exynos7870/android_hardware_samsung-new`, commit `8783821c45e63c1cbcadee4bfd45f7b0e3391886`, contains the original host-side DTBH tooling:
+
+- `dtbhtool/samsung_dtbh.h` defines `DTBH_VERSION 2`; the checked-in header is explicitly a dummy example with device-specific values disabled, so it must not be copied as the T536 configuration.
+- `dtbhtool/dtbimg.c` reads each DTB's `model_info-chip`, `model_info-platform`, `model_info-subtype`, `model_info-hw_rev`, and `model_info-hw_rev_end`; it rejects DTBs whose platform/subtype strings do not match the target header. It records chip, numeric platform/subtype, revision bounds, offsets, padded sizes, and a 0x20 delimiter.
+- The DTBH header is `DTBH` magic + version + entry count; each record contains eight 32-bit fields; DTB payloads are page-aligned; the implementation appends a zero end-of-table marker.
+- The `dtbhtool/Android.mk` builds a host executable named `dtbhtoolExynos` and a separate `mkdtbhbootimg` executable.
+- `dtbhtool/mkbootimg.c` accepts a DTB directory or prebuilt DTBH file and stores its size in a custom `dt_size` field. It writes the DTBH payload as a separate page-aligned boot-image section after the kernel/ramdisk/optional second stage.
+- Its matching `bootimg.h` has a legacy Samsung-style header with `page_size`, `dt_size`, and `unused` fields. This is **not the same thing as Android 10 boot header version 2**. The words “DTBH v2” refer to the Samsung DTBH table format, not AOSP boot header v2.
+
+The code shows how this toolchain creates and parses the legacy format. It does not independently prove that every S-BOOT revision accepts every generated image, nor does it replace validation against the actual SM-T536 stock boot image and bootloader.
+
+## Android 10 format distinction
+
+AOSP's Android 10 boot-image documentation permits DTB data in the boot image, but describes standard concatenated FDT blobs or DTB/DTBO-table formats and their corresponding boot-header fields. That generic Android 10 mechanism is distinct from Samsung's legacy DTBH v2 container and custom `dt_size` boot header.
+
+Therefore:
+- Do not append the four raw DTBs directly to `Image.gz`.
+- Do not use generic `mkbootimg.py --dtb` or an Android boot-header-v2 layout as a substitute for the Samsung DTBH contract without evidence that the stock T536 bootloader supports that layout.
+- The best-supported packaging candidate is the Samsung DTBH v2 path using the exact T536 metadata and 2048-byte page alignment, subject to stock-image and bootloader verification.
+- Do not copy partition sizes, load offsets, command lines, signing behavior, or BoardConfig values from another Exynos7870 model.
+
+## Remaining evidence gates before any boot image
+
+1. Obtain and inspect the exact stock `T536KXU1AVG5` boot image and ramdisk from the matching KOO firmware; extract the actual header fields, kernel/ramdisk/DTBH ordering, page size, offsets, image size, and any signature/footer.
+2. Confirm the stock boot image contains DTBH v2 and parse it with an independent unpacker; compare its metadata values to the source-derived T536 values above.
+3. Establish the exact stock S-BOOT/bootloader version and whether the Android 10 kernel/ramdisk can retain the same legacy boot-image contract.
+4. Determine the physical board revision from trusted device evidence. The four DTBs are alternatives; do not guess which one to package alone.
+5. Reconcile the LineageOS 17.1 build's custom boot-image rule and host tool invocation with the pinned Android build snapshot; no generic variable is accepted without source proof.
+6. Verify boot partition size and PIT/partition map from exact AVG5 evidence. These are currently unavailable; do not infer them from another universal7870 device.
+7. Only after the above, create a non-flash test image in CI, unpack it again, compare every section and metadata field, and verify it fits the proven partition size. This remains a packaging test, not permission to flash.
+
+## Safety and current status
+
+- Existing CI run `51195119920` compiled `Image.gz` and all four explicit T536 DTBs. That does not create a boot image.
+- No stock AVG5 boot image was unpacked in this audit; no exact boot-image size/offset/PIT values are asserted.
+- No boot.img, recovery.img, flashable ZIP or OTA was generated.
+- No tablet command, ADB, unlock, flash, wipe, recovery replacement or device operation occurred.
+
+**Status: Samsung DTBH v2 is the source-supported T536 packaging candidate; exact stock boot-image/bootloader contract and Android 10 integration remain UNVERIFIED. No image is flash-ready.**
+
+## Source references
+
+- Pinned T536 rev00 DTS: https://github.com/moooonje/matisse10wifikx_kernel/blob/0b788fd1dbe22efd0e6b72cceae503dae53cc92b/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_00.dts
+- Pinned T536 rev01 DTS: https://github.com/moooonje/matisse10wifikx_kernel/blob/0b788fd1dbe22efd0e6b72cceae503dae53cc92b/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_01.dts
+- Pinned T536 rev02 DTS: https://github.com/moooonje/matisse10wifikx_kernel/blob/0b788fd1dbe22efd0e6b72cceae503dae53cc92b/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_02.dts
+- Pinned T536 rev03 DTS: https://github.com/moooonje/matisse10wifikx_kernel/blob/0b788fd1dbe22efd0e6b72cceae503dae53cc92b/arch/arm64/boot/dts/exynos7870-matisse10wifi_kor_open_03.dts
+- Exynos7870 T536-aware DTB generation script: https://github.com/jcadduono/android_kernel_samsung_exynos7870/blob/twrp-6.0/dtbgen.sh
+- Samsung Exynos DTBH tool source: https://github.com/Exynos7870/android_hardware_samsung-new/tree/8783821c45e63c1cbcadee4bfd45f7b0e3391886/dtbhtool
+- AOSP Android 10 DTB placement documentation: https://source.android.com/docs/core/architecture/bootloader/dtb-images
+- Successful four-DTB CI run: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51195119920
