@@ -1597,3 +1597,22 @@ References (official provider documentation):
 - No DTS source, device-tree Makefile, defconfig or kernel source was modified. No device operation or flashable package was produced.
 
 **Status:** board-specific DTS sources and explicit target names identified. Four-revision DTB compile pending CI result; physical board-revision selection and Samsung DTBH v2 packaging remain unresolved.
+
+
+## Combined kernel probe and exact T536 DTB CI result — 2026-12-23
+
+- GitHub Actions run `51195119920` completed successfully using pinned kernel commit `0b788fd1dbe22efd0e6b72cceae503dae53cc92b` and verified GCC 4.9 toolchain commit `5e030eafe024784a73cdf47e6936ac0dbfc763dc`.
+- The workflow configured `matisse10wifi_00_defconfig`, retained `CONFIG_TIMA_RKP=y`, enabled `CONFIG_CPUSETS=y`, `CONFIG_MEMCG=y`, and `CONFIG_BLK_CGROUP=y`, then compiled `Image.gz`. This establishes compile success for the probe config only; it is **not** the final Android 10 kernel config and does not establish runtime compatibility.
+- `Image.gz` SHA-256: `bd5c5c25efcf487c4398ddc2e29f6b36bc2ad8be3ba9a28a7edc73acd93e4f28`.
+- Explicit T536 Korean board DTBs rev00/rev01/rev02/rev03 all compiled and passed non-empty checks. Hashes and generated config are recorded in `docs/SM_T536_ANDROID10_KERNEL_ANDROID_BUILD_INTEGRATION_AUDIT.md`.
+- Artifact `sm-t536-kernel-build-probe` (ID `17606265541`, 6,026,747 bytes) contains Image.gz, all four DTBs, `.config`, build summary and logs; it expires 2027-01-05 UTC.
+
+### Updated gate disposition
+
+**CLOSED:** kernel-only compile probe with the enabled cgroup options and TIMA/RKP; explicit compilation of all four source-identified T536 board DTB targets.
+
+**STILL OPEN / NOT BUILDABLE:** approve and derive final product kernel config; determine physical board revision; establish Samsung DTBH v2 and boot-image packaging/bootloader contract; validate module ABI; implement device/product/vendor integration and HAL/init/SELinux; obtain exact approved AVG5 vendor payload and trusted partition/PIT evidence; resolve and lock the complete LOS 17.1 source manifest; obtain a suitable persistent x86_64 Linux build host; full Android source sync and ROM build. No flashable package exists and no device operation is authorized.
+
+No tablet command, ADB, unlock, flash, wipe, recovery replacement, source sync or Android ROM build occurred in this CI result.
+
+Evidence: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51195119920
