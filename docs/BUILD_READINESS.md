@@ -1616,3 +1616,13 @@ References (official provider documentation):
 No tablet command, ADB, unlock, flash, wipe, recovery replacement, source sync or Android ROM build occurred in this CI result.
 
 Evidence: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/51195119920
+
+
+## Samsung DTBH v2 boot-image packaging audit — 2026-12-23
+
+- Exact T536 Korean `matisse10wifi` source and a matching DTB generation script identify Samsung DTBH v2 as the best-supported packaging candidate. The script lists all four exact T536 board DTBs and specifies platform code `0x50a6`, subtype `0x217584da`, and 2048-byte page alignment. The four DTS files provide chip 7870, platform string `android`, subtype string `samsung`, and revision ranges 0, 1, 2, and 3–255.
+- The Samsung Exynos7870 tool source defines DTBH table version 2 and a legacy boot header containing `dt_size`; DTBH v2 is not AOSP Android boot header version 2. Generic Android 10 DTB concatenation/`--dtb` packaging is not accepted as a replacement without bootloader evidence.
+- Exact AVG5 stock boot image/ramdisk and S-BOOT header/offset/size/signature contract are not inspected; physical board revision and trusted PIT/partition map remain unknown. No boot.img, recovery.img, flashable ZIP or OTA has been created.
+- Detailed audit: `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKAGING_AUDIT.md`.
+
+**Gate:** packaging family identified; exact stock boot-image/bootloader validation and Android 10 packaging integration remain OPEN. Project remains NOT BUILDABLE / NOT FLASHABLE.
