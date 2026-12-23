@@ -441,3 +441,8 @@ Evidence: https://github.com/ic0950654-create/T-536-Android-7.1.2/actions/runs/5
 Source inspection of the exact T536 DTB metadata and a T536-aware Exynos7870 DTB-generation script identifies Samsung DTBH v2 as the best-supported boot packaging candidate: four Korean `matisse10wifi` board revisions, chip 7870, platform/subtype codes `0x50a6` / `0x217584da`, and 2048-byte page size. Samsung's tool source describes a legacy boot header with a custom `dt_size` section; this must not be confused with AOSP Android boot header version 2. Exact AVG5 stock boot image/ramdisk, S-BOOT compatibility, partition size/PIT, physical board revision and Android 10 build integration are still unverified. No boot image or flashable package was produced. See `docs/SM_T536_ANDROID10_DTBH_BOOT_IMAGE_PACKAGING_AUDIT.md`.
 
 **Release status remains NOT BUILDABLE / NOT FLASHABLE.**
+
+
+## Exact Korean AVG5 stock firmware package located — 2026-12-23
+
+A public listing identifies the project's exact stock baseline package (SM-T536, KOO, `T536KXU1AVG5` / `T536KOO1AVG5`, Android 6.0.1); Samsung's update record corroborates the build. Reported package size and MD5 are documented in the DTBH packaging audit. The package has not been downloaded or hash-verified, and no stock boot.img/DTBH/ramdisk/boot-header data has been extracted. This is a source lead only, not closure of the boot-image compatibility gate. Project remains NOT BUILDABLE / NOT FLASHABLE.
