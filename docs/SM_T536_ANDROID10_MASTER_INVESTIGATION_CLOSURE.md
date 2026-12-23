@@ -446,3 +446,8 @@ Source inspection of the exact T536 DTB metadata and a T536-aware Exynos7870 DTB
 ## Exact Korean AVG5 stock firmware package located — 2026-12-23
 
 A public listing identifies the project's exact stock baseline package (SM-T536, KOO, `T536KXU1AVG5` / `T536KOO1AVG5`, Android 6.0.1); Samsung's update record corroborates the build. Reported package size and MD5 are documented in the DTBH packaging audit. The package has not been downloaded or hash-verified, and no stock boot.img/DTBH/ramdisk/boot-header data has been extracted. This is a source lead only, not closure of the boot-image compatibility gate. Project remains NOT BUILDABLE / NOT FLASHABLE.
+
+
+## AVG5 AP extraction plan and repository handling — 2026-12-23
+
+To avoid uploading the 1.31 GB AP archive, the next proposed evidence-gathering step is to extract only `boot.img` locally: extract the AP ZIP to its TAR.MD5 container, open the TAR.MD5 with a compatible archive manager, and select only the `boot.img` member. Stop on any archive error. The full-package MD5 reported by the firmware index must not be treated as the AP or boot.img hash. Do not publish the proprietary stock boot image in the public GitHub repository absent redistribution rights; store metadata, hashes and analysis notes instead. No package download, extraction, image inspection or upload has been confirmed. All boot-image/DTBH/ramdisk/header compatibility gates remain OPEN; release status remains NOT BUILDABLE / NOT FLASHABLE.
