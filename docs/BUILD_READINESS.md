@@ -1679,3 +1679,13 @@ A fresh read-only inspection of the current repository confirmed that the SM-T53
 No templates were activated, no placeholder files/blobs were created, and no foreign-device files were copied. The BoardConfig/fstab/init templates retain unresolved values and are not installable configurations. This confirms the product tree/vendor payload remain implementation blockers; it does not change the successful kernel/DTB probe status. Detailed path-by-path findings and remaining gates: `docs/SM_T536_ANDROID10_REPOSITORY_IMPLEMENTATION_READINESS_RECHECK.md`.
 
 **Disposition:** repository readiness audit PASS; Android 10 product remains NOT BUILDABLE / NOT FLASHABLE. No device operation occurred.
+
+
+## Read-only Samsung PIT parser implementation — 2026-12-25
+
+- Added `tools/inspect_samsung_pit.py`: standard 28-byte Samsung PIT header / 132-byte entry parser, SHA-256, raw geometry fields, duplicate-name detection, truncation/magic/count checks, and JSON output.
+- Added `tests/test_inspect_samsung_pit.py`; all four synthetic-fixture tests passed.
+- The parser intentionally labels `block_size * block_count` as a capacity candidate only. It does not assert verified partition capacities/offsets.
+- The exact SM-T536 AVG5 PIT binary has **not** been parsed in this step. The existing PIT/partition-geometry gate remains **BLOCKED — INPUT**. The known filename lead `MATISSE10WIFI_KOR_OPEN.pit` is not proof of AVG5 provenance.
+- No PIT was written, no Odin/Heimdall command was run, no tablet was connected, and no partition/firmware operation occurred.
+- Detailed report: `docs/SM_T536_ANDROID10_PIT_PARSER_IMPLEMENTATION.md`.
