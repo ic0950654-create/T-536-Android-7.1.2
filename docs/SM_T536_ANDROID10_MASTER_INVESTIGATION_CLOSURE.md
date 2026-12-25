@@ -490,3 +490,12 @@ The current repository was inspected read-only. `device/samsung/matisse10wifikx`
 This confirms the immediate implementation blockers: exact AVG5 vendor payload/dependency closure, PIT/partition map, physical board revision, evidence-backed Android 10 product/VINTF/init/SELinux configuration, complete manifest SHA lock/source sync, and a suitable persistent x86_64 Linux host. Previously completed kernel/DTB and static investigations were not repeated. Detailed audit: `docs/SM_T536_ANDROID10_REPOSITORY_IMPLEMENTATION_READINESS_RECHECK.md`.
 
 **Release state unchanged: NOT BUILDABLE / NOT FLASHABLE.** No ROM, recovery, flashable ZIP or OTA exists; no tablet operation was performed.
+
+
+## Read-only Samsung PIT parser implementation — 2026-12-25
+
+- Implemented `tools/inspect_samsung_pit.py` for the standard 28-byte header and 132-byte partition entries; raw metadata/geometry fields, file SHA-256, duplicate-name checks, and malformed-input checks are reported as JSON.
+- Four synthetic unit tests passed. This closes parser-code creation and basic parser test coverage only.
+- The parser's computed `block_size * block_count` is explicitly a candidate, not accepted partition geometry. The exact AVG5 `MATISSE10WIFI_KOR_OPEN.pit` binary was not available to this run and remains **BLOCKED — INPUT**.
+- No actual partition capacities/offsets are newly confirmed; no device or flashing operation occurred.
+- Implementation report: `docs/SM_T536_ANDROID10_PIT_PARSER_IMPLEMENTATION.md`.
