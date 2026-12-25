@@ -73,7 +73,7 @@ Important upstream context: Android 10 uses system-as-root with a first-stage ra
 |---|---|---|
 | AVG5 AP | Exact KOO AP downloaded and MD5 verification completed in prior CI; boot.img extracted and SHA-256 recorded | CLOSED (provenance record) |
 | Preserved boot artifact | Compact boot/kernel/ramdisk artifact inspected; system audit artifact contains metadata/inventory rather than all proprietary ELF payloads | CLOSED (artifact scope) |
-| PIT | Exact AVG5 PIT binary not retained/parsed; APD1 filename lead is not proof of AVG5 layout | BLOCKED — INPUT |
+| PIT | Read-only PIT parser and ZIP member-only extractor are implemented with synthetic CI tests; no actual PIT bytes are retained/parsed, and APD1 filename/archive evidence is not proof of AVG5 layout | BLOCKED — INPUT |
 | Partition geometry | Names/mounts/filesystems partly known from stock fstab; exact offsets, block counts and capacities unknown | BLOCKED — INPUT |
 | Restore package | Complete trusted AP/BL/CSC/PIT restore set is not assembled and verified as a permanent package | BLOCKED — INPUT |
 | Proprietary blobs | Path/hash/ELF inventory exists; actual approved complete blob set and reproducible extraction manifest are incomplete | BLOCKED — INPUT |
