@@ -1,0 +1,30 @@
+name: PIT parser tests
+
+on:
+  push:
+    paths:
+      - "tools/inspect_samsung_pit.py"
+      - "tests/test_inspect_samsung_pit.py"
+      - ".github/workflows/pit-parser-tests.yml"
+  pull_request:
+    paths:
+      - "tools/inspect_samsung_pit.py"
+      - "tests/test_inspect_samsung_pit.py"
+      - ".github/workflows/pit-parser-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pit-parser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run PIT parser unit tests
+        run: python -m unittest discover -s tests -p "test_inspect_samsung_pit.py" -v
