@@ -78,8 +78,10 @@ Every source, patch, and binary must record its origin, exact device compatibili
 The exact KOO AVG5 AP archive was downloaded in a prior GitHub Actions run and its Samsung archive MD5 verification completed successfully. The boot image was extracted and preserved with a recorded SHA-256. However, this does **not** mean that a complete system/vendor blob set, exact PIT, partition geometry, or full stock restore package is available. The retained system audit artifact contains paths, hashes and ELF metadata rather than all proprietary file bytes and configuration payloads. See the [master investigation closure matrix](docs/SM_T536_ANDROID10_MASTER_INVESTIGATION_CLOSURE.md) and [build readiness](docs/BUILD_READINESS.md).
 
 
-## Read-only PIT inspection tool
+## Read-only PIT inspection tools
+- `tools/extract_samsung_pit_from_archive.py` streams only the specifically named `MATISSE10WIFI_KOR_OPEN.pit` member from a ZIP archive; it does not extract large firmware payloads.
+- Windows example: `py -3 tools\\extract_samsung_pit_from_archive.py firmware.zip MATISSE10WIFI_KOR_OPEN.pit`
 - `tools/inspect_samsung_pit.py` parses a local Samsung PIT into JSON metadata without device access or flashing.
-- Run: `python3 tools/inspect_samsung_pit.py MATISSE10WIFI_KOR_OPEN.pit --output pit-report.json`
-- Parser implementation/test report: `docs/SM_T536_ANDROID10_PIT_PARSER_IMPLEMENTATION.md`
-- Important: synthetic tests are not a substitute for parsing the exact AVG5 PIT. Geometry remains unverified until the real binary is inspected.
+- Windows example: `py -3 tools\\inspect_samsung_pit.py MATISSE10WIFI_KOR_OPEN.pit --output pit-report.json`
+- Parser report: `docs/SM_T536_ANDROID10_PIT_PARSER_IMPLEMENTATION.md`; archive helper: `docs/SM_T536_ANDROID10_PIT_ARCHIVE_EXTRACTION.md`.
+- Automated tests validate synthetic inputs only. Exact AVG5 geometry remains unverified until the actual matching PIT binary is inspected.
