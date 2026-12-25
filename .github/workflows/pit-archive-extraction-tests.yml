@@ -1,0 +1,24 @@
+name: Samsung PIT archive extraction tests
+
+on:
+  push:
+    paths:
+      - "tools/extract_samsung_pit_from_archive.py"
+      - "tests/test_extract_samsung_pit_from_archive.py"
+      - ".github/workflows/pit-archive-extraction-tests.yml"
+  pull_request:
+    paths:
+      - "tools/extract_samsung_pit_from_archive.py"
+      - "tests/test_extract_samsung_pit_from_archive.py"
+      - ".github/workflows/pit-archive-extraction-tests.yml"
+
+jobs:
+  pit-archive-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run PIT archive extraction tests
+        run: python -m unittest discover -s tests -p "test_extract_samsung_pit_from_archive.py" -v
